@@ -226,7 +226,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
 
   <section id="feed">
     <h2>Erkennungen <small id="n-feed"></small></h2>
-    <p>Alles, was die Rufzeichen-Erkennung von tmv71-remote meldet. Durchgestrichen: nicht in der Rufzeichenliste.</p>
+    <p>Alles, was die Rufzeichen-Erkennung meldet. Durchgestrichen: nicht in der Rufzeichenliste.</p>
     <input id="feed-search" class="filter" type="search" placeholder="Suchen: Rufzeichen, Name oder Ort" aria-label="Erkennungen durchsuchen" autocomplete="off">
     <div class="scroll"><table><thead><tr><th>Zeit</th><th>Rufzeichen</th><th>Name</th><th>Ort</th><th class="num">Sicherheit</th></tr></thead><tbody></tbody></table>
     <div class="empty">Noch keine Erkennung.</div></div>
@@ -424,10 +424,12 @@ function timeline(s) {
 function render() {
   if (!state) return;
   const s = state, now = Date.now() / 1000 + skew, subs = new Set(s.subscribers);
-  pill("#p-src", s.source.connected ? "ok" : "bad", s.source.connected ? "tmv71-remote verbunden" : "tmv71-remote nicht erreichbar");
+  const audio = s.source.kind === "audio";      // the server recognises itself, from a sound input
+  pill("#p-src", s.source.connected ? "ok" : "bad", audio ? (s.source.connected ? "Audio-Eingang läuft" : "Audio-Eingang fehlt") : s.source.connected ? "tmv71-remote verbunden" : "tmv71-remote nicht erreichbar");
+  $("#conn-tmv71").disabled = audio; if (audio) $("#conn-tmv71").placeholder = "nicht benutzt: eigene Erkennung am Audio-Eingang";
   $("#p-src").title = s.source.connected ? s.source.url : (s.source.error || s.source.url);
-  pill("#p-asr", !s.source.connected ? "" : s.source.asr_enabled && s.source.asr_ready ? "ok" : "warn",
-       !s.source.connected ? "Erkennung unbekannt" : s.source.asr_enabled ? (s.source.asr_ready ? "Erkennung läuft" : "Erkennung nicht bereit") : "Erkennung aus");
+  pill("#p-asr", !s.source.connected && !audio ? "" : s.source.asr_enabled && s.source.asr_ready ? "ok" : "warn",
+       !s.source.connected && !audio ? "Erkennung unbekannt" : s.source.asr_enabled ? (s.source.asr_ready ? "Erkennung läuft" : "Erkennung nicht bereit") : "Erkennung aus");
   $("#p-hub").hidden = !s.hub.configured;
   pill("#p-hub", s.hub.connected ? "ok" : "bad", s.hub.connected ? "svr.hambird.de verbunden" : "svr.hambird.de nicht erreichbar");
   $("#t-calls").textContent = s.calls.length;

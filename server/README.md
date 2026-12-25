@@ -35,6 +35,31 @@ its data in `/var/lib/hambird-server` and can be run again to update. `--help` l
 
 Tests: `PYTHONPATH=. .venv/bin/python -m unittest tests/test_logic.py`
 
+## Without tmv71-remote: stand-alone recognition
+
+For installations without tmv71-remote the server can recognise the call signs itself. The audio of any
+receiver (speaker or line output) goes into a sound input of the machine; `arecord` delivers it, the speech
+model Vosk recognises the spelling words, and `hambird_server/spelling.py` turns them into call signs with the
+same tables and method as tmv71-remote. Everything runs on the machine, nothing is sent to a speech service.
+
+    sudo server/deploy/install.sh --audio plughw:1,0 --frequency 439.425 --callsigns callsigns.txt
+
+installs `vosk`, fetches the small German model (about 50 MB) and sets `HAMBIRD_SOURCE=audio` with the device.
+`arecord -L` lists the devices. The settings are in the head of `hambird_server/app.py`:
+
+- `HAMBIRD_AUDIO_SQUELCH` (default -45 dB): below this level nothing is fed to the recognition, and an
+  utterance ends when the level drops. Set the input level so that speech is well above the noise; `off`
+  feeds everything, for a receiver whose own squelch mutes the output.
+- `HAMBIRD_FREQUENCY`: the frequency the receiver is on, since there is no radio to ask; the table of
+  repeaters in the dashboard names the repeater from it.
+- `HAMBIRD_CALLSIGNS`: a register (call sign, tab, name per line). With it only call signs in it count and
+  the caller's name is known; without it every read that has the shape of a call sign counts.
+- `--region us` uses the English model with the American spelling words and call signs.
+
+Not part of it, compared with tmv71-remote: de-emphasis for discriminator audio (use the speaker output),
+speaker recognition and the control of the radio. The small model needs about 300 MB of memory and a
+Raspberry Pi 3 or better.
+
 ## Security
 
 LAN only. There is no authentication, and anyone who reaches the port can edit the subscriber list and the

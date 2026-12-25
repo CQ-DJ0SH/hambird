@@ -1,0 +1,2 @@
+# only for the stand-alone recognition (HAMBIRD_SOURCE=audio)
+vosk>=0.3.45

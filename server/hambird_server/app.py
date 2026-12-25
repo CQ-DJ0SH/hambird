@@ -4,6 +4,14 @@ WebSocket /ws/callsign and, for the frequency of the radio, its GET /api/status.
 
 Settings (environment):
   HAMBIRD_TMV71_WS   wss://127.0.0.1:8443/ws/callsign?client=hambird
+  HAMBIRD_SOURCE     tmv71 (default) or audio: recognise the call signs here, from a sound input, without
+                     tmv71-remote (see listen.py). For audio:
+  HAMBIRD_AUDIO_DEVICE   ALSA device to record from (default: default)
+  HAMBIRD_AUDIO_CMD      the command that delivers 16 kHz mono 16-bit samples, instead of arecord on that device
+  HAMBIRD_AUDIO_SQUELCH  level in dB below which nothing is fed to the recognition (default -45, "off": always)
+  HAMBIRD_VOSK_MODEL     directory of the speech model (default: models/vosk-model-small-de-0.15)
+  HAMBIRD_ASR_REGION     de (default) or us: spelling words and shape of the call signs
+  HAMBIRD_FREQUENCY      frequency the receiver is on in MHz, e.g. 439.425, to name the repeater
   HAMBIRD_CALLSIGNS  register of call signs as tmv71-remote caches it (tab separated: call, class, name, ...),
                      read for the names of the subscribers (default: /opt/tmv71-remote/models/rufzeichenliste.txt)
   HAMBIRD_DATA       directory for subscribers.json, settings.json, calls.jsonl and recognitions.jsonl
@@ -36,6 +44,7 @@ from pydantic import BaseModel
 from . import protocol
 from .history import RANGES, History
 from .logic import Call, Recognition, State, from_message
+from .spelling import correct
 from .uplink import Uplink
 
 log = logging.getLogger("hambird")
@@ -43,6 +52,9 @@ log = logging.getLogger("hambird")
 # the dashboard (connection.json in HAMBIRD_DATA) goes before it.
 conn = {"tmv71_ws": os.environ.get("HAMBIRD_TMV71_WS", "wss://127.0.0.1:8443/ws/callsign?client=hambird"),
         "hub_ws": os.environ.get("HAMBIRD_HUB_WS", ""), "hub_key": os.environ.get("HAMBIRD_HUB_KEY", "")}
+AUDIO = os.environ.get("HAMBIRD_SOURCE", "tmv71").lower() == "audio"
+AUDIO_DEVICE = os.environ.get("HAMBIRD_AUDIO_DEVICE", "default")
+AUDIO_CMD = os.environ.get("HAMBIRD_AUDIO_CMD") or f"arecord -q -D {AUDIO_DEVICE} -f S16_LE -r 16000 -c 1 -t raw"
 WS_URL_RE = re.compile(r"^wss?://[A-Za-z0-9.\-\[\]:]+(/[\x21-\x7e]*)?$")
 DATA = Path(os.environ.get("HAMBIRD_DATA", "data"))
 SIMULATE = os.environ.get("HAMBIRD_SIMULATE", "0") == "1"
@@ -77,6 +89,17 @@ def apply_subscribers() -> None:
     state.subscribers = local_subscribers | hub_subscribers
 
 
+def heard_over(calls: list) -> None:
+    """The stand-alone recognition heard an utterance: its call signs, in the order spoken. With a register
+    only the call signs in it count; the others are shown in the list of recognitions as not valid."""
+    load_names()
+    now = time.time()
+    source["last_event"] = now
+    for i, (call, conf) in enumerate(calls):
+        call = correct(call, names)
+        take(Recognition(now + i / 1000, call, conf, not names or call in names, names.get(call, ""), ""))
+
+
 def load_names() -> None:
     """Reads the names from the register, again when the file changes. Without the file there are no names."""
     global names_mtime
@@ -88,8 +111,10 @@ def load_names() -> None:
         with REGISTER.open(encoding="utf-8", errors="replace") as f:
             for line in f:
                 cols = line.rstrip("\n").split("\t")
-                if len(cols) >= 3 and cols[2].strip():
-                    found[cols[0].strip().upper()] = cols[2].strip()
+                # tmv71-remote's cache has call sign, class, name; a plain list has call sign, name
+                name = cols[2] if len(cols) >= 3 else cols[1] if len(cols) == 2 else ""
+                if name.strip():
+                    found[cols[0].strip().upper()] = name.strip()
         names.clear()
         names.update(found)
         names_mtime = mtime
@@ -238,6 +263,10 @@ def radio_frequency(ctx) -> str:
 
 
 async def watch_radio() -> None:
+    if AUDIO:                               # no radio to ask: the frequency is the one that was set
+        frequency = os.environ.get("HAMBIRD_FREQUENCY", "").strip().replace(",", ".")
+        radio["frequency"] = frequency if FREQUENCY_RE.match(frequency) else ""
+        return
     ctx = ssl.create_default_context()
     ctx.check_hostname = False              # self-signed, as in follow()
     ctx.verify_mode = ssl.CERT_NONE
@@ -254,6 +283,15 @@ async def watch_radio() -> None:
         await asyncio.sleep(10)
 
 
+def listener():
+    from .listen import Listener
+    squelch = os.environ.get("HAMBIRD_AUDIO_SQUELCH", "-45")
+    source.update(asr_enabled=True, asr_ready=False)
+    return Listener(AUDIO_CMD, os.environ.get("HAMBIRD_VOSK_MODEL", "models/vosk-model-small-de-0.15"),
+                    os.environ.get("HAMBIRD_ASR_REGION", "de"), None if squelch.lower() == "off" else float(squelch),
+                    heard_over, source, is_listed=lambda call: call in names)
+
+
 links: dict[str, asyncio.Task] = {}
 
 
@@ -261,11 +299,12 @@ def start_links() -> None:
     """(Re)starts the link to tmv71-remote and the one to the hub with the addresses in `conn`."""
     for task in links.values():
         task.cancel()
-    source.update(url=conn["tmv71_ws"], connected=False, error="", overs=False)
+    source.update(url=AUDIO_DEVICE if AUDIO else conn["tmv71_ws"], kind="audio" if AUDIO else "tmv71",
+                  connected=False, error="", overs=AUDIO)
     uplink.url, uplink.key, uplink.connected, uplink.error = conn["hub_ws"], conn["hub_key"], False, ""
     if not uplink.configured:
         from_hub(set())          # no hub: the call signs it had registered no longer apply
-    links["source"] = asyncio.create_task(follow())
+    links["source"] = asyncio.create_task(listener().run() if AUDIO else follow())
     links["hub"] = asyncio.create_task(uplink.run())
 
 

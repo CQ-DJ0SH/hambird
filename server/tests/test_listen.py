@@ -1,0 +1,88 @@
+import asyncio
+import json
+import os
+import struct
+import tempfile
+import unittest
+
+from hambird_server import spelling
+from hambird_server.listen import Listener, level_db
+
+
+def words(text: str) -> dict:
+    """What the speech model returns for these words; "|" is a pause of two seconds."""
+    t, out = 0.0, []
+    for w in text.split():
+        if w == "|":
+            t += 2
+            continue
+        out.append({"word": w, "conf": 0.9, "start": t, "end": t + 0.3})
+        t += 0.4
+    return {"text": text, "result": out}
+
+
+class Spelling(unittest.TestCase):
+    de = spelling.region("de")
+
+    def test_two_call_signs_in_one_breath_keep_their_order(self):
+        heard = words("delta julia null sierra hotel [unk] delta oscar eins yankee mike")
+        self.assertEqual([c for c, _ in spelling.calls_in({"alternatives": [heard]}, self.de)], ["DJ0SH", "DO1YM"])
+
+    def test_the_hypothesis_with_more_listed_call_signs_wins(self):
+        short, full = words("delta oscar eins yankee"), words("delta oscar eins yankee mike | delta julia null sierra hotel")
+        got = spelling.calls_in({"alternatives": [short, full]}, self.de, is_listed=lambda c: c == "DJ0SH")
+        self.assertEqual([c for c, _ in got], ["DO1YM", "DJ0SH"])
+
+    def test_a_call_sign_said_twice_counts_once_and_x_ray_is_one_letter(self):
+        twice = words("delta november sechs yankee india delta november sechs yankee india")
+        self.assertEqual([c for c, _ in spelling.calls_in(twice, self.de)], ["DN6YI"])
+        self.assertEqual([c for c, _ in spelling.calls_in(words("delta lima eins x ray alpha"), self.de)], ["DL1XA"])
+
+    def test_plain_speech_and_unassigned_blocks_are_no_call_signs(self):
+        self.assertEqual(spelling.calls_in(words("[unk] [unk] hotel"), self.de), [])
+        self.assertEqual(spelling.calls_in(words("delta echo eins alpha bravo"), self.de), [])      # DE1AB: no such block
+
+    def test_one_spurious_letter_is_corrected_against_the_register(self):
+        self.assertEqual(spelling.correct("DA1XYP", {"DA1XY"}), "DA1XY")
+        self.assertEqual(spelling.correct("DO1XRO", {"DO1XO"}), "DO1XO")
+        self.assertEqual(spelling.correct("DO1XRO", set()), "DO1XRO")
+
+
+class FakeModel:
+    """Stands in for the speech model: returns one utterance when the over ends."""
+    def AcceptWaveform(self, pcm):
+        return False
+
+    def FinalResult(self):
+        return json.dumps({"alternatives": [words("delta julia null sierra hotel [unk] delta oscar eins yankee mike")]})
+
+
+class Listening(unittest.TestCase):
+    def test_level(self):
+        self.assertLess(level_db(b"\0" * 6400), -80)
+        self.assertGreater(level_db(struct.pack("<h", 16000) * 3200), -10)
+
+    def test_an_over_is_handed_on_when_the_audio_falls_silent(self):
+        loud, quiet = struct.pack("<h", 8000) * 16000, b"\0" * 32000        # one second of each
+        with tempfile.NamedTemporaryFile(delete=False) as f:
+            f.write(quiet + loud + quiet * 2)
+        overs, status = [], {}
+        listener = Listener(f"cat {f.name}", "no-model", "de", -45.0, overs.append, status)
+        listener._rec = FakeModel()
+
+        async def run():
+            task = asyncio.create_task(listener.run())
+            for _ in range(100):
+                if overs and status.get("connected") is False:
+                    break
+                await asyncio.sleep(0.05)
+            task.cancel()
+
+        asyncio.run(run())
+        os.unlink(f.name)
+        self.assertEqual([[c for c, _ in over] for over in overs], [["DJ0SH", "DO1YM"]])
+        self.assertFalse(status["connected"])          # the command ended: the source says so
+
+
+if __name__ == "__main__":
+    unittest.main()
