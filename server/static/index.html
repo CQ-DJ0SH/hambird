@@ -92,11 +92,14 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #feed { grid-column: span 7; }
 #subs { grid-column: span 5; }
 #relay, #conn, #hw, #about { padding: 1.05rem 1.2rem 1.2rem; }
-.tabs { display: flex; gap: .3rem; padding: .6rem 1.2rem 0; border-bottom: 1px solid var(--rule); overflow-x: auto; }
-.tabs button { border: none; background: none; color: var(--muted); font: inherit; font-size: .9rem; font-weight: 600; padding: .45rem .8rem; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; cursor: pointer; }
+.tabs { display: flex; gap: .3rem; padding: .6rem 1.2rem 0; border-bottom: 1px solid var(--rule); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; flex: none; }
+.tabs button { border: none; background: none; color: var(--muted); font: inherit; font-size: .9rem; font-weight: 600; padding: .45rem .8rem; border-bottom: 2px solid transparent; white-space: nowrap; cursor: pointer; }
 .tabs button:hover { color: var(--ink); }
 .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
-#settings { height: min(40rem, calc(100vh - 4rem)); }
+#settings { height: min(40rem, calc(100vh - 4rem)); overflow: hidden; }
+#settings[open] { display: flex; flex-direction: column; }
+#settings .dlg-head { flex: none; }
+#settings [role=tabpanel] { flex: 1; min-height: 0; overflow-y: auto; }
 #reg { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
 #reg h3, #hw h3, #about h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .09em; color: var(--slate-deep); margin-bottom: .2rem; }
 #reg p, #hw > p, #about p { color: var(--muted); font-size: .85rem; margin-bottom: .7rem; }
