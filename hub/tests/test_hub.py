@@ -96,11 +96,11 @@ class HubTest(unittest.TestCase):
                 self.assertEqual(heard[0]["name"], hub.assigned.name("DL1ABC"))      # the first name, from the hub's own list
                 self.assertEqual(heard[1]["cls"], "")           # only the classes there are
                 b.receive_json()
-                st.send_json({"t": "call", "ts": 6.0, "target": "DJ0SH", "source": "DL1ABC", "source_name": "Anna", "conf": 0.87})
-                self.assertEqual(a.receive_json(), {"t": "call", "ts": 6.0, "target": "DJ0SH", "source": "DL1ABC", "source_name": "Anna", "conf": 0.87})
+                st.send_json({"t": "call", "ts": 6.0, "target": "DJ0SH", "source": "DL1ABC", "source_name": "Anna", "conf": 0.87, "cls": "A"})
+                self.assertEqual(a.receive_json(), {"t": "call", "ts": 6.0, "target": "DJ0SH", "source": "DL1ABC", "source_name": "Anna", "conf": 0.87, "cls": "A"})
                 st.send_json({"t": "call", "ts": 7.0, "target": "DJ0SH", "source": "TEST", "source_name": "Dashboard", "test": True})
                 self.assertEqual(a.receive_json(), {"t": "call", "ts": 7.0, "target": "DJ0SH", "source": "TEST",
-                                                    "source_name": "Dashboard", "conf": 0.0, "test": True})   # delivered, not counted below
+                                                    "source_name": "Dashboard", "conf": 0.0, "cls": "", "test": True})   # delivered, not counted below
                 st.send_json({"t": "status", "connected": False})
                 self.assertEqual(b.receive_json(), {"t": "status", "online": True, "listening": False, "repeater": "", "frequency": ""})   # b never saw the call
             status = self.c.get("/api/status").json()

@@ -9,7 +9,7 @@ const val DEFAULT_SERVER = "https://svr.hambird.de"
 
 /** test: sent from the dashboard to try the alert, not heard on the repeater. */
 /** conf: how sure the recognition was, 0 to 1; 0 if the station did not say. */
-data class Call(val ts: Double, val target: String, val source: String, val sourceName: String, val test: Boolean = false, val conf: Double = 0.0)
+data class Call(val ts: Double, val target: String, val source: String, val sourceName: String, val test: Boolean = false, val conf: Double = 0.0, val cls: String = "")
 
 /** cls: the licence class from the register (A, E or N), empty if the station does not know it. */
 data class Heard(val call: String, val last: Double, val conf: Double = 0.0, val cls: String = "", val name: String = "")
@@ -34,7 +34,7 @@ sealed class Event {
     object Unknown : Event()
 }
 
-private fun call(o: JSONObject) = Call(o.optDouble("ts", 0.0), o.optString("target"), o.optString("source"), o.optString("source_name"), o.optBoolean("test"), o.optDouble("conf", 0.0))
+private fun call(o: JSONObject) = Call(o.optDouble("ts", 0.0), o.optString("target"), o.optString("source"), o.optString("source_name"), o.optBoolean("test"), o.optDouble("conf", 0.0), o.optString("cls"))
 
 private fun <T> list(a: JSONArray?, item: (JSONObject) -> T): List<T> = (0 until (a?.length() ?: 0)).map { item(a!!.getJSONObject(it)) }
 
@@ -100,7 +100,7 @@ fun mergeCalls(stored: List<Call>, fromHub: List<Call>, clearedUntil: Double, de
         .sortedByDescending { it.ts }.take(CALLS_KEPT)
 
 fun callsToJson(calls: List<Call>): String = JSONArray().apply {
-    calls.forEach { put(JSONObject().put("ts", it.ts).put("target", it.target).put("source", it.source).put("source_name", it.sourceName).put("test", it.test).put("conf", it.conf)) }
+    calls.forEach { put(JSONObject().put("ts", it.ts).put("target", it.target).put("source", it.source).put("source_name", it.sourceName).put("test", it.test).put("conf", it.conf).put("cls", it.cls)) }
 }.toString()
 
 fun callsFromJson(json: String): List<Call> = try { list(JSONArray(json), ::call) } catch (e: Exception) { emptyList() }

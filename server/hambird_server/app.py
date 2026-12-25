@@ -276,7 +276,7 @@ def take(r: Recognition) -> None:
         history.add_call(call.ts, call.target, call.source)
         log.info("call: %s from %s", call.target, call.source)
         uplink.call({"ts": call.ts, "target": call.target, "source": call.source, "source_name": call.source_name,
-                     "conf": round(call.conf, 2)})
+                     "conf": round(call.conf, 2), "cls": classes.get(call.source, "")})
     publish()
 
 

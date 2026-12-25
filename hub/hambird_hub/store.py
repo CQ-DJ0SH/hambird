@@ -46,6 +46,8 @@ class Store:
         """)
         if "conf" not in [r[1] for r in self.db.execute("PRAGMA table_info(calls)")]:
             self.db.execute("ALTER TABLE calls ADD COLUMN conf REAL DEFAULT 0")      # added later: confidence of the recognition
+        if "cls" not in [r[1] for r in self.db.execute("PRAGMA table_info(calls)")]:
+            self.db.execute("ALTER TABLE calls ADD COLUMN cls TEXT DEFAULT ''")     # added later: licence class of the caller
         if self._meta("salt") is None:
             self._set_meta("salt", secrets.token_hex(16))
         self.salt = self._meta("salt")
@@ -110,13 +112,13 @@ class Store:
         return [r[0] for r in self.db.execute("SELECT DISTINCT call FROM devices ORDER BY call")]
 
     # ---- calls and numbers ----------------------------------------------------------------
-    def add_call(self, ts: float, target: str, source: str, source_name: str, conf: float = 0.0) -> None:
-        self.db.execute("INSERT INTO calls (ts,target,source,source_name,conf) VALUES (?,?,?,?,?)", (ts, target, source, source_name, conf))
+    def add_call(self, ts: float, target: str, source: str, source_name: str, conf: float = 0.0, cls: str = "") -> None:
+        self.db.execute("INSERT INTO calls (ts,target,source,source_name,conf,cls) VALUES (?,?,?,?,?,?)", (ts, target, source, source_name, conf, cls))
         self._set_meta("calls", str(self.count_calls() + 1))
 
     def calls_for(self, call: str, limit: int = 30) -> list[dict]:
-        rows = self.db.execute("SELECT ts,target,source,source_name,conf FROM calls WHERE target=? ORDER BY ts DESC LIMIT ?", (call, limit))
-        return [dict(zip(("ts", "target", "source", "source_name", "conf"), r)) for r in rows]
+        rows = self.db.execute("SELECT ts,target,source,source_name,conf,cls FROM calls WHERE target=? ORDER BY ts DESC LIMIT ?", (call, limit))
+        return [dict(zip(("ts", "target", "source", "source_name", "conf", "cls"), r)) for r in rows]
 
     def count_calls(self) -> int:
         return int(self._meta("calls") or 0)

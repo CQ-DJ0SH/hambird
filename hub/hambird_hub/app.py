@@ -330,7 +330,8 @@ def station_message(m: dict) -> None:
         if not is_call(target) or not (3 <= len(source) <= 9):
             return
         call = {"ts": float(m.get("ts") or time.time()), "target": target, "source": source,
-                "source_name": str(m.get("source_name") or "")[:60], "conf": conf(m.get("conf"))}
+                "source_name": str(m.get("source_name") or "")[:60], "conf": conf(m.get("conf")),
+                "cls": m.get("cls") if m.get("cls") in ("A", "E", "N") else ""}      # the caller's licence class
         if m.get("test") is True:         # a test from the dashboard: delivered, but neither kept nor counted
             to_apps({"t": "call", **call, "test": True}, target)
             asyncio.get_running_loop().create_task(push_call(target, True))

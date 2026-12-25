@@ -13,6 +13,7 @@ struct Call: Equatable {
     var sourceName: String
     var test = false
     var conf = 0.0
+    var cls = ""        // the caller's licence class (A, E or N), empty if unknown
 }
 
 /// cls: the licence class from the register (A, E or N), empty if the station does not know it.
@@ -53,7 +54,7 @@ private func objects(_ any: Any?) -> [Json] { (any as? [Any])?.compactMap { $0 a
 
 private func call(_ o: Json) -> Call {
     Call(ts: number(o, "ts"), target: text(o, "target"), source: text(o, "source"), sourceName: text(o, "source_name"),
-         test: flag(o, "test"), conf: number(o, "conf"))
+         test: flag(o, "test"), conf: number(o, "conf"), cls: text(o, "cls"))
 }
 
 private func heard(_ any: Any?) -> [Heard] {
@@ -144,7 +145,7 @@ private func string(_ any: Any) -> String {
 }
 
 func callsToJson(_ calls: [Call]) -> String {
-    string(calls.map { ["ts": $0.ts, "target": $0.target, "source": $0.source, "source_name": $0.sourceName, "test": $0.test, "conf": $0.conf] as Json })
+    string(calls.map { ["ts": $0.ts, "target": $0.target, "source": $0.source, "source_name": $0.sourceName, "test": $0.test, "conf": $0.conf, "cls": $0.cls] as Json })
 }
 
 func callsFromJson(_ json: String) -> [Call] { objects(parse(json)).map(call) }

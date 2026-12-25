@@ -80,7 +80,7 @@ private struct CallSign: View {
     }
 }
 
-/// A row of a list as a card; calls carry a bell in the orange of the pager.
+/// A row of a list as a card; with `edge` it carries a bell in the orange of the pager (a test call).
 private struct Card<Content: View>: View {
     var edge = false
     @ViewBuilder let content: Content
@@ -148,15 +148,21 @@ struct CallsView: View {
                     Section {
                         ForEach(day.groups, id: \.keys) { group in
                             let c = group.newest
-                            Card(edge: true) {
-                                HStack {
+                            Card(edge: c.test) {
+                                HStack(spacing: 8) {
+                                    if !c.test { Avatar(call: c.source) }
                                     VStack(alignment: .leading, spacing: 3) {
                                         if c.test {
                                             Text(L("test_title")).font(.system(size: 18, weight: .semibold))
                                             Text(L("test_note")).font(.system(size: 13)).foregroundStyle(Theme.muted)
                                         } else {
                                             HStack(spacing: 8) { CallSign(call: c.source); Times(count: group.count) }
-                                            if !c.sourceName.isEmpty { Text(c.sourceName).font(.system(size: 14)).foregroundStyle(Theme.muted) }
+                                            if !c.cls.isEmpty || !c.sourceName.isEmpty {
+                                                HStack(spacing: 8) {
+                                                    LicenceClass(cls: c.cls)
+                                                    if !c.sourceName.isEmpty { Text(c.sourceName).font(.system(size: 14)).foregroundStyle(Theme.muted).lineLimit(1) }
+                                                }
+                                            }
                                         }
                                     }
                                     Spacer()
@@ -199,7 +205,7 @@ struct HeardView: View {
                                             HStack(spacing: 8) {
                                                 LicenceClass(cls: entry.cls)
                                                 if !entry.name.isEmpty {
-                                                    Text(entry.name).font(.system(size: 14)).foregroundStyle(.secondary).lineLimit(1)
+                                                    Text(entry.name).font(.system(size: 14)).foregroundStyle(Theme.muted).lineLimit(1)
                                                 }
                                             }
                                         }

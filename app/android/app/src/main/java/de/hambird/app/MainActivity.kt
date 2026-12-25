@@ -316,9 +316,11 @@ private fun Calls(ui: UiState) {
                 SwipeRow({ Link.deleteCalls(context, g.keys) }) {
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface),
                         verticalAlignment = Alignment.CenterVertically) {
-                        // a call is marked by the bell in the colour of the pager
-                        Box(Modifier.padding(start = 12.dp).size(36.dp).clip(CircleShape).background(Accent.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Filled.Notifications, null, tint = Accent, modifier = Modifier.size(20.dp))
+                        // the caller's field as in the heard list; a test from the dashboard keeps the bell
+                        Box(Modifier.padding(start = 12.dp)) {
+                            if (c.test) Box(Modifier.size(34.dp).clip(CircleShape).background(Accent.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Filled.Notifications, null, tint = Accent, modifier = Modifier.size(20.dp))
+                            } else Avatar(c.source)
                         }
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -327,7 +329,11 @@ private fun Calls(ui: UiState) {
                                 Times(g.count)
                             }
                             if (c.test) Text(stringResource(R.string.test_note), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
-                            else if (c.sourceName.isNotEmpty()) Text(c.sourceName, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+                            else if (c.cls.isNotEmpty() || c.sourceName.isNotEmpty()) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                LicenceClass(c.cls)
+                                if (c.sourceName.isNotEmpty()) Text(c.sourceName, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = if (c.cls.isEmpty()) 0.dp else 8.dp))
+                            }
                         }
                         Box(Modifier.padding(end = 14.dp)) { WhenAndConfidence(c.ts, c.conf) }
                     }
@@ -366,27 +372,27 @@ private fun HeardList(ui: UiState) {
     val me = Store(context).callSign
     val days = remember(ui.heardLog) { groupHeard(ui.heardLog, ::localDay) }
     if (days.isEmpty()) return Empty(stringResource(R.string.no_heard))
-    LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         days.forEach { (day, entries) ->
             item(key = "day$day") { DayTitle(entries.first().last) }
             items(entries, key = { "$day-${it.call}" }) { h ->
                 SwipeRow({ Link.deleteHeard(context, h) }) {
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 14.dp, vertical = 10.dp),
+                    // the same tile as a call: size, type and spacing
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Avatar(h.call)
-                        Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f)) {
+                        Box(Modifier.padding(start = 12.dp)) { Avatar(h.call) }
+                        Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                CallSignText(h.call, accent = h.call == me)
+                                CallSignText(h.call, accent = h.call == me, size = 22)
                                 Times(h.count)
                             }
                             if (h.cls.isNotEmpty() || h.name.isNotEmpty()) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                                 LicenceClass(h.cls)
-                                if (h.name.isNotEmpty()) Text(h.name, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f), modifier = Modifier.padding(start = if (h.cls.isEmpty()) 0.dp else 8.dp))
+                                if (h.name.isNotEmpty()) Text(h.name, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = if (h.cls.isEmpty()) 0.dp else 8.dp))
                             }
                         }
-                        WhenAndConfidence(h.last, h.conf)
+                        Box(Modifier.padding(end = 14.dp)) { WhenAndConfidence(h.last, h.conf) }
                     }
                 }
             }
