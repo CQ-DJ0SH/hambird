@@ -31,6 +31,7 @@ struct SettingsView: View {
     @State private var callSign = ""
     @State private var server = Store().server.replacingOccurrences(of: "https://", with: "")
     @State private var notify = Store().notify
+    @State private var push = Store().push
     @State private var allowed = true
     @State private var busy = false
     @State private var error: RegisterError?
@@ -65,7 +66,7 @@ struct SettingsView: View {
                             busy = true; error = nil
                             link.register(server: address, callSign: call) { failed in
                                 busy = false; error = failed
-                                if failed == nil { callSign = ""; Notifier.shared.ask { allowed = $0 } }
+                                if failed == nil { callSign = ""; Notifier.shared.ask { allowed = $0; link.syncPush() } }
                             }
                         } label: { Text(L(busy ? "registering" : "register")).frame(maxWidth: .infinity) }
                             .buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
@@ -76,13 +77,21 @@ struct SettingsView: View {
                     Toggle(L("notify"), isOn: $notify)
                         .onChange(of: notify) { _, on in
                             Store().notify = on
-                            if on { Notifier.shared.ask { allowed = $0 } }
+                            if on { Notifier.shared.ask { allowed = $0; link.syncPush() } } else { link.syncPush() }
                         }
                     if notify && !allowed {
                         Text(L("notify_denied")).font(.system(size: 13)).foregroundStyle(Theme.accent)
                         Button(L("open_settings"), action: openSettings).buttonStyle(.bordered).buttonBorderShape(.capsule)
                     }
-                    Note(text: L("background_note"))
+                    Toggle(L("push"), isOn: $push)
+                        .disabled(!notify)
+                        .onChange(of: push) { _, on in Store().push = on; link.syncPush() }
+                    if notify && push, let note = link.pushNote, note != "push_active" {
+                        // asked for, but not possible right now: say so instead of promising it
+                        Text(L(note)).font(.system(size: 13)).foregroundStyle(Theme.accent)
+                    } else {
+                        Note(text: L(notify && push ? "push_note" : "background_note"))
+                    }
                 }
                 Block(title: L("language")) {
                     Note(text: L("language_note"))

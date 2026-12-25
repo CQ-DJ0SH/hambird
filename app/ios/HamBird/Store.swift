@@ -28,6 +28,11 @@ struct Store {
         get { d.object(forKey: "notify") as? Bool ?? true }
         nonmutating set { d.set(newValue, forKey: "notify") }
     }
+    /// Whether Apple may wake this iPhone for a call while the app is closed.
+    var push: Bool {
+        get { d.object(forKey: "push") as? Bool ?? true }
+        nonmutating set { d.set(newValue, forKey: "push") }
+    }
     /// Time stamp of the newest call already announced, so a reconnect does not announce it again.
     var lastSeen: Double {
         get { d.double(forKey: "last_seen") }

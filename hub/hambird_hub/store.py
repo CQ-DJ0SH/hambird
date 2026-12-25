@@ -42,6 +42,7 @@ class Store:
             CREATE INDEX IF NOT EXISTS calls_target ON calls (target, ts);
             CREATE TABLE IF NOT EXISTS heard (hash TEXT PRIMARY KEY);
             CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
+            CREATE TABLE IF NOT EXISTS push (device TEXT PRIMARY KEY, apns TEXT NOT NULL, sandbox INTEGER NOT NULL);
         """)
         if "conf" not in [r[1] for r in self.db.execute("PRAGMA table_info(calls)")]:
             self.db.execute("ALTER TABLE calls ADD COLUMN conf REAL DEFAULT 0")      # added later: confidence of the recognition
@@ -68,7 +69,35 @@ class Store:
         return token
 
     def unregister(self, token: str) -> bool:
+        self.db.execute("DELETE FROM push WHERE device=?", (_hash(token),))
         return self.db.execute("DELETE FROM devices WHERE token=?", (_hash(token),)).rowcount > 0
+
+    def device_id(self, token: str) -> str:
+        """What the hub keeps of a token: its hash. Names a device without knowing the token."""
+        return _hash(token)
+
+    # ---- push for iPhones ---------------------------------------------------------------
+    def set_push(self, token: str, apns: str, sandbox: bool) -> bool:
+        """Keeps the address Apple issued for an iPhone, or forgets it if apns is empty.
+        False if the token is not registered."""
+        device = _hash(token)
+        if not self.db.execute("SELECT 1 FROM devices WHERE token=?", (device,)).fetchone():
+            return False
+        if apns:
+            self.db.execute("INSERT INTO push VALUES (?,?,?) ON CONFLICT(device) DO UPDATE SET apns=excluded.apns, sandbox=excluded.sandbox",
+                            (device, apns, int(sandbox)))
+        else:
+            self.db.execute("DELETE FROM push WHERE device=?", (device,))
+        return True
+
+    def push_targets(self, call: str) -> list[tuple[str, str, bool]]:
+        """The iPhones registered for a call sign: device id, address at Apple, sandbox."""
+        rows = self.db.execute("SELECT p.device, p.apns, p.sandbox FROM push p JOIN devices d ON d.token=p.device WHERE d.call=?", (call,))
+        return [(r[0], r[1], bool(r[2])) for r in rows]
+
+    def drop_push(self, apns: str) -> None:
+        """Apple says the address is no longer valid."""
+        self.db.execute("DELETE FROM push WHERE apns=?", (apns,))
 
     def device(self, token: str, now: float) -> Optional[str]:
         """The call sign a token belongs to, or None."""
@@ -105,3 +134,4 @@ class Store:
     def prune(self, now: float) -> None:
         self.db.execute("DELETE FROM devices WHERE seen<?", (now - DEVICE_IDLE_DAYS * 86400,))
         self.db.execute("DELETE FROM calls WHERE ts<?", (now - CALL_KEEP_DAYS * 86400,))
+        self.db.execute("DELETE FROM push WHERE device NOT IN (SELECT token FROM devices)")

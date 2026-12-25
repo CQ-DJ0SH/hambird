@@ -1,5 +1,8 @@
+import base64
+import json
 import os
 import tempfile
+import time
 import unittest
 
 os.environ["HAMBIRD_HUB_DB"] = os.path.join(tempfile.mkdtemp(), "hub.db")
@@ -129,6 +132,74 @@ class HubTest(unittest.TestCase):
         finally:
             with open(path, "w", encoding="utf-8") as f:
                 f.write(LISTED)
+
+    def wait_for(self, done):
+        for _ in range(100):
+            if done():
+                return
+            time.sleep(0.02)
+        self.fail("nothing happened")
+
+    def test_push_reaches_an_iphone_whose_app_is_not_connected(self):
+        token = self.register("DL4LIST")
+        apns, sent, answer = "ab" * 32, [], [True]
+
+        async def fake(address, sandbox, test=False):
+            sent.append((address, sandbox, test))
+            return answer[0]
+
+        real, hub.push.send = hub.push.send, fake
+        try:
+            self.assertEqual(self.c.post("/api/push", json={"token": "nope", "apns": apns}).status_code, 404)
+            self.assertEqual(self.c.post("/api/push", json={"token": token, "apns": "not hex"}).status_code, 422)
+            r = self.c.post("/api/push", json={"token": token, "apns": apns, "sandbox": True})
+            self.assertEqual(r.json(), {"push": False})          # stored; this hub has no key from Apple
+            with self.c.websocket_connect("/ws/station", headers=KEY) as st:
+                st.receive_json()
+                call = {"t": "call", "ts": 8.0, "target": "DL4LIST", "source": "DL1ABC"}
+                st.send_json(call)
+                self.wait_for(lambda: sent)
+                self.assertEqual(sent, [(apns, True, False)])
+                with self.c.websocket_connect("/ws/app") as a:       # connected: the app has the call already
+                    a.send_json({"token": token})
+                    a.receive_json()
+                    st.send_json({**call, "ts": 9.0})
+                    a.receive_json()
+                    st.send_json({"t": "status"})
+                    a.receive_json()
+                self.assertEqual(len(sent), 1)
+                self.wait_for(lambda: not hub.connected)
+                answer[0] = False                                  # Apple no longer knows the address: forgotten
+                st.send_json({**call, "ts": 10.0, "test": True})
+                self.wait_for(lambda: len(sent) == 2)
+                self.assertEqual(sent[1], (apns, True, True))
+                self.wait_for(lambda: not hub.store.push_targets("DL4LIST"))
+                self.c.post("/api/push", json={"token": token, "apns": apns})
+                self.assertEqual(len(hub.store.push_targets("DL4LIST")), 1)
+                self.c.post("/api/push", json={"token": token, "apns": ""})      # switched off in the app
+                self.assertEqual(hub.store.push_targets("DL4LIST"), [])
+                self.c.post("/api/push", json={"token": token, "apns": apns})
+                self.c.post("/api/unregister", json={"token": token})
+                self.assertEqual(hub.store.db.execute("SELECT COUNT(*) FROM push").fetchone()[0], 0)
+        finally:
+            hub.push.send = real
+
+    def test_push_carries_no_call_sign_and_is_signed_for_apple(self):
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import ec
+        from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
+
+        self.assertEqual(hub.push.payload(False)["aps"]["alert"], {"title-loc-key": "push_title", "loc-key": "push_call"})
+        self.assertEqual(hub.push.payload(True)["aps"]["alert"]["loc-key"], "push_test")
+        key = ec.generate_private_key(ec.SECP256R1())
+        pem = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
+        head, body, sig = hub.push.provider_token(pem, "KEYID12345", "TEAM123456", 1000.0).split(".")
+        pad = lambda t: base64.urlsafe_b64decode(t + "=" * (-len(t) % 4))  # noqa: E731
+        self.assertEqual(json.loads(pad(head)), {"alg": "ES256", "kid": "KEYID12345"})
+        self.assertEqual(json.loads(pad(body)), {"iss": "TEAM123456", "iat": 1000})
+        raw = pad(sig)
+        der = encode_dss_signature(int.from_bytes(raw[:32], "big"), int.from_bytes(raw[32:], "big"))
+        key.public_key().verify(der, f"{head}.{body}".encode(), ec.ECDSA(hashes.SHA256()))      # raises if wrong
 
     def test_root_sends_people_to_the_website(self):
         r = self.c.get("/", follow_redirects=False)

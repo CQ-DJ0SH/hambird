@@ -1,8 +1,20 @@
 import SwiftUI
 
+/// Receives from iOS the address Apple issued for this iPhone.
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken token: Data) {
+        HubLink.shared.pushAddress(token.map { String(format: "%02x", $0) }.joined())
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        HubLink.shared.pushFailed()
+    }
+}
+
 @main
 struct HamBirdApp: App {
-    @StateObject private var link = HubLink()
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    @StateObject private var link = HubLink.shared
     @Environment(\.scenePhase) private var phase
 
     init() { Notifier.shared.setUp() }
@@ -15,7 +27,13 @@ struct HamBirdApp: App {
         }
         // iOS suspends the app in the background and the connection ends: open it again in front
         .onChange(of: phase) { _, now in
-            if now == .active { link.start() } else if now == .background { link.stop() }
+            if now == .active {
+                link.start()
+                link.syncPush()
+                Notifier.shared.clear()      // opened: what a notification announced is in the list now
+            } else if now == .background {
+                link.stop()
+            }
         }
     }
 }

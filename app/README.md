@@ -47,15 +47,17 @@ simulator, it has not run on an iPhone and is not in the App Store. It follows t
 | `Model.kt` | data of the hub, checks of the input, the rules of the lists; unit-tested | `Core/Sources/HamBirdCore/Model.swift`, tests beside it |
 | `Link.kt` | registration, WebSocket `/ws/app`, reconnect, certificate of the app | `HubLink.swift` (`URLSession`) |
 | `Store.kt` | settings and the lists kept on the phone | `Store.swift` (`UserDefaults`) |
-| `Notifier.kt`, `LinkService.kt` | notification, background link | `Notifier.swift`; no background link, see below |
+| `Notifier.kt`, `LinkService.kt` | notification, background link | `Notifier.swift`; push through Apple instead of a background link, see below |
 | `MainActivity.kt` | the screens | `HamBirdApp.swift`, `Lists.swift`, `Pages.swift` |
 | `strings.xml` | texts | `Localizable.xcstrings` |
 
 The interface to the hub is the same for both. What differs:
 
-- **Background:** iOS does not let an app keep a connection open in the background, and HamBird deliberately
-  does without push notifications. Calls arrive while the app is open; calls missed in between are listed
-  when it is opened again, without an alarm.
+- **Background:** iOS does not let an app keep a connection open in the background. While the app is open,
+  calls arrive over its own connection, as on Android. While it is closed, the hub asks Apple to send a push
+  notification with a fixed text and no call sign; the app shows who called once it is opened. This can be
+  switched off in the app, then calls only arrive while it is open. Push needs an Apple developer account:
+  a team for signing the app and a key for the hub, see [the hub](../hub/README.md#push-for-iphones).
 - **Update:** no update check in the app; iOS installs updates itself.
 - **Language:** follows the iPhone; iOS can set a language for the app alone in its settings.
 - **Certificate:** the same `app_cert.p12` as in the Android app, placed in `ios/HamBird/` before building.

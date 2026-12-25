@@ -9,6 +9,7 @@
 /* Begin PBXFileReference section */
 		AA0000000000000000000001 /* HamBird.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HamBird.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000000002 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA0000000000000000000003 /* HamBird.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HamBird.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -21,7 +22,7 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		AA0000000000000000000030 = {isa = PBXGroup; children = (AA0000000000000000000010 /* HamBird */, AA0000000000000000000011 /* HamBirdCore */, AA0000000000000000000002 /* Info.plist */, AA0000000000000000000031 /* Products */, ); sourceTree = "<group>"; };
+		AA0000000000000000000030 = {isa = PBXGroup; children = (AA0000000000000000000010 /* HamBird */, AA0000000000000000000011 /* HamBirdCore */, AA0000000000000000000002 /* Info.plist */, AA0000000000000000000003 /* HamBird.entitlements */, AA0000000000000000000031 /* Products */, ); sourceTree = "<group>"; };
 		AA0000000000000000000031 /* Products */ = {isa = PBXGroup; children = (AA0000000000000000000001 /* HamBird.app */, ); name = Products; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
@@ -101,6 +102,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = HamBird.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
@@ -125,6 +127,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = HamBird.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";

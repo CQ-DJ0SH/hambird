@@ -6,6 +6,9 @@
   - The app registers a call sign (POST /api/register), keeps /ws/app open and is told
     about calls for it.
   - GET /api/status gives the website the state and three numbers. No call signs.
+  - An iPhone cannot keep /ws/app open in the background. It may hand in the address Apple
+    issued for it (POST /api/push); the hub then asks Apple to notify it of a call while its
+    app is not connected. See push.py for what is sent and for the settings.
 
 Settings (environment):
   HAMBIRD_HUB_DB            path of the SQLite file (default: ./hub.db)
@@ -34,6 +37,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
+from . import push
 from .store import LimitReached, Store, is_call
 
 log = logging.getLogger("hambird.hub")
@@ -116,6 +120,7 @@ class Station:
 
 station = Station()
 apps: dict[str, set[asyncio.Queue]] = defaultdict(set)      # call sign -> queues of its connected apps
+connected: dict[str, int] = defaultdict(int)                # device id -> open connections of that device
 sockets_per_ip: dict[str, int] = defaultdict(int)
 register_log: dict[str, deque] = defaultdict(deque)
 
@@ -215,6 +220,32 @@ async def unregister(req: Token) -> dict:
     return {"removed": removed}
 
 
+# ---- push for iPhones ---------------------------------------------------------------------------
+class Push(BaseModel):
+    token: str = Field(max_length=100)
+    apns: str = Field(max_length=200, pattern=r"^([0-9a-f]{64,200})?$")     # empty: no push any more
+    sandbox: bool = False
+
+
+@app.post("/api/push")
+async def set_push(req: Push) -> dict:
+    """An iPhone hands in the address Apple issued for it, or takes it back. The answer says
+    whether this hub sends push at all."""
+    if not store.set_push(req.token, req.apns, req.sandbox):
+        raise HTTPException(404, "not registered")
+    return {"push": push.enabled()}
+
+
+async def push_call(target: str, test: bool) -> None:
+    """Notifies the iPhones of a call sign through Apple, except those whose app is connected
+    right now: they have the call already."""
+    for device, apns, sandbox in store.push_targets(target):
+        if connected.get(device):
+            continue
+        if await push.send(apns, sandbox, test) is False:
+            store.drop_push(apns)
+
+
 # ---- the app ----------------------------------------------------------------------------------
 @app.websocket("/ws/app")
 async def ws_app(ws: WebSocket) -> None:
@@ -225,7 +256,7 @@ async def ws_app(ws: WebSocket) -> None:
     await ws.accept()
     sockets_per_ip[ip] += 1
     q: asyncio.Queue = asyncio.Queue(maxsize=16)
-    call = None
+    call = device = None
     try:
         # The token comes in the first message, not in the address, so it stays out of proxy logs
         first = json.loads(await asyncio.wait_for(ws.receive_text(), timeout=10))
@@ -239,6 +270,8 @@ async def ws_app(ws: WebSocket) -> None:
             await ws.close(code=4401)
             return
         apps[call].add(q)
+        device = store.device_id(str(first.get("token", ""))[:100])
+        connected[device] += 1
         await ws.send_json({"t": "hello", "call": call, "name": assigned.name(call), **station.status(),
                             "calls": store.calls_for(call), "heard": station.heard})
         while True:
@@ -252,6 +285,10 @@ async def ws_app(ws: WebSocket) -> None:
         sockets_per_ip[ip] -= 1
         if sockets_per_ip[ip] <= 0:
             del sockets_per_ip[ip]
+        if device:
+            connected[device] -= 1
+            if connected[device] <= 0:
+                del connected[device]
         if call:
             apps[call].discard(q)
             if not apps[call]:
@@ -294,9 +331,11 @@ def station_message(m: dict) -> None:
                 "source_name": str(m.get("source_name") or "")[:60], "conf": conf(m.get("conf"))}
         if m.get("test") is True:         # a test from the dashboard: delivered, but neither kept nor counted
             to_apps({"t": "call", **call, "test": True}, target)
+            asyncio.get_running_loop().create_task(push_call(target, True))
             return
         store.add_call(**call)
         to_apps({"t": "call", **call}, target)
+        asyncio.get_running_loop().create_task(push_call(target, False))
 
 
 @app.websocket("/ws/station")

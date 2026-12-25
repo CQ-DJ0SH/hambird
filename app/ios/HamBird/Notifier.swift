@@ -18,6 +18,8 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         center.getNotificationSettings { s in DispatchQueue.main.async { done(s.authorizationStatus != .denied) } }
     }
 
+    func clear() { center.removeAllDeliveredNotifications() }
+
     func call(_ c: Call) {
         let who = c.sourceName.isEmpty ? shownCall(c.source) : "\(shownCall(c.source)) (\(c.sourceName))"
         let content = UNMutableNotificationContent()

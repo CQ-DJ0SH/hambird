@@ -36,6 +36,29 @@ clients away, but anyone who takes the app apart can read it, so it is no proof 
 repository. A build without the file works with hubs that do not ask for a certificate. When the certificate
 is replaced, every installed app has to be updated.
 
+## Push for iPhones
+
+iOS does not let an app keep `/ws/app` open in the background. The iPhone app therefore hands in the address
+Apple issued for it (`POST /api/push` with its token, `apns` and `sandbox`; an empty `apns` takes it back).
+When a call comes in for a call sign, the hub asks Apple to notify the iPhones registered for it whose app is
+not connected at that moment.
+
+- The notification carries fixed texts the app holds itself (`push_title`, `push_call`, `push_test`) and no
+  call sign. Apple learns that and when an iPhone was notified, not who called whom.
+- The hub keeps the address beside the hash of the device token and deletes it with the registration, when the
+  app takes it back, and when Apple says it is no longer valid.
+- Nothing is sent to Apple until a key is set up. It needs an Apple developer account: create a key for the
+  Apple Push Notifications service there, put the `.p8` file on the server readable by the hub only, and set
+
+      HAMBIRD_HUB_APNS_KEY=/etc/hambird-hub/AuthKey_XXXXXXXXXX.p8
+      HAMBIRD_HUB_APNS_KEY_ID=XXXXXXXXXX
+      HAMBIRD_HUB_APNS_TEAM_ID=YYYYYYYYYY
+
+  `HAMBIRD_HUB_APNS_TOPIC` is the bundle identifier of the app and defaults to `de.hambird.app`. The key file
+  is a secret and does not belong in the repository.
+- `requirements.txt` lists `httpx[http2]` and `cryptography` for this; the hub starts without them as long as
+  no key is set.
+
 ## Running
 
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt

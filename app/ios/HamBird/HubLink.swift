@@ -1,5 +1,6 @@
 import Foundation
 import Security
+import UIKit
 
 enum LinkState { case idle, connecting, connected, offline }
 
@@ -10,6 +11,10 @@ enum RegisterError { case invalid, notListed, limit, tooMany, outdated, network 
 /// The counterpart of Link.kt. Everything here runs on the main thread except the callbacks of
 /// URLSession, which hop back to it.
 final class HubLink: NSObject, ObservableObject, URLSessionDelegate {
+    static let shared = HubLink()
+
+    /// What became of push: nil while unknown or switched off, else the key of the text for the settings.
+    @Published private(set) var pushNote: String?
     @Published private(set) var state = LinkState.idle
     @Published private(set) var feed = Feed()
     @Published private(set) var heardLog: [HeardEntry] = []
@@ -82,6 +87,7 @@ final class HubLink: NSObject, ObservableObject, URLSessionDelegate {
                 feed = Feed(); heardLog = []
                 show()
                 start()
+                syncPush()
                 return done(nil)
             }
             switch code {
@@ -108,6 +114,34 @@ final class HubLink: NSObject, ObservableObject, URLSessionDelegate {
         feed = Feed(); heardLog = []
         show()
     }
+
+    // ---- push through Apple ------------------------------------------------------------------
+    /// Brings push in line with the settings: asks Apple for the address of this iPhone and hands
+    /// it to the hub, or takes it back there. Called at the start and whenever a switch changes.
+    func syncPush() {
+        guard store.registered else { pushNote = nil; return }
+        if store.notify && store.push {
+            UIApplication.shared.registerForRemoteNotifications()      // answers through the app delegate
+        } else {
+            pushNote = nil
+            post(store.server, "/api/push", ["token": store.token, "apns": ""]) { _, _ in }
+        }
+    }
+
+    /// Apple issued the address of this iPhone: the hub gets it and says whether it sends push at all.
+    func pushAddress(_ apns: String) {
+        guard store.registered, store.notify, store.push else { return }
+        var sandbox = false
+        #if DEBUG
+        sandbox = true          // a build from Xcode is known to Apple's test service only
+        #endif
+        post(store.server, "/api/push", ["token": store.token, "apns": apns, "sandbox": sandbox]) { [self] code, answer in
+            pushNote = code == 200 ? (answer["push"] as? Bool == true ? "push_active" : "push_server_off") : "push_unavailable"
+        }
+    }
+
+    /// Apple gave no address: no developer account behind this build, or no network.
+    func pushFailed() { pushNote = "push_unavailable" }
 
     private func wipe() {
         store.calls = []; store.clearedUntil = 0; store.deletedCalls = []

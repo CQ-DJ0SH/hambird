@@ -1,2 +1,5 @@
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
+# only for push to iPhones (push.py); the hub runs without them as long as push is not set up
+httpx[http2]>=0.27
+cryptography>=42
