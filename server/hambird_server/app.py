@@ -35,7 +35,7 @@ from pydantic import BaseModel
 
 from . import protocol
 from .history import RANGES, History
-from .logic import Call, Recognition, State
+from .logic import Call, Recognition, State, from_message
 from .uplink import Uplink
 
 log = logging.getLogger("hambird")
@@ -46,7 +46,7 @@ STATIC = Path(__file__).resolve().parent.parent / "static"
 
 state = State(sender=int(os.environ.get("HAMBIRD_SENDER", "1")) & 0x0F)
 source = {"url": TMV71_WS, "connected": False, "since": 0.0, "asr_enabled": None, "asr_ready": None,
-          "last_event": 0.0, "error": ""}
+          "last_event": 0.0, "error": "", "overs": False}
 started = time.time()
 local_subscribers: set[str] = set()     # entered in the dashboard, kept on disk
 hub_subscribers: set[str] = set()       # registered through the app, sent by the hub
@@ -189,18 +189,19 @@ async def follow() -> None:
     while True:
         try:
             async with websockets.connect(TMV71_WS, ssl=ctx, open_timeout=10) as ws:
-                source.update(connected=True, since=time.time(), error="")
+                source.update(connected=True, since=time.time(), error="", overs=False)
                 publish()
                 async for raw in ws:
                     m = json.loads(raw)
-                    t = m.get("t")
-                    if t == "status":
+                    if m.get("t") == "status":
                         source.update(asr_enabled=m.get("enabled"), asr_ready=m.get("ready"))
+                        if m.get("overs"):
+                            source["overs"] = True      # it reports whole overs, see logic.from_message
                         publish()
-                    elif t == "callsign" and m.get("call"):
+                        continue
+                    for r in from_message(m, time.time(), source["overs"]):
                         source["last_event"] = time.time()
-                        take(Recognition(time.time(), m["call"], float(m.get("conf") or 0),
-                                         bool(m.get("valid", True)), m.get("name") or "", m.get("city") or ""))
+                        take(r)
         except asyncio.CancelledError:
             raise
         except Exception as e:  # noqa: BLE001 - any failure means: wait and connect again

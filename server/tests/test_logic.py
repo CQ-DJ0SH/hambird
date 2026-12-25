@@ -1,7 +1,7 @@
 import unittest
 
 from hambird_server import protocol
-from hambird_server.logic import Recognition, State
+from hambird_server.logic import Recognition, State, from_message
 
 
 class Protocol(unittest.TestCase):
@@ -54,6 +54,23 @@ class Calls(unittest.TestCase):
         s.recognise(Recognition(100, "DL1ABC")); self.assertIsNotNone(s.recognise(Recognition(105, "DJ0SH")))
         s.recognise(Recognition(160, "DL1ABC")); self.assertIsNone(s.recognise(Recognition(165, "DJ0SH")))
         s.recognise(Recognition(500, "DL1ABC")); self.assertIsNotNone(s.recognise(Recognition(505, "DJ0SH")))
+
+    def test_an_over_with_two_call_signs_is_a_call(self):
+        """What a current tmv71-remote sends for "DJ0SH from DO1YM", the station's own call included."""
+        s = State(subscribers={"DJ0SH"})
+        over = {"t": "over", "calls": [{"call": "DJ0SH", "conf": 0.9, "valid": True, "name": "Joerg"},
+                                       {"call": "DO1YM", "conf": 0.8, "valid": True, "name": "Yvonne"}]}
+        calls = [s.recognise(r) for r in from_message(over, 1000.0, True)]
+        self.assertIsNone(calls[0])
+        self.assertEqual((calls[1].target, calls[1].source, calls[1].source_name, calls[1].conf),
+                         ("DJ0SH", "DO1YM", "Yvonne", 0.8))
+
+    def test_single_reports_are_skipped_once_overs_arrive(self):
+        single = {"t": "callsign", "call": "DO1YM", "conf": 0.8, "valid": True}
+        self.assertEqual([r.call for r in from_message(single, 1.0, False)], ["DO1YM"])
+        self.assertEqual(from_message(single, 1.0, True), [])
+        self.assertEqual(from_message({"t": "idle"}, 1.0, True), [])
+        self.assertEqual(from_message({"t": "over", "calls": []}, 1.0, True), [])
 
     def test_invalid_recognition_is_only_logged(self):
         s = self.state()

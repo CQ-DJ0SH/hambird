@@ -1,8 +1,11 @@
 """Turns single call sign recognitions into the two things HamBird transmits: calls and the list
 of stations heard. No I/O in here, so it can be tested without a radio.
 
-tmv71-remote reports one call sign at a time, not "A calls B". A call is therefore inferred:
+tmv71-remote reports call signs, not "A calls B". A call is therefore inferred:
 two different valid call signs within PAIR_WINDOW_S, at least one of them a subscriber.
+A current tmv71-remote reports every call sign of an utterance in the order spoken ("over"
+messages), the station's own included; an older one only the station it shows on its contact
+card, one per utterance and never its own, which hardly ever makes a pair (see from_message).
   - exactly one is a subscriber: that one is the target, the other the source
   - both are subscribers: the one spoken first is the target ("DJ0SH from DL1ABC")
 This is a heuristic and will page on some ordinary overs; it is marked as such in the dashboard.
@@ -28,6 +31,21 @@ class Recognition:
     valid: bool = True
     name: str = ""
     city: str = ""
+
+
+def from_message(m: dict, now: float, overs: bool) -> list[Recognition]:
+    """The recognitions one message of tmv71-remote carries. With `overs` the source has said
+    that it sends "over" messages; its "callsign" messages then repeat part of them and are skipped."""
+    t = m.get("t")
+    if t == "over":
+        items = [c for c in m.get("calls") or [] if isinstance(c, dict) and c.get("call")]
+    elif t == "callsign" and m.get("call") and not overs:
+        items = [m]
+    else:
+        return []
+    # the order spoken is kept by time stamps a millisecond apart
+    return [Recognition(now + i / 1000, str(c["call"]), float(c.get("conf") or 0), bool(c.get("valid", True)),
+                        c.get("name") or "", c.get("city") or "") for i, c in enumerate(items)]
 
 
 @dataclass
