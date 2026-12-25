@@ -314,10 +314,13 @@ private fun Calls(ui: UiState) {
             items(groups, key = { it.keys.last() }) { g ->
                 val c = g.newest
                 SwipeRow({ Link.deleteCalls(context, g.keys) }) {
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface).height(IntrinsicSize.Min),
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.width(5.dp).fillMaxHeight().background(Accent))
-                        Column(Modifier.weight(1f).padding(horizontal = 14.dp, vertical = 12.dp)) {
+                        // a call is marked by the bell in the colour of the pager
+                        Box(Modifier.padding(start = 12.dp).size(36.dp).clip(CircleShape).background(Accent.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.Notifications, null, tint = Accent, modifier = Modifier.size(20.dp))
+                        }
+                        Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 if (c.test) Text(stringResource(R.string.test_title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                                 else CallSignText(c.source, size = 22)
@@ -523,9 +526,9 @@ private fun Info() {
         }
         Text(stringResource(R.string.info_about), fontSize = 14.sp)
         // right below: what the recognition needs to hear
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Accent.copy(alpha = 0.16f)).height(IntrinsicSize.Min)) {
-            Box(Modifier.width(5.dp).fillMaxHeight().background(Accent))
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Accent.copy(alpha = 0.16f))) {
+            Icon(painterResource(R.drawable.ic_mic), null, tint = Accent, modifier = Modifier.padding(start = 12.dp, top = 12.dp).size(22.dp))
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.info_nato_title), fontWeight = FontWeight.SemiBold)
                 Text(stringResource(R.string.info_nato_text), fontSize = 14.sp)
             }

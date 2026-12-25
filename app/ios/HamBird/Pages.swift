@@ -133,13 +133,14 @@ struct InfoView: View {
                 }
                 Text(L("info_about")).font(.system(size: 14))
                 // right below: what the recognition needs to hear
-                HStack(spacing: 0) {
-                    Theme.accent.frame(width: 5)
+                HStack(alignment: .top, spacing: 0) {
+                    Image(systemName: "mic.fill").font(.system(size: 18)).foregroundStyle(Theme.accent)
+                        .padding(.leading, 12).padding(.top, 13).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L("info_nato_title")).font(.system(size: 17, weight: .semibold))
                         Text(L("info_nato_text")).font(.system(size: 14))
                     }
-                    .padding(.horizontal, 14).padding(.vertical, 12)
+                    .padding(.horizontal, 12).padding(.vertical, 12)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.accent.opacity(0.16))

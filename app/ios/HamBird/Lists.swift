@@ -53,15 +53,19 @@ private struct CallSign: View {
     }
 }
 
-/// A row of a list as a card; calls carry the orange edge of the pager.
+/// A row of a list as a card; calls carry a bell in the orange of the pager.
 private struct Card<Content: View>: View {
     var edge = false
     @ViewBuilder let content: Content
 
     var body: some View {
         HStack(spacing: 0) {
-            if edge { Theme.accent.frame(width: 4) }
-            content.padding(.horizontal, 14).padding(.vertical, 12)
+            if edge {
+                Image(systemName: "bell.fill").font(.system(size: 16)).foregroundStyle(Theme.accent)
+                    .frame(width: 36, height: 36).background(Theme.accent.opacity(0.18), in: Circle())
+                    .padding(.leading, 12).accessibilityHidden(true)
+            }
+            content.padding(.horizontal, edge ? 12 : 14).padding(.vertical, 12)
         }
         .background(Theme.card)
         .clipShape(RoundedRectangle(cornerRadius: 12))
