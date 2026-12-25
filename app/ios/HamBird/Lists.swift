@@ -156,7 +156,11 @@ struct CallsView: View {
                                             Text(L("test_title")).font(.system(size: 18, weight: .semibold))
                                             Text(L("test_note")).font(.system(size: 13)).foregroundStyle(Theme.muted)
                                         } else {
-                                            HStack(spacing: 8) { CallSign(call: c.source); Times(count: group.count) }
+                                            HStack(spacing: 8) {
+                                                CallSign(call: c.source); Times(count: group.count)
+                                                // the bell says that this was a call for you, the one you were notified of
+                                                Image(systemName: "bell.fill").font(.system(size: 14)).foregroundStyle(Theme.accent).accessibilityHidden(true)
+                                            }
                                             if !c.cls.isEmpty || !c.sourceName.isEmpty {
                                                 HStack(spacing: 8) {
                                                     LicenceClass(cls: c.cls)

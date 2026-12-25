@@ -327,6 +327,8 @@ private fun Calls(ui: UiState) {
                                 if (c.test) Text(stringResource(R.string.test_title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                                 else CallSignText(c.source, size = 22)
                                 Times(g.count)
+                                // the bell says that this was a call for you, the one you were notified of
+                                if (!c.test) Icon(Icons.Filled.Notifications, null, tint = Accent, modifier = Modifier.padding(start = 8.dp).size(18.dp))
                             }
                             if (c.test) Text(stringResource(R.string.test_note), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                             else if (c.cls.isNotEmpty() || c.sourceName.isNotEmpty()) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
