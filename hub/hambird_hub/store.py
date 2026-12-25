@@ -12,7 +12,7 @@ from typing import Optional
 MAX_DEVICES = 5000            # registrations in total
 MAX_DEVICES_PER_CALL = 5      # phones per call sign
 DEVICE_IDLE_DAYS = 180        # a registration not used for this long is removed
-CALL_KEEP_DAYS = 30
+CALL_KEEP_HOURS = 24      # calls stay this long for an app that was not connected, then they are deleted
 
 # Ordinary amateur radio call signs: prefix, digit, suffix. No portable suffixes.
 CALL_RE = re.compile(r"^(?:[A-Z]{1,2}|[0-9][A-Z]|[A-Z][0-9])[0-9][A-Z]{1,4}$")
@@ -133,5 +133,5 @@ class Store:
 
     def prune(self, now: float) -> None:
         self.db.execute("DELETE FROM devices WHERE seen<?", (now - DEVICE_IDLE_DAYS * 86400,))
-        self.db.execute("DELETE FROM calls WHERE ts<?", (now - CALL_KEEP_DAYS * 86400,))
+        self.db.execute("DELETE FROM calls WHERE ts<?", (now - CALL_KEEP_HOURS * 3600,))
         self.db.execute("DELETE FROM push WHERE device NOT IN (SELECT token FROM devices)")

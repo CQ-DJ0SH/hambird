@@ -37,7 +37,7 @@ class Store(context: Context) {
         get() = Double.fromBits(p.getLong("cleared_until", 0.0.toBits()))
         set(v) = p.edit().putLong("cleared_until", v.toBits()).apply()
 
-    /** Keys of single calls the user removed; the hub may send them again for 30 days. */
+    /** Keys of single calls the user removed; the hub may send them again for 24 hours. */
     var deletedCalls: Set<String>
         get() = p.getStringSet("deleted_calls", emptySet())?.toSet() ?: emptySet()
         set(v) = p.edit().putStringSet("deleted_calls", v).apply()

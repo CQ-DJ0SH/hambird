@@ -48,7 +48,7 @@ struct Store {
         get { d.double(forKey: "cleared_until") }
         nonmutating set { d.set(newValue, forKey: "cleared_until") }
     }
-    /// Keys of single calls the user removed; the hub may send them again for 30 days.
+    /// Keys of single calls the user removed; the hub may send them again for 24 hours.
     var deletedCalls: Set<String> {
         get { Set(d.stringArray(forKey: "deleted_calls") ?? []) }
         nonmutating set { d.set(Array(newValue), forKey: "deleted_calls") }

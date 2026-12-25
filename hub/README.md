@@ -7,7 +7,7 @@ with the [app](../app) and gives the website its numbers.
   reports its state, the stations heard and the calls. Nothing has to be opened in the station's network.
 - **App:** registers a call sign with `POST /api/register` and receives a token. It keeps `/ws/app` open,
   sends the token as its first message and is told about calls for its call sign, including those of the
-  last 30 days it missed.
+  last 24 hours it missed.
 - **Website:** `GET /api/status` returns whether the station is online and listening, and three counts:
   call signs heard, call signs registered, calls triggered. No call signs.
 

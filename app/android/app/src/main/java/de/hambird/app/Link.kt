@@ -129,8 +129,8 @@ object Link {
     fun deleteCalls(context: Context, keys: List<String>) {
         val store = Store(context)
         val now = System.currentTimeMillis() / 1000.0
-        // the hub keeps calls for 30 days: older keys are no longer needed
-        store.deletedCalls = (store.deletedCalls + keys).filter { (it.substringBefore("|").toDoubleOrNull() ?: 0.0) > now - 40 * 86400 }.toSet()
+        // the hub keeps calls for 24 hours: keys older than two days are no longer needed
+        store.deletedCalls = (store.deletedCalls + keys).filter { (it.substringBefore("|").toDoubleOrNull() ?: 0.0) > now - 2 * 86400 }.toSet()
         val left = _state.value.feed.calls.filter { callKey(it) !in keys }
         store.calls = left
         _state.value = _state.value.copy(feed = _state.value.feed.copy(calls = left))

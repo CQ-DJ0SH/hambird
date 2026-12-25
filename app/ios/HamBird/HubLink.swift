@@ -152,8 +152,8 @@ final class HubLink: NSObject, ObservableObject, URLSessionDelegate {
 
     /// Removes single calls from this phone; they stay away when the hub sends them again.
     func deleteCalls(_ keys: [String]) {
-        // the hub keeps calls for 30 days: older keys are no longer needed
-        let limit = now - 40 * 86_400
+        // the hub keeps calls for 24 hours: keys older than two days are no longer needed
+        let limit = now - 2 * 86_400
         store.deletedCalls = store.deletedCalls.union(keys).filter { (Double($0.prefix { $0 != "|" }) ?? 0) > limit }
         feed.calls.removeAll { keys.contains(callKey($0)) }
         store.calls = feed.calls
