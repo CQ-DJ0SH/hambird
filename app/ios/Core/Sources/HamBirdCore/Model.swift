@@ -21,6 +21,7 @@ struct Heard: Equatable {
     var last: Double
     var conf = 0.0
     var cls = ""
+    var name = ""       // first name, from the hub's list of call signs
 }
 
 /// What the app knows from the hub. online: the station is connected; listening: it hears the repeater;
@@ -56,7 +57,7 @@ private func call(_ o: Json) -> Call {
 }
 
 private func heard(_ any: Any?) -> [Heard] {
-    objects(any).map { Heard(call: text($0, "call"), last: number($0, "last"), conf: number($0, "conf"), cls: text($0, "cls")) }
+    objects(any).map { Heard(call: text($0, "call"), last: number($0, "last"), conf: number($0, "conf"), cls: text($0, "cls"), name: text($0, "name")) }
 }
 
 private func parse(_ json: String) -> Any? { try? JSONSerialization.jsonObject(with: Data(json.utf8)) }
@@ -157,6 +158,7 @@ struct HeardEntry: Equatable {
     var hidden = false
     var conf = 0.0
     var cls = ""
+    var name = ""
 }
 
 /// The letters in the round field of a heard station: the first two of the suffix (DO1YM: YM). The
@@ -178,22 +180,26 @@ func mergeHeard(log: [HeardEntry], heard: [Heard], clearedUntil: Double, dayOf: 
     var out = log
     for h in heard where h.last > clearedUntil && !h.call.isEmpty {
         if let i = out.firstIndex(where: { $0.call == h.call && dayOf($0.last) == dayOf(h.last) }) {
-            if h.last > out[i].last { out[i] = HeardEntry(call: h.call, last: h.last, count: out[i].hidden ? 1 : out[i].count + 1, conf: h.conf, cls: h.cls.isEmpty ? out[i].cls : h.cls) }
+            if h.last > out[i].last { out[i] = HeardEntry(call: h.call, last: h.last, count: out[i].hidden ? 1 : out[i].count + 1, conf: h.conf, cls: h.cls.isEmpty ? out[i].cls : h.cls, name: h.name.isEmpty ? out[i].name : h.name) }
+            else {      // the same hearing again: only what the entry does not know yet is filled in
+                if out[i].cls.isEmpty { out[i].cls = h.cls }
+                if out[i].name.isEmpty { out[i].name = h.name }
+            }
         } else {
-            out.append(HeardEntry(call: h.call, last: h.last, conf: h.conf, cls: h.cls))
+            out.append(HeardEntry(call: h.call, last: h.last, conf: h.conf, cls: h.cls, name: h.name))
         }
     }
     return Array(out.sorted { $0.last > $1.last }.prefix(heardKept))
 }
 
 func heardToJson(_ log: [HeardEntry]) -> String {
-    string(log.map { ["call": $0.call, "last": $0.last, "count": $0.count, "hidden": $0.hidden, "conf": $0.conf, "cls": $0.cls] as Json })
+    string(log.map { ["call": $0.call, "last": $0.last, "count": $0.count, "hidden": $0.hidden, "conf": $0.conf, "cls": $0.cls, "name": $0.name] as Json })
 }
 
 func heardFromJson(_ json: String) -> [HeardEntry] {
     objects(parse(json)).map {
         HeardEntry(call: text($0, "call"), last: number($0, "last"), count: ($0["count"] as? NSNumber)?.intValue ?? 1,
-                   hidden: flag($0, "hidden"), conf: number($0, "conf"), cls: text($0, "cls"))
+                   hidden: flag($0, "hidden"), conf: number($0, "conf"), cls: text($0, "cls"), name: text($0, "name"))
     }
 }
 

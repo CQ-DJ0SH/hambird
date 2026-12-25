@@ -190,9 +190,16 @@ struct HeardView: View {
                             Card {
                                 HStack(spacing: 8) {
                                     Avatar(call: entry.call)
-                                    CallSign(call: entry.call)
-                                    LicenceClass(cls: entry.cls)
-                                    Times(count: entry.count)
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        HStack(spacing: 8) {
+                                            CallSign(call: entry.call)
+                                            LicenceClass(cls: entry.cls)
+                                            Times(count: entry.count)
+                                        }
+                                        if !entry.name.isEmpty {
+                                            Text(entry.name).font(.system(size: 14)).foregroundStyle(.secondary).lineLimit(1)
+                                        }
+                                    }
                                     Spacer()
                                     WhenAndConfidence(ts: entry.last, conf: entry.conf)
                                 }

@@ -375,10 +375,14 @@ private fun HeardList(ui: UiState) {
                         verticalAlignment = Alignment.CenterVertically) {
                         Avatar(h.call)
                         Spacer(Modifier.width(10.dp))
-                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                            CallSignText(h.call, accent = h.call == me)
-                            LicenceClass(h.cls)
-                            Times(h.count)
+                        Column(Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                CallSignText(h.call, accent = h.call == me)
+                                LicenceClass(h.cls)
+                                Times(h.count)
+                            }
+                            if (h.name.isNotEmpty()) Text(h.name, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
                         }
                         WhenAndConfidence(h.last, h.conf)
                     }

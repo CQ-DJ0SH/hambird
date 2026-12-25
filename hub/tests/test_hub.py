@@ -92,7 +92,8 @@ class HubTest(unittest.TestCase):
                 st.send_text("not json")                       # skipped, the link stays
                 st.send_json({"t": "heard", "list": [{"call": "DL1ABC", "last": 5.0, "cls": "E"}, {"call": "DJ0SH", "last": 4.0, "cls": "X"}]})
                 heard = a.receive_json()["heard"]
-                self.assertEqual(heard[0], {"call": "DL1ABC", "last": 5.0, "conf": 0.0, "cls": "E"})
+                self.assertEqual({k: heard[0][k] for k in ("call", "last", "conf", "cls")}, {"call": "DL1ABC", "last": 5.0, "conf": 0.0, "cls": "E"})
+                self.assertEqual(heard[0]["name"], hub.assigned.name("DL1ABC"))      # the first name, from the hub's own list
                 self.assertEqual(heard[1]["cls"], "")           # only the classes there are
                 b.receive_json()
                 st.send_json({"t": "call", "ts": 6.0, "target": "DJ0SH", "source": "DL1ABC", "source_name": "Anna", "conf": 0.87})
