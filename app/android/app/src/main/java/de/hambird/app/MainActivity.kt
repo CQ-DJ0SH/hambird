@@ -85,6 +85,8 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -175,13 +177,15 @@ private fun App() {
 /** Top bar: whose pager this is, the state of the link as a small illuminated sign, and what the radio does. */
 @Composable
 private fun TopBar(ui: UiState, ownCall: String, ownName: String) {
-    val (dot, label) = when (ui.link) {
-        LinkState.CONNECTED -> Color(0xFF5FE09B) to R.string.state_connected
-        LinkState.CONNECTING -> Color(0xFFFFB347) to R.string.state_connecting
-        LinkState.OFFLINE -> Color(0xFFFF7B86) to R.string.state_offline
-        LinkState.IDLE -> Color(0xFF9AA7B8) to R.string.state_idle
+    val (line, label) = when (ui.link) {
+        LinkState.CONNECTED -> Color(0xFF2FBF6E) to R.string.state_connected
+        LinkState.CONNECTING -> Color(0xFFF0A030) to R.string.state_connecting
+        LinkState.OFFLINE -> Color(0xFFE5484D) to R.string.state_offline
+        LinkState.IDLE -> Color(0xFF6B7480) to R.string.state_idle
     }
-    Column(Modifier.fillMaxWidth().background(Header).padding(horizontal = 16.dp, vertical = 12.dp)) {
+    val state = stringResource(label)
+    Column(Modifier.fillMaxWidth().background(Header)) {
+      Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (ownCall.isEmpty()) {
                 Text("HamBird", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -194,14 +198,6 @@ private fun TopBar(ui: UiState, ownCall: String, ownName: String) {
                     if (ownName.isNotEmpty()) Text(ownName, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 10.dp, bottom = 3.dp))
                 }
-            }
-            // The link as a lamp: only a symbol, so a long name has room; its colour is the state
-            val lit = ui.link == LinkState.CONNECTED || ui.link == LinkState.CONNECTING
-            Box(Modifier.padding(start = 8.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF14181C))
-                .border(1.dp, if (lit) dot.copy(alpha = 0.55f) else Color(0xFF4A525B), RoundedCornerShape(8.dp))
-                .padding(horizontal = 7.dp, vertical = 4.dp)) {
-                Icon(painterResource(R.drawable.ic_link), stringResource(label), tint = if (lit) dot else dot.copy(alpha = 0.6f),
-                    modifier = Modifier.size(20.dp))
             }
         }
         // The radio: listening on a repeater and frequency, offline, or unknown because the app has no link
@@ -217,6 +213,9 @@ private fun TopBar(ui: UiState, ownCall: String, ownName: String) {
             Icon(painterResource(R.drawable.ic_radio), null, tint = colour, modifier = Modifier.size(20.dp))
             Text(text, color = Color(0xFFE2E6E9), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
         }
+      }
+      // The link to the server as a line under the title: green connected, orange connecting, red no connection
+      Box(Modifier.fillMaxWidth().height(3.dp).background(line).semantics { contentDescription = state })
     }
 }
 

@@ -27,6 +27,10 @@ enum Theme {
     static let orange = Color(red: 0xFF / 255, green: 0xB3 / 255, blue: 0x47 / 255)
     static let red = Color(red: 0xFF / 255, green: 0x7B / 255, blue: 0x86 / 255)
     static let grey = Color(red: 0x9A / 255, green: 0xA7 / 255, blue: 0xB8 / 255)
+    static let lineGreen = Color(red: 0x2F / 255, green: 0xBF / 255, blue: 0x6E / 255)
+    static let lineOrange = Color(red: 0xF0 / 255, green: 0xA0 / 255, blue: 0x30 / 255)
+    static let lineRed = Color(red: 0xE5 / 255, green: 0x48 / 255, blue: 0x4D / 255)
+    static let lineGrey = Color(red: 0x6B / 255, green: 0x74 / 255, blue: 0x80 / 255)
     static let background = dynamic(light: 0xE9EAE6, dark: 0x121416)
     static let card = dynamic(light: 0xFBFBF9, dark: 0x1B1E21)
     static let muted = dynamic(light: 0x6D7680, dark: 0x8E969E)
@@ -58,18 +62,17 @@ struct ContentView: View {
     }
 }
 
-/// The own call sign with the first name, the link as a lamp, and what HamBird does on the repeater.
+/// The own call sign with the first name, what HamBird does on the repeater, and the link as a line below.
 struct TopBar: View {
     @EnvironmentObject private var link: HubLink
 
     var body: some View {
-        let (lamp, label): (Color, String) = switch link.state {
-        case .connected: (Theme.green, "state_connected")
-        case .connecting: (Theme.orange, "state_connecting")
-        case .offline: (Theme.red, "state_offline")
-        case .idle: (Theme.grey, "state_idle")
+        let (line, label): (Color, String) = switch link.state {
+        case .connected: (Theme.lineGreen, "state_connected")
+        case .connecting: (Theme.lineOrange, "state_connecting")
+        case .offline: (Theme.lineRed, "state_offline")
+        case .idle: (Theme.lineGrey, "state_idle")
         }
-        let lit = link.state == .connected || link.state == .connecting
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .lastTextBaseline, spacing: 10) {
                 if link.registered {
@@ -79,13 +82,6 @@ struct TopBar: View {
                 } else {
                     Text("HamBird").font(.system(size: 22, weight: .bold)).foregroundStyle(.white)
                 }
-                Spacer(minLength: 8)
-                // The link as a lamp: only a symbol, so a long name has room; its colour is the state
-                Image(systemName: "link").font(.system(size: 15, weight: .bold)).foregroundStyle(lamp.opacity(lit ? 1 : 0.6))
-                    .padding(.horizontal, 8).padding(.vertical, 6)
-                    .background(Color(red: 0.08, green: 0.09, blue: 0.11), in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(lit ? lamp.opacity(0.55) : Color(white: 0.3), lineWidth: 1))
-                    .accessibilityLabel(L(label))
             }
             let feed = link.feed
             let place = [shownCall(feed.repeater), feed.frequency.isEmpty ? "" : L("mhz", feed.frequency)].filter { !$0.isEmpty }.joined(separator: " · ")
@@ -102,5 +98,7 @@ struct TopBar: View {
         .padding(.horizontal, 16).padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.header.ignoresSafeArea(edges: .top))
+        // The link to the server as a line under the title: green connected, orange connecting, red no connection
+        .overlay(alignment: .bottom) { line.frame(height: 3).accessibilityLabel(L(label)) }
     }
 }
