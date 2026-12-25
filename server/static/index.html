@@ -91,8 +91,24 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #heard { grid-column: span 5; }
 #feed { grid-column: span 7; }
 #subs { grid-column: span 5; }
-#relay { padding: 1.05rem 1.2rem 1.2rem; }
-#conn { padding: 1.05rem 1.2rem 0; }
+#relay, #conn, #hw, #about { padding: 1.05rem 1.2rem 1.2rem; }
+.tabs { display: flex; gap: .3rem; padding: .6rem 1.2rem 0; border-bottom: 1px solid var(--rule); overflow-x: auto; }
+.tabs button { border: none; background: none; color: var(--muted); font: inherit; font-size: .9rem; font-weight: 600; padding: .45rem .8rem; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; cursor: pointer; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+#settings { height: min(40rem, calc(100vh - 4rem)); }
+#reg { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+#reg h3, #hw h3, #about h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .09em; color: var(--slate-deep); margin-bottom: .2rem; }
+#reg p, #hw > p, #about p { color: var(--muted); font-size: .85rem; margin-bottom: .7rem; }
+#reg .row { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+#reg button { padding: .45rem 1rem; border: none; border-radius: 8px; background: var(--btn); color: #fff; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+#reg button:disabled { opacity: .55; cursor: default; }
+#reg-state { font-size: .9rem; color: var(--ink-2); }
+#reg-note { font-size: .85rem; color: var(--muted); } #reg-note.bad { color: var(--bad); }
+dl.facts { display: grid; grid-template-columns: 11rem 1fr; gap: .45rem .8rem; font-size: .9rem; margin-top: .6rem; }
+dl.facts dt { color: var(--muted); } dl.facts dd { color: var(--ink); overflow-wrap: anywhere; }
+dl.facts dd.bad { color: var(--bad); font-weight: 600; }
+#about a { color: var(--accent-ink); }
 #conn h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .09em; color: var(--slate-deep); margin-bottom: .2rem; }
 #conn > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #conn form { display: grid; grid-template-columns: 9.5rem 1fr; gap: .5rem .7rem; align-items: center; }
@@ -249,7 +265,13 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
 </main>
 <dialog id="settings" aria-labelledby="settings-title">
   <div class="dlg-head"><h2 id="settings-title">Einstellungen</h2><button type="button" id="close-settings" aria-label="Schließen">×</button></div>
-  <div id="conn">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="conn" aria-selected="true">Verbindungen</button>
+    <button type="button" role="tab" data-tab="relay" aria-selected="false">Relais</button>
+    <button type="button" role="tab" data-tab="hw" aria-selected="false">Hardware</button>
+    <button type="button" role="tab" data-tab="about" aria-selected="false">Info</button>
+  </div>
+  <div id="conn" role="tabpanel">
     <h3>Verbindungen</h3>
     <p>Wer die Rufzeichen erkennt und an welchen Server in der DMZ gemeldet wird. Speichern verbindet sofort neu.</p>
     <form id="conn-form">
@@ -262,14 +284,30 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
       <label for="conn-key">Stationsschlüssel</label><input id="conn-key" type="password" maxlength="200" autocomplete="new-password" spellcheck="false">
       <div class="row"><button>Speichern</button><label><input type="checkbox" id="conn-clear"> Schlüssel löschen</label><span id="conn-note" role="status"></span></div>
     </form>
+    <div id="reg">
+      <h3>Rufzeichenliste</h3>
+      <p>Nur Rufzeichen aus der Liste der Bundesnetzagentur zählen als Erkennung; aus ihr kommt auch der Name. Die eigene Erkennung braucht die Liste auf diesem Rechner. Das Laden holt die PDF-Datei (etwa 10 MB) von bundesnetzagentur.de und dauert einige Minuten; gespeichert werden nur Rufzeichen, Klasse und Name.</p>
+      <div class="row"><span id="reg-state"></span></div>
+      <div class="row" style="margin-top:.6rem"><button type="button" id="reg-load">Liste von der Bundesnetzagentur laden</button><span id="reg-note" role="status"></span></div>
+    </div>
   </div>
-  <div id="relay">
+  <div id="relay" role="tabpanel" hidden>
     <h3>Relais <small id="relay-now"></small></h3>
     <p>Die Frequenz kommt vom Funkgerät. Diese Tabelle nennt dazu das Relais; Name und Frequenz erscheinen auf hambird.de und in der App.</p>
     <form id="relay-form"><input id="relay-freq" maxlength="9" inputmode="decimal" placeholder="MHz, z. B. 439.425" aria-label="Frequenz in MHz" autocomplete="off"><input id="relay-call" maxlength="9" placeholder="Relais, z. B. DB0SP" aria-label="Rufzeichen des Relais" autocomplete="off"><button>Eintragen</button></form>
     <div id="relay-error" role="alert"></div>
     <div class="scroll"><table hidden><thead><tr><th>Frequenz</th><th>Relais</th><th></th></tr></thead><tbody></tbody></table>
     <div class="empty">Noch kein Relais eingetragen.</div></div>
+  </div>
+  <div id="hw" role="tabpanel" hidden>
+    <h3>Hardware</h3>
+    <p>Der Rechner, auf dem der HamBird-Server läuft. Die Werte werden alle fünf Sekunden neu gelesen, solange dieser Reiter offen ist.</p>
+    <dl class="facts" id="hw-facts"></dl>
+  </div>
+  <div id="about" role="tabpanel" hidden>
+    <h3>Info</h3>
+    <p>HamBird-Server mit Dashboard: leitet aus erkannten Rufzeichen Rufe ab und meldet sie an den Server in der DMZ.</p>
+    <dl class="facts" id="about-facts"></dl>
   </div>
 </dialog>
 <footer>Liest nur mit: Dieser Server sendet nichts und ändert nichts an tmv71-remote. Nur fürs LAN, ohne Anmeldung.</footer>
@@ -296,7 +334,56 @@ const MODE_ICONS = {      // half disc: follows the system; sun: light; moon: da
   dark: '<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>'};
 function showMode() { const m = document.documentElement.dataset.mode, b = $("#theme");
   b.innerHTML = '<svg viewBox="0 0 24 24">' + MODE_ICONS[m] + "</svg>"; b.title = "Farbschema: " + MODE_NAMES[m] + " (klicken zum Wechseln)"; b.setAttribute("aria-label", b.title); }
-$("#open-settings").onclick = () => $("#settings").showModal();
+$("#open-settings").onclick = () => { $("#settings").showModal(); machine(); };
+// The tabs of the settings; Hardware and Info are read from the server while they are shown.
+let tab = "conn", sys = null;
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("#settings [role=tabpanel]").forEach(x => x.hidden = x.id !== tab);
+  machine();
+});
+const bytes = n => n >= 2 ** 30 ? (n / 2 ** 30).toFixed(1).replace(".", ",") + " GB" : Math.round(n / 2 ** 20) + " MB";
+const span = s => s >= 86400 ? Math.floor(s / 86400) + " Tage " + Math.floor(s % 86400 / 3600) + " h" : Math.floor(s / 3600) + " h " + Math.floor(s % 3600 / 60) + " min";
+function facts(node, rows) {
+  node.replaceChildren(...rows.filter(r => r[1] !== undefined && r[1] !== "").flatMap(([k, v, cls]) => {
+    const dd = el("dd", cls || ""); if (v instanceof Node) dd.append(v); else dd.textContent = v;
+    return [el("dt", "", k), dd]; }));
+}
+async function machine() {
+  if (!$("#settings").open || (tab !== "hw" && tab !== "about")) return;
+  try { sys = await (await fetch("/api/system")).json(); } catch { return; }
+  const m = sys.memory, d = sys.disk;
+  facts($("#hw-facts"), [
+    ["Rechner", sys.model], ["Name im Netz", sys.host], ["Betriebssystem", sys.os], ["Kernel", sys.kernel + " · " + sys.machine],
+    ["Prozessorkerne", String(sys.cpus)], ["Last (1, 5, 15 min)", sys.load && sys.load.map(x => String(x).replace(".", ",")).join(" · ")],
+    ["CPU-Temperatur", sys.cpu_temp !== undefined ? String(sys.cpu_temp).replace(".", ",") + " °C" : "", sys.cpu_temp >= 75 ? "bad" : ""],
+    ["Arbeitsspeicher", m && bytes(m.total - m.available) + " von " + bytes(m.total) + " belegt"],
+    ["davon HamBird-Server", sys.server_memory && bytes(sys.server_memory)],
+    ["Datenträger (Daten)", d && bytes(d.free) + " von " + bytes(d.total) + " frei", d && d.free < 2 ** 29 ? "bad" : ""],
+    ["Rechner läuft seit", sys.uptime !== undefined ? span(sys.uptime) : ""],
+    ["Stromversorgung", sys.undervoltage === undefined ? "" : sys.undervoltage ? "Unterspannung" : "in Ordnung", sys.undervoltage ? "bad" : ""],
+  ]);
+  const link = el("a", "", sys.source.replace("https://", "")); link.href = sys.source; link.target = "_blank"; link.rel = "noopener";
+  facts($("#about-facts"), [["Programmversion", "HamBird-Server " + sys.version], ["Quelltext", link], ["Python", sys.python], ["Autor", "DJ0SH"]]);
+}
+setInterval(machine, 5000);
+$("#reg-load").onclick = async () => {
+  const note = $("#reg-note"); note.className = ""; note.textContent = "";
+  const r = await fetch("/api/register/load", {method: "POST"}).catch(() => null);
+  if (!r || !r.ok) { note.className = "bad"; note.textContent = r && r.status === 501 ? "Dafür fehlt das Paket pypdf; der Installer richtet es ein." : r && r.status === 409 ? "Die Liste wird bereits geladen." : "Das Laden ließ sich nicht starten."; }
+};
+function register(s) {
+  const g = s.register; if (!g) return;
+  $("#reg-state").textContent = g.count
+    ? g.count.toLocaleString("de-DE") + " Rufzeichen, Stand " + new Date(g.date * 1000).toLocaleDateString("de-DE") + (g.own ? ", selbst geladen" : ", von tmv71-remote")
+    : "Keine Rufzeichenliste vorhanden: jede Lesung in Form eines Rufzeichens zählt.";
+  $("#reg-load").disabled = g.busy;
+  const note = $("#reg-note");
+  if (g.busy) { note.className = ""; note.textContent = "Die Liste wird geladen und gelesen …"; }
+  else if (g.error) { note.className = "bad"; note.textContent = "Laden fehlgeschlagen: " + g.error; }
+  else if (note.textContent.startsWith("Die Liste wird geladen")) note.textContent = "Fertig.";
+}
 $("#close-settings").onclick = () => $("#settings").close();
 $("#settings").onclick = e => { if (e.target === $("#settings")) $("#settings").close(); };      // a click beside the dialog closes it
 $("#theme").onclick = () => { const m = MODES[(MODES.indexOf(document.documentElement.dataset.mode) + 1) % 3];
@@ -461,6 +548,7 @@ function render() {
   subscribers(s);
   relays(s);
   connection(s);
+  register(s);
   $("#sim").hidden = !s.simulate;
 }
 

@@ -31,6 +31,7 @@ import re
 import logging
 import os
 import ssl
+import sys
 import time
 from contextlib import asynccontextmanager
 from dataclasses import asdict
@@ -42,7 +43,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import protocol
+from . import SOURCE, __version__, protocol, system
+from . import register as register_list
 from .history import RANGES, History
 from .logic import Call, Recognition, State, from_message
 from .spelling import correct
@@ -114,15 +116,55 @@ def heard_over(calls: list) -> None:
         take(Recognition(now + i / 1000, call, conf, not names or call in names, names.get(call, ""), ""))
 
 
+def register_file() -> Path:
+    """The register in use: the one this server loaded itself, else the cache of tmv71-remote."""
+    own = DATA / "rufzeichenliste.txt"
+    return own if own.exists() else REGISTER
+
+
+loading = {"busy": False, "error": ""}       # the register being fetched and read, see load_register
+
+
+def register_status() -> dict:
+    path = register_file()
+    try:
+        date = path.stat().st_mtime
+    except OSError:
+        date = 0
+    return {"count": len(names), "date": date, "own": path != REGISTER, **loading}
+
+
+async def load_register() -> None:
+    """Fetches the register from the Bundesnetzagentur and reads it, in a process of its own: it takes
+    minutes and memory, and neither should be the server's."""
+    loading.update(busy=True, error="")
+    publish()
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable, "-m", "hambird_server.register", os.environ.get("HAMBIRD_REGISTER_URL", register_list.URL),
+            str(DATA / "rufzeichenliste.txt"), stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+        out, err = await asyncio.wait_for(proc.communicate(), 1800)
+        if proc.returncode:
+            raise RuntimeError((err.decode(errors="replace").strip().splitlines() or ["failed"])[-1])
+        log.info("register loaded: %s call signs", out.decode().strip())
+    except Exception as e:  # noqa: BLE001 - shown in the dashboard
+        loading["error"] = str(e)[:200]
+        log.warning("register: %s", loading["error"])
+    loading["busy"] = False
+    load_names()
+    publish()
+
+
 def load_names() -> None:
     """Reads the names from the register, again when the file changes. Without the file there are no names."""
     global names_mtime
     try:
-        mtime = REGISTER.stat().st_mtime
+        path = register_file()
+        mtime = path.stat().st_mtime
         if mtime == names_mtime:
             return
         found = {}
-        with REGISTER.open(encoding="utf-8", errors="replace") as f:
+        with path.open(encoding="utf-8", errors="replace") as f:
             for line in f:
                 cols = line.rstrip("\n").split("\t")
                 # tmv71-remote's cache has call sign, class, name; a plain list has call sign, name
@@ -215,7 +257,8 @@ def snapshot() -> dict:
             # the station key is never handed out, only whether one is set
             "connection": {"tmv71_ws": conn["tmv71_ws"], "hub_ws": conn["hub_ws"], "hub_key_set": bool(conn["hub_key"]),
                            "source": conn["source"], "audio_device": conn["audio_device"],
-                           "set_frequency": conn["frequency"], "audio_ready": audio_ready()}}
+                           "set_frequency": conn["frequency"], "audio_ready": audio_ready()},
+            "register": register_status(), "version": __version__}
 
 
 def take(r: Recognition) -> None:
@@ -400,6 +443,25 @@ async def set_relay(req: Relay) -> dict:
     (DATA / "settings.json").write_text(json.dumps(settings))
     publish()
     return {"relays": settings["relays"]}
+
+
+@app.post("/api/register/load")
+async def start_register() -> dict:
+    """Loads the register of call signs from the Bundesnetzagentur. Only on request: the server does not
+    call out by itself."""
+    import importlib.util
+    if loading["busy"]:
+        raise HTTPException(409, "the register is being loaded")
+    if importlib.util.find_spec("pypdf") is None:
+        raise HTTPException(501, "pypdf is not installed")
+    links["register"] = asyncio.create_task(load_register())
+    return {"ok": True}
+
+
+@app.get("/api/system")
+async def get_system() -> dict:
+    """The machine and the program, for the Hardware and Info tabs."""
+    return {"version": __version__, "source": SOURCE, **await asyncio.to_thread(system.collect, str(DATA))}
 
 
 @app.get("/api/audio-devices")

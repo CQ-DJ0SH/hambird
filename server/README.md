@@ -62,6 +62,19 @@ Not part of it, compared with tmv71-remote: de-emphasis for discriminator audio 
 speaker recognition and the control of the radio. The small model needs about 300 MB of memory and a
 Raspberry Pi 3 or better.
 
+## Register of call signs
+
+Only call signs in the register of the Bundesnetzagentur count as recognised, and it gives the caller's
+name. Next to tmv71-remote the server reads that program's list. A server of its own loads it itself:
+Settings → Connections → "Liste von der Bundesnetzagentur laden" fetches the PDF, reads it in a process
+of its own (about five minutes on a Raspberry Pi 4) and keeps call sign, class and name in
+`rufzeichenliste.txt` in the data directory; the PDF with the addresses is deleted. A list loaded this way
+goes before tmv71-remote's. The server fetches it only on that request, never by itself.
+`python -m hambird_server.register <url or file.pdf> <cache.txt>` does the same by hand.
+
+The settings also have a Hardware tab (machine, load, temperature, memory, disk) and an Info tab with the
+version and the source.
+
 ## Security
 
 LAN only. There is no authentication, and anyone who reaches the port can edit the subscriber list and the
