@@ -351,7 +351,7 @@ private fun Avatar(call: String) {
 private fun LicenceClass(cls: String) {
     if (cls.isEmpty()) return
     val ink = MaterialTheme.colorScheme.onSurface
-    Row(Modifier.padding(start = 8.dp).border(1.dp, ink.copy(alpha = 0.3f), RoundedCornerShape(5.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
+    Row(Modifier.border(1.dp, ink.copy(alpha = 0.3f), RoundedCornerShape(5.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         listOf("A", "E", "N").forEach {
             Text(it, fontFamily = FontFamily.Monospace, fontSize = 11.sp, fontWeight = if (it == cls) FontWeight.Bold else FontWeight.Normal,
@@ -378,11 +378,13 @@ private fun HeardList(ui: UiState) {
                         Column(Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 CallSignText(h.call, accent = h.call == me)
-                                LicenceClass(h.cls)
                                 Times(h.count)
                             }
-                            if (h.name.isNotEmpty()) Text(h.name, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+                            if (h.cls.isNotEmpty() || h.name.isNotEmpty()) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                LicenceClass(h.cls)
+                                if (h.name.isNotEmpty()) Text(h.name, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f), modifier = Modifier.padding(start = if (h.cls.isEmpty()) 0.dp else 8.dp))
+                            }
                         }
                         WhenAndConfidence(h.last, h.conf)
                     }
