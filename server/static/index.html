@@ -92,6 +92,18 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #feed { grid-column: span 7; }
 #subs { grid-column: span 5; }
 #relay { padding: 1.05rem 1.2rem 1.2rem; }
+#conn { padding: 1.05rem 1.2rem 0; }
+#conn h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .09em; color: var(--slate-deep); margin-bottom: .2rem; }
+#conn > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
+#conn form { display: grid; grid-template-columns: 9.5rem 1fr; gap: .5rem .7rem; align-items: center; }
+#conn label { font-size: .85rem; color: var(--muted); }
+#conn input { width: 100%; font-family: var(--mono); font-size: .85rem; text-transform: none; }
+#conn .row { grid-column: 2; display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+#conn .row label { display: flex; align-items: center; gap: .35rem; }
+#conn .row input { width: auto; }
+#conn-note { font-size: .85rem; color: var(--muted); }
+#conn-note.bad { color: var(--bad); }
+@media (max-width: 560px) { #conn form { grid-template-columns: 1fr; } #conn .row { grid-column: 1; } }
 #relay .scroll { height: 16rem; max-height: none; }
 #relay tr.now td { background: var(--flash); }
 #relay td .x { border: none; background: var(--chip); color: var(--muted); width: 1.6rem; height: 1.6rem; border-radius: 50%; font-size: 1rem; line-height: 1; }
@@ -235,6 +247,16 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
 </main>
 <dialog id="settings" aria-labelledby="settings-title">
   <div class="dlg-head"><h2 id="settings-title">Einstellungen</h2><button type="button" id="close-settings" aria-label="Schließen">×</button></div>
+  <div id="conn">
+    <h3>Verbindungen</h3>
+    <p>Woher die Erkennungen kommen und an welchen Server in der DMZ gemeldet wird. Speichern verbindet sofort neu.</p>
+    <form id="conn-form">
+      <label for="conn-tmv71">Funkgerät (tmv71-remote)</label><input id="conn-tmv71" maxlength="300" placeholder="wss://127.0.0.1:8443/ws/callsign?client=hambird" autocomplete="off" spellcheck="false" required>
+      <label for="conn-hub">DMZ-Server (Hub)</label><input id="conn-hub" maxlength="300" placeholder="wss://svr.hambird.de/ws/station, leer: kein Hub" autocomplete="off" spellcheck="false">
+      <label for="conn-key">Stationsschlüssel</label><input id="conn-key" type="password" maxlength="200" autocomplete="new-password" spellcheck="false">
+      <div class="row"><button>Speichern</button><label><input type="checkbox" id="conn-clear"> Schlüssel löschen</label><span id="conn-note" role="status"></span></div>
+    </form>
+  </div>
   <div id="relay">
     <h3>Relais <small id="relay-now"></small></h3>
     <p>Die Frequenz kommt vom Funkgerät. Diese Tabelle nennt dazu das Relais; Name und Frequenz erscheinen auf hambird.de und in der App.</p>
@@ -430,6 +452,7 @@ function render() {
   timeline(s);
   subscribers(s);
   relays(s);
+  connection(s);
   $("#sim").hidden = !s.simulate;
 }
 
@@ -448,6 +471,33 @@ async function post(url, input, errorBox) {
 }
 // Relays: the radio gives the frequency, this table the name that goes with it
 let relayKey = "";
+// The connection data: filled in from the server unless the user is editing them. The station key is
+// never sent to the browser, the field only says whether one is set.
+let connKey = null;
+function connection(s) {
+  const c = s.connection, key = JSON.stringify(c);
+  if (!c || key === connKey || $("#conn").contains(document.activeElement)) return;
+  connKey = key;
+  $("#conn-tmv71").value = c.tmv71_ws; $("#conn-hub").value = c.hub_ws; $("#conn-key").value = "";
+  $("#conn-key").placeholder = c.hub_key_set ? "gesetzt, leer lassen zum Behalten" : "noch keiner gesetzt";
+  $("#conn-clear").checked = false;
+}
+$("#conn-form").onsubmit = async e => {
+  e.preventDefault();
+  const note = $("#conn-note"); note.className = ""; note.textContent = "Speichere …";
+  try {
+    const r = await fetch("/api/connection", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({tmv71_ws: $("#conn-tmv71").value, hub_ws: $("#conn-hub").value, hub_key: $("#conn-key").value, clear_key: $("#conn-clear").checked})});
+    if (!r.ok) { const d = await r.json().catch(() => ({})); note.className = "bad"; note.textContent = CONN_ERRORS[r.status === 400 ? d.detail : ""] || "Speichern fehlgeschlagen (" + r.status + ")"; return; }
+    connKey = null; document.activeElement.blur(); note.textContent = "Gespeichert, verbinde neu";
+  } catch (err) { note.className = "bad"; note.textContent = "Server nicht erreichbar"; }
+};
+const CONN_ERRORS = {
+  "the address of tmv71-remote must start with ws:// or wss://": "Die Adresse des Funkgeräts muss mit ws:// oder wss:// beginnen.",
+  "the address of the hub must start with ws:// or wss://": "Die Adresse des DMZ-Servers muss mit ws:// oder wss:// beginnen.",
+  "the station key must not contain spaces or special characters": "Der Stationsschlüssel darf keine Leerzeichen oder Sonderzeichen enthalten.",
+};
+
 function relays(s) {
   $("#relay-now").textContent = !s.frequency ? "Frequenz des Funkgeräts unbekannt" : s.frequency + " MHz · " + (s.repeater || "kein Relais eingetragen");
   const f = $("#relay-freq"); if (!f.value && document.activeElement !== f && s.frequency && !s.repeater) f.value = s.frequency;

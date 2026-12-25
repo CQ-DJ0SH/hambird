@@ -39,13 +39,17 @@ from .logic import Call, Recognition, State, from_message
 from .uplink import Uplink
 
 log = logging.getLogger("hambird")
-TMV71_WS = os.environ.get("HAMBIRD_TMV71_WS", "wss://127.0.0.1:8443/ws/callsign?client=hambird")
+# The two links of this server. The environment gives the values to start with; what is saved in
+# the dashboard (connection.json in HAMBIRD_DATA) goes before it.
+conn = {"tmv71_ws": os.environ.get("HAMBIRD_TMV71_WS", "wss://127.0.0.1:8443/ws/callsign?client=hambird"),
+        "hub_ws": os.environ.get("HAMBIRD_HUB_WS", ""), "hub_key": os.environ.get("HAMBIRD_HUB_KEY", "")}
+WS_URL_RE = re.compile(r"^wss?://[A-Za-z0-9.\-\[\]:]+(/[\x21-\x7e]*)?$")
 DATA = Path(os.environ.get("HAMBIRD_DATA", "data"))
 SIMULATE = os.environ.get("HAMBIRD_SIMULATE", "0") == "1"
 STATIC = Path(__file__).resolve().parent.parent / "static"
 
 state = State(sender=int(os.environ.get("HAMBIRD_SENDER", "1")) & 0x0F)
-source = {"url": TMV71_WS, "connected": False, "since": 0.0, "asr_enabled": None, "asr_ready": None,
+source = {"url": conn["tmv71_ws"], "connected": False, "since": 0.0, "asr_enabled": None, "asr_ready": None,
           "last_event": 0.0, "error": "", "overs": False}
 started = time.time()
 local_subscribers: set[str] = set()     # entered in the dashboard, kept on disk
@@ -104,7 +108,7 @@ def from_hub(calls) -> None:
     publish()
 
 
-uplink = Uplink(os.environ.get("HAMBIRD_HUB_WS", ""), os.environ.get("HAMBIRD_HUB_KEY", ""), from_hub)
+uplink = Uplink(conn["hub_ws"], conn["hub_key"], from_hub)
 history = History()                     # recognitions and calls for the timeline, kept on disk
 clients: set[asyncio.Queue] = set()
 
@@ -118,6 +122,12 @@ def load() -> None:
         pass
     apply_subscribers()
     load_names()
+    try:
+        saved = json.loads((DATA / "connection.json").read_text())
+        conn.update({k: str(saved[k]) for k in conn if isinstance(saved.get(k), str)})
+        source["url"], uplink.url, uplink.key = conn["tmv71_ws"], conn["hub_ws"], conn["hub_key"]
+    except (OSError, ValueError, AttributeError):
+        pass
     try:
         saved = json.loads((DATA / "settings.json").read_text()).get("relays") or {}
         settings["relays"] = {str(f): str(c).upper() for f, c in saved.items()
@@ -162,7 +172,9 @@ def snapshot() -> dict:
             "local_subscribers": sorted(local_subscribers),
             "subscriber_names": {c: names[c] for c in state.subscribers if c in names},
             "hub": {"configured": uplink.configured, "connected": uplink.connected, "error": uplink.error,
-                    "subscribers": sorted(hub_subscribers)}}
+                    "subscribers": sorted(hub_subscribers)},
+            # the station key is never handed out, only whether one is set
+            "connection": {"tmv71_ws": conn["tmv71_ws"], "hub_ws": conn["hub_ws"], "hub_key_set": bool(conn["hub_key"])}}
 
 
 def take(r: Recognition) -> None:
@@ -181,14 +193,15 @@ def take(r: Recognition) -> None:
 # ---- tmv71-remote ---------------------------------------------------------------------------
 async def follow() -> None:
     ctx = None
-    if TMV71_WS.startswith("wss:"):
+    url = conn["tmv71_ws"]
+    if url.startswith("wss:"):
         # tmv71-remote uses a self-signed certificate; the link stays on this machine or the LAN
         ctx = ssl.create_default_context()
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
     while True:
         try:
-            async with websockets.connect(TMV71_WS, ssl=ctx, open_timeout=10) as ws:
+            async with websockets.connect(url, ssl=ctx, open_timeout=10) as ws:
                 source.update(connected=True, since=time.time(), error="", overs=False)
                 publish()
                 async for raw in ws:
@@ -213,8 +226,8 @@ async def follow() -> None:
 def radio_frequency(ctx) -> str:
     """Asks tmv71-remote which frequency reaches the audio input. Reads only; empty if it cannot be read."""
     import urllib.request
-    url = TMV71_WS.replace("ws", "http", 1).split("/ws/")[0] + "/api/status"
-    with urllib.request.urlopen(url, timeout=5, context=ctx) as r:
+    url = conn["tmv71_ws"].replace("ws", "http", 1).split("/ws/")[0] + "/api/status"
+    with urllib.request.urlopen(url, timeout=5, context=ctx if url.startswith("https:") else None) as r:
         status = json.loads(r.read())
     if not status.get("connected"):
         return ""
@@ -241,12 +254,28 @@ async def watch_radio() -> None:
         await asyncio.sleep(10)
 
 
+links: dict[str, asyncio.Task] = {}
+
+
+def start_links() -> None:
+    """(Re)starts the link to tmv71-remote and the one to the hub with the addresses in `conn`."""
+    for task in links.values():
+        task.cancel()
+    source.update(url=conn["tmv71_ws"], connected=False, error="", overs=False)
+    uplink.url, uplink.key, uplink.connected, uplink.error = conn["hub_ws"], conn["hub_key"], False, ""
+    if not uplink.configured:
+        from_hub(set())          # no hub: the call signs it had registered no longer apply
+    links["source"] = asyncio.create_task(follow())
+    links["hub"] = asyncio.create_task(uplink.run())
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     load()
-    tasks = [asyncio.create_task(follow()), asyncio.create_task(uplink.run()), asyncio.create_task(watch_radio())]
+    start_links()
+    radio_task = asyncio.create_task(watch_radio())
     yield
-    for task in tasks:
+    for task in [radio_task, *links.values()]:
         task.cancel()
 
 
@@ -260,6 +289,13 @@ class CallSign(BaseModel):
 class Relay(BaseModel):
     frequency: str
     call: str
+
+
+class Connection(BaseModel):
+    tmv71_ws: str
+    hub_ws: str = ""
+    hub_key: str | None = None      # None or empty: keep the key that is set
+    clear_key: bool = False
 
 
 @app.get("/api/state")
@@ -304,6 +340,32 @@ async def set_relay(req: Relay) -> dict:
     (DATA / "settings.json").write_text(json.dumps(settings))
     publish()
     return {"relays": settings["relays"]}
+
+
+@app.post("/api/connection")
+async def set_connection(req: Connection) -> dict:
+    """Where the server reads the recognitions from and which hub it reports to. Saved in HAMBIRD_DATA and
+    used at once. The station key can be set or cleared here, never read."""
+    tmv71_ws, hub_ws, key = req.tmv71_ws.strip(), req.hub_ws.strip(), (req.hub_key or "").strip()
+    if not WS_URL_RE.match(tmv71_ws) or len(tmv71_ws) > 300:
+        raise HTTPException(400, "the address of tmv71-remote must start with ws:// or wss://")
+    if hub_ws and (not WS_URL_RE.match(hub_ws) or len(hub_ws) > 300):
+        raise HTTPException(400, "the address of the hub must start with ws:// or wss://")
+    if len(key) > 200 or any(ord(c) < 33 or ord(c) > 126 for c in key):
+        raise HTTPException(400, "the station key must not contain spaces or special characters")
+    conn.update(tmv71_ws=tmv71_ws, hub_ws=hub_ws)
+    if req.clear_key:
+        conn["hub_key"] = ""
+    elif key:
+        conn["hub_key"] = key
+    path = DATA / "connection.json"
+    path.touch(mode=0o600, exist_ok=True)      # it holds the station key
+    path.chmod(0o600)
+    path.write_text(json.dumps(conn))
+    start_links()
+    publish()
+    log.info("connection changed: tmv71-remote %s, hub %s", tmv71_ws, hub_ws or "none")
+    return snapshot()["connection"]
 
 
 @app.delete("/api/relays/{frequency}")

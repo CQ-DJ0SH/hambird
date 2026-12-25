@@ -68,6 +68,16 @@ Tests (need `httpx`): `PYTHONPATH=. python -m unittest tests/test_hub.py`
 
 ## Installation behind Apache
 
+The installer does all of the following, on Debian/Ubuntu and RHEL-like systems, and can be run again to
+update:
+
+    sudo hub/deploy/install.sh --domain svr.example.org --station-ip 198.51.100.7 --callsigns callsigns.txt
+
+It creates the station key and the certificate of the app if they are missing and says where they are.
+Without a certificate for the name it first sets up port 80 only and names the `certbot` command to run;
+running it once more then writes the TLS virtual host. `--help` lists the options (`--open`, `--site`,
+`--no-apache`).
+
 [deploy/hambird-hub.service](deploy/hambird-hub.service) runs the hub from `/opt/hambird-hub` under a
 dynamic user with its database in `/var/lib/hambird-hub`; the station key is in `/etc/hambird-hub.env`.
 [deploy/svr.hambird.de.conf](deploy/svr.hambird.de.conf) is the virtual host; `certbot --apache -d svr.hambird.de`

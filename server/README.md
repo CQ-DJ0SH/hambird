@@ -25,16 +25,27 @@ the link to a running tmv71-remote was checked, but no real call has been observ
 
 Then open `http://<host>:8460/`. Settings are environment variables, see `hambird_server/app.py`;
 `HAMBIRD_SIMULATE=1` adds a field to the dashboard that feeds test recognitions.
-`deploy/hambird-server.service` is a systemd unit for an installation in `/opt/hambird-server`.
+
+To install it as a service, run the installer from a checkout on the machine next to the radio:
+
+    sudo server/deploy/install.sh
+
+It puts the server into `/opt/hambird-server` with the systemd unit `deploy/hambird-server.service`, keeps
+its data in `/var/lib/hambird-server` and can be run again to update. `--help` lists its options.
 
 Tests: `PYTHONPATH=. .venv/bin/python -m unittest tests/test_logic.py`
 
 ## Security
 
-LAN only. There is no authentication, and anyone who reaches the port can edit the subscriber list.
-Do not expose it to the internet.
+LAN only. There is no authentication, and anyone who reaches the port can edit the subscriber list and the
+addresses the server connects to. Do not expose it to the internet. The station key can be set and cleared
+in the dashboard, but it is never sent to a browser.
 
 ## Link to the public hub
+
+The address of tmv71-remote, the address of the hub and the station key are entered in the dashboard under
+Settings (the gear); they are saved in `connection.json` in the data directory, readable by the service only,
+and the server connects anew at once. The environment variables give the values to start with.
 
 With `HAMBIRD_HUB_WS=wss://svr.hambird.de/ws/station` and `HAMBIRD_HUB_KEY` set, the server also reports its
 state, the stations heard and the calls to the [HamBird hub](../hub), and takes the call signs registered
