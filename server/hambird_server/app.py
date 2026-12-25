@@ -275,7 +275,8 @@ def take(r: Recognition) -> None:
             f.write(json.dumps(asdict(call)) + "\n")
         history.add_call(call.ts, call.target, call.source)
         log.info("call: %s from %s", call.target, call.source)
-        uplink.call({"ts": call.ts, "target": call.target, "source": call.source, "source_name": call.source_name,
+        # no name goes to the hub: the register has the full name, and the hub adds the first name itself
+        uplink.call({"ts": call.ts, "target": call.target, "source": call.source,
                      "conf": round(call.conf, 2), "cls": classes.get(call.source, "")})
     publish()
 

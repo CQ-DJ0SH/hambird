@@ -96,8 +96,10 @@ class HubTest(unittest.TestCase):
                 self.assertEqual(heard[0]["name"], hub.assigned.name("DL1ABC"))      # the first name, from the hub's own list
                 self.assertEqual(heard[1]["cls"], "")           # only the classes there are
                 b.receive_json()
-                st.send_json({"t": "call", "ts": 6.0, "target": "DJ0SH", "source": "DL1ABC", "source_name": "Anna", "conf": 0.87, "cls": "A"})
-                self.assertEqual(a.receive_json(), {"t": "call", "ts": 6.0, "target": "DJ0SH", "source": "DL1ABC", "source_name": "Anna", "conf": 0.87, "cls": "A"})
+                # the name a station sends is ignored: the hub puts in the first name from its own list
+                st.send_json({"t": "call", "ts": 6.0, "target": "DJ0SH", "source": "DL1ABC", "source_name": "Anna Full Name", "conf": 0.87, "cls": "A"})
+                self.assertEqual(a.receive_json(), {"t": "call", "ts": 6.0, "target": "DJ0SH", "source": "DL1ABC",
+                                                    "source_name": hub.assigned.name("DL1ABC"), "conf": 0.87, "cls": "A"})
                 st.send_json({"t": "call", "ts": 7.0, "target": "DJ0SH", "source": "TEST", "source_name": "Dashboard", "test": True})
                 self.assertEqual(a.receive_json(), {"t": "call", "ts": 7.0, "target": "DJ0SH", "source": "TEST",
                                                     "source_name": "Dashboard", "conf": 0.0, "cls": "", "test": True})   # delivered, not counted below

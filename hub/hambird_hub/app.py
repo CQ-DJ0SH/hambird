@@ -326,11 +326,13 @@ def station_message(m: dict) -> None:
         station.heard = heard
         to_apps({"t": "heard", "heard": heard})
     elif t == "call":
+        # the caller's first name comes from the hub's own list, never from the station: a register
+        # holds full names, and those stay where they are
         target, source = str(m.get("target", "")).upper(), str(m.get("source", "")).upper()
         if not is_call(target) or not (3 <= len(source) <= 9):
             return
         call = {"ts": float(m.get("ts") or time.time()), "target": target, "source": source,
-                "source_name": str(m.get("source_name") or "")[:60], "conf": conf(m.get("conf")),
+                "source_name": "Dashboard" if m.get("test") is True else assigned.name(source), "conf": conf(m.get("conf")),
                 "cls": m.get("cls") if m.get("cls") in ("A", "E", "N") else ""}      # the caller's licence class
         if m.get("test") is True:         # a test from the dashboard: delivered, but neither kept nor counted
             to_apps({"t": "call", **call, "test": True}, target)
