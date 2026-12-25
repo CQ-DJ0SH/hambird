@@ -50,9 +50,12 @@ dialog .dlg-head button:hover { background: var(--bad); color: #fff; }
 main { max-width: 1320px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 1.1rem; grid-template-columns: repeat(12, 1fr); }
 .tiles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem; }
 .tile, section { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); }
-.tile { padding: .9rem 1.1rem 1rem; position: relative; overflow: hidden; }
-.tile::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--slate); opacity: .75; }
-.tile.hot::before { background: var(--accent); opacity: 1; }
+.tile { padding: .9rem 1.1rem 1rem 4.4rem; position: relative; overflow: hidden; }
+/* a symbol in a round field says what a tile or a call card is; the one in the accent colour is the call */
+.ico { width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; color: var(--slate); background: color-mix(in srgb, var(--slate) 14%, transparent); }
+.ico svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ico.hot { color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.tile .ico { position: absolute; left: 1.05rem; top: 50%; transform: translateY(-50%); }
 .tile b { display: block; font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; letter-spacing: -.01em; }
 .tile span { color: var(--muted); font-size: .84rem; }
 section { padding: 1.05rem 1.2rem 1.2rem; min-width: 0; }
@@ -119,13 +122,14 @@ section h2, section > p, section > form { flex: none; }
 .conf i { width: 56px; height: 6px; border-radius: 3px; background: var(--bar); overflow: hidden; display: inline-block; }
 .conf i::after { content: ""; display: block; height: 100%; width: var(--w); background: var(--slate); border-radius: 3px; }
 .calllist { display: grid; gap: .6rem; }
-.callcard { border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 10px; padding: .65rem .85rem; background: var(--panel-2); display: grid; grid-template-columns: 1fr auto; gap: .15rem .8rem; }
+.callcard { border: 1px solid var(--rule); border-radius: 10px; padding: .65rem .85rem; background: var(--panel-2); display: grid; grid-template-columns: auto 1fr auto; gap: .15rem .8rem; align-items: center; }
+.callcard .ico { grid-row: 1 / span 2; width: 2.2rem; height: 2.2rem; }
 .callcard.new { animation: flash 2.6s ease-out; }
 @keyframes flash { 0% { background: var(--flash); transform: scale(1.012); } 100% { background: var(--panel-2); transform: none; } }
 .callcard .who { font-size: 1.08rem; }
 .callcard .who .arrow { color: var(--muted); margin: 0 .45rem; font-family: var(--sans); font-weight: 400; }
 .callcard time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .86rem; align-self: center; }
-.callcard .hex { grid-column: 1 / -1; }
+.callcard .hex { grid-column: 2 / -1; }
 form { display: flex; gap: .5rem; margin: .2rem 0 .8rem; }
 input { flex: 1; min-width: 0; font: inherit; font-family: var(--mono); text-transform: uppercase; padding: .45rem .7rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--input); color: var(--ink); }
 input::placeholder { text-transform: none; font-family: var(--sans); color: var(--muted); }
@@ -177,10 +181,10 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
 </header>
 <main>
   <div class="tiles">
-    <div class="tile hot"><b id="t-calls">–</b><span>Rufe erkannt</span></div>
-    <div class="tile"><b id="t-stations">–</b><span>Stationen gehört seit Start</span></div>
-    <div class="tile"><b id="t-last">–</b><span>Letzte Erkennung</span></div>
-    <div class="tile"><b id="t-up">–</b><span>Server läuft seit</span></div>
+    <div class="tile"><i class="ico hot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></i><b id="t-calls">–</b><span>Rufe erkannt</span></div>
+    <div class="tile"><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12v9"/><circle cx="12" cy="10" r="1.6"/><path d="M8 14a5.5 5.5 0 0 1 0-8M16 6a5.5 5.5 0 0 1 0 8M5 17a10 10 0 0 1 0-14M19 3a10 10 0 0 1 0 14"/></svg></i><b id="t-stations">–</b><span>Stationen gehört seit Start</span></div>
+    <div class="tile"><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></i><b id="t-last">–</b><span>Letzte Erkennung</span></div>
+    <div class="tile"><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></i><b id="t-up">–</b><span>Server läuft seit</span></div>
   </div>
 
   <section id="timeline">
@@ -415,7 +419,8 @@ function render() {
     const who = el("div", "who"); who.append(el("span", "call sub", c.target), el("span", "arrow", "von"), el("span", "call", c.source));
     if (c.source_name) who.append(el("span", "dim", " · " + c.source_name));
     const t = el("time", "", clock(c.ts)); t.title = new Date(c.ts * 1000).toLocaleString("de-DE");
-    card.append(who, t, el("div", "hex", "Call-Frame " + c.frame)); return card; })); }
+    const bell = el("i", "ico hot"); bell.setAttribute("aria-hidden", "true"); bell.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+    card.append(bell, who, t, el("div", "hex", "Call-Frame " + c.frame)); return card; })); }
   $("#calls .empty").hidden = s.calls.length > 0;
   seenCall = newest === null ? 0 : newest;
   $("#n-calls").textContent = s.calls.length; $("#n-heard").textContent = s.heard.length + " von 16";

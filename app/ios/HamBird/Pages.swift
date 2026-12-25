@@ -86,7 +86,7 @@ struct SettingsView: View {
                     Toggle(L("push"), isOn: $push)
                         .disabled(!notify)
                         .onChange(of: push) { _, on in Store().push = on; link.syncPush() }
-                    if notify && push, let note = link.pushNote, note != "push_active" {
+                    if notify && push, link.registered, let note = link.pushNote, note != "push_active" {
                         // asked for, but not possible right now: say so instead of promising it
                         Text(L(note)).font(.system(size: 13)).foregroundStyle(Theme.accent)
                     } else {
