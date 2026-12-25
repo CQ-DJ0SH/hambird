@@ -122,7 +122,8 @@ struct InfoView: View {
                         Text(L("info_author")).foregroundStyle(Theme.muted)
                     }
                 }
-                // first of all: what the recognition needs to hear
+                Text(L("info_about")).font(.system(size: 14))
+                // right below: what the recognition needs to hear
                 HStack(spacing: 0) {
                     Theme.accent.frame(width: 5)
                     VStack(alignment: .leading, spacing: 4) {
@@ -134,7 +135,6 @@ struct InfoView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.accent.opacity(0.16))
                 .clipShape(RoundedRectangle(cornerRadius: 12))
-                Text(L("info_about")).font(.system(size: 14))
                 Block(title: L("info_privacy_title")) { Text(L("info_privacy_text")).font(.system(size: 14)).foregroundStyle(Theme.muted) }
                 Block(title: L("info_register_title")) { Text(L("info_register_text")).font(.system(size: 14)).foregroundStyle(Theme.muted) }
                 Block(title: L("info_source")) {

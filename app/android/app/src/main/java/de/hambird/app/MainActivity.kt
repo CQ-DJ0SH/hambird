@@ -521,7 +521,8 @@ private fun Info() {
                 Text(stringResource(R.string.info_author), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
             }
         }
-        // first of all: what the recognition needs to hear
+        Text(stringResource(R.string.info_about), fontSize = 14.sp)
+        // right below: what the recognition needs to hear
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Accent.copy(alpha = 0.16f)).height(IntrinsicSize.Min)) {
             Box(Modifier.width(5.dp).fillMaxHeight().background(Accent))
             Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -529,7 +530,6 @@ private fun Info() {
                 Text(stringResource(R.string.info_nato_text), fontSize = 14.sp)
             }
         }
-        Text(stringResource(R.string.info_about), fontSize = 14.sp)
         InfoCard(stringResource(R.string.info_privacy_title), stringResource(R.string.info_privacy_text))
         InfoCard(stringResource(R.string.info_register_title), stringResource(R.string.info_register_text))
         InfoCard(stringResource(R.string.info_update_title), stringResource(R.string.info_update_text)) {
