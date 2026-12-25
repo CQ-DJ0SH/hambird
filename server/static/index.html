@@ -7,7 +7,7 @@
 <style>
 :root {
   --bg: #e9eae6; --panel: #fbfbf9; --panel-2: #f1f2ee; --ink: #1b2026; --ink-2: #454e57; --muted: #6d7680; --rule: #d5d8d2;
-  --slate: #3d454e; --slate-deep: #23282e; --head-1: #1f2327; --head-2: #3d454e; --accent: #e8821e; --accent-ink: #a85a07;
+  --slate: #3d454e; --slate-deep: #23282e; --btn: #3d454e; --head-1: #fbfbf9; --head-2: #e4e6e1; --head-ink: #1b2026; --head-sub: #6d7680; --head-chip: rgba(20,30,50,.06); --head-chip-hover: rgba(20,30,50,.12); --head-rule: rgba(20,30,50,.13); --head-shadow: rgba(20,30,50,.10); --accent: #e8821e; --accent-ink: #a85a07;
   --chip: #e1e4e6; --ok: #23915a; --bad: #c8102e; --warn: #d98a00; --bar: #d3d7da; --shadow: 0 1px 2px rgba(20,30,50,.06), 0 6px 18px rgba(20,30,50,.07);
   --flash: #fff1de; --input: #ffffff;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -16,7 +16,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #121416; --panel: #1b1e21; --panel-2: #23272b; --ink: #e8edf3; --ink-2: #b9c3cf; --muted: #8e969e; --rule: #30353a;
-  --slate: #aab3bc; --slate-deep: #cfd5da; --head-1: #0d0e10; --head-2: #2f353b; --accent: #f59a3c; --accent-ink: #f7b267;
+  --slate: #aab3bc; --slate-deep: #cfd5da; --btn: #2f353b; --head-1: #0d0e10; --head-2: #2f353b; --head-ink: #ffffff; --head-sub: #c2c8cd; --head-chip: rgba(255,255,255,.11); --head-chip-hover: rgba(255,255,255,.2); --head-rule: rgba(255,255,255,.14); --head-shadow: rgba(0,0,0,.18); --accent: #f59a3c; --accent-ink: #f7b267;
   --chip: #2c3237; --ok: #4fd08c; --bad: #ff6f7d; --warn: #f2b23d; --bar: #3a4148; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 22px rgba(0,0,0,.28);
   --flash: #3a2a14; --input: #16181b;
   color-scheme: dark;
@@ -24,19 +24,19 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { background: var(--bg); color: var(--ink); font: 15px/1.45 var(--sans); min-height: 100vh; }
-header { background: linear-gradient(120deg, var(--head-1), var(--head-2)); color: #fff; padding: .85rem 1.25rem; display: flex; flex-wrap: wrap; gap: .6rem .7rem; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,.18); position: sticky; top: 0; z-index: 5; }
+header { background: linear-gradient(120deg, var(--head-1), var(--head-2)); color: var(--head-ink); padding: .85rem 1.25rem; display: flex; flex-wrap: wrap; gap: .6rem .7rem; align-items: center; box-shadow: 0 2px 10px var(--head-shadow); position: sticky; top: 0; z-index: 5; }
 .brand { display: flex; align-items: center; gap: .7rem; margin-right: auto; }
 .brand .logo { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 9px; background: #e7e8e3; }
 .brand .logo img { display: block; width: 34px; height: 31px; }
 header h1 { font-size: 1.2rem; letter-spacing: .01em; font-weight: 700; }
-header h1 span { color: #c2c8cd; font-weight: 400; }
-.pill { display: inline-flex; align-items: center; gap: .45rem; padding: .26rem .75rem; border-radius: 999px; background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.14); font-size: .86rem; white-space: nowrap; }
+header h1 span { color: var(--head-sub); font-weight: 400; }
+.pill { display: inline-flex; align-items: center; gap: .45rem; padding: .26rem .75rem; border-radius: 999px; background: var(--head-chip); border: 1px solid var(--head-rule); font-size: .86rem; white-space: nowrap; }
 .pill i { width: .55rem; height: .55rem; border-radius: 50%; background: #9aa7b8; }
-.pill.ok i { background: #5fe09b; box-shadow: 0 0 0 0 rgba(95,224,155,.6); animation: pulse 2.4s infinite; }
-.pill.bad i { background: #ff7b86; } .pill.warn i { background: #ffb347; }
+.pill.ok i { background: var(--ok); box-shadow: 0 0 0 0 rgba(95,224,155,.6); animation: pulse 2.4s infinite; }
+.pill.bad i { background: var(--bad); } .pill.warn i { background: var(--warn); }
 @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(95,224,155,0); } 100% { box-shadow: 0 0 0 0 rgba(95,224,155,0); } }
-.icon-btn { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0; background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.14); color: #fff; border-radius: 50%; }
-.icon-btn:hover { background: rgba(255,255,255,.2); }
+.icon-btn { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0; background: var(--head-chip); border: 1px solid var(--head-rule); color: var(--head-ink); border-radius: 50%; }
+.icon-btn:hover { background: var(--head-chip-hover); }
 .icon-btn svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 dialog { margin: auto; width: min(44rem, calc(100vw - 2rem)); max-height: calc(100vh - 4rem); border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); padding: 0; }
 dialog::backdrop { background: rgba(10,12,14,.55); }
@@ -65,7 +65,7 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #timeline { grid-column: 1 / -1; }
 #timeline h2 .ranges { margin-left: auto; display: inline-flex; gap: .3rem; }
 #timeline h2 button { border: 1px solid var(--rule); background: var(--panel-2); color: var(--muted); border-radius: 999px; padding: .12rem .7rem; font-size: .78rem; letter-spacing: 0; text-transform: none; font-weight: 500; }
-#timeline h2 button[aria-pressed="true"] { background: var(--head-2); border-color: var(--head-2); color: #fff; }
+#timeline h2 button[aria-pressed="true"] { background: var(--btn); border-color: var(--btn); color: #fff; }
 .tl { position: relative; height: 92px; margin-top: .5rem; }
 .tl .lane { position: absolute; left: 0; right: 0; height: 30px; border-radius: 6px; background: var(--panel-2); }
 .tl .lane.l-calls { top: 0; } .tl .lane.l-feed { top: 38px; }
@@ -97,6 +97,8 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #conn > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #conn form { display: grid; grid-template-columns: 9.5rem 1fr; gap: .5rem .7rem; align-items: center; }
 #conn label { font-size: .85rem; color: var(--muted); }
+#conn select { width: 100%; font: inherit; font-size: .9rem; padding: .45rem .6rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--input); color: var(--ink); }
+#conn .warn { grid-column: 2; font-size: .85rem; color: var(--warn); }
 #conn input { width: 100%; font-family: var(--mono); font-size: .85rem; text-transform: none; }
 #conn .row { grid-column: 2; display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
 #conn .row label { display: flex; align-items: center; gap: .35rem; }
@@ -146,7 +148,7 @@ form { display: flex; gap: .5rem; margin: .2rem 0 .8rem; }
 input { flex: 1; min-width: 0; font: inherit; font-family: var(--mono); text-transform: uppercase; padding: .45rem .7rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--input); color: var(--ink); }
 input::placeholder { text-transform: none; font-family: var(--sans); color: var(--muted); }
 button { font: inherit; cursor: pointer; }
-form button { padding: .45rem 1rem; border: none; border-radius: 8px; background: var(--head-2); color: #fff; font-weight: 600; }
+form button { padding: .45rem 1rem; border: none; border-radius: 8px; background: var(--btn); color: #fff; font-weight: 600; }
 form button:hover { filter: brightness(1.12); }
 button.x { background: none; color: var(--muted); border: none; padding: 0 .35rem; font-size: 1.05rem; line-height: 1; border-radius: 4px; }
 button.x:hover { color: var(--bad); }
@@ -188,8 +190,8 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
   <span class="pill" id="p-src"><i></i><span>TM-V71 …</span></span>
   <span class="pill" id="p-asr"><i></i><span>Erkennung …</span></span>
   <span class="pill" id="p-hub" hidden><i></i><span>svr.hambird.de …</span></span>
-  <button id="open-settings" class="icon-btn" type="button" title="Einstellungen: Relais-Tabelle" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button>
   <button id="theme" class="icon-btn" type="button"></button>
+  <button id="open-settings" class="icon-btn" type="button" title="Einstellungen: Verbindungen, Erkennung, Relais" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button>
 </header>
 <main>
   <div class="tiles">
@@ -249,9 +251,13 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
   <div class="dlg-head"><h2 id="settings-title">Einstellungen</h2><button type="button" id="close-settings" aria-label="Schließen">×</button></div>
   <div id="conn">
     <h3>Verbindungen</h3>
-    <p>Woher die Erkennungen kommen und an welchen Server in der DMZ gemeldet wird. Speichern verbindet sofort neu.</p>
+    <p>Wer die Rufzeichen erkennt und an welchen Server in der DMZ gemeldet wird. Speichern verbindet sofort neu.</p>
     <form id="conn-form">
-      <label for="conn-tmv71">Funkgerät (tmv71-remote)</label><input id="conn-tmv71" maxlength="300" placeholder="wss://127.0.0.1:8443/ws/callsign?client=hambird" autocomplete="off" spellcheck="false" required>
+      <label for="conn-source">Spracherkennung</label><select id="conn-source"><option value="tmv71">tmv71-remote (am TM-V71)</option><option value="audio">Eigene Erkennung am Audio-Eingang</option></select>
+      <div class="warn" id="conn-audio-missing" hidden>Die eigene Erkennung ist auf diesem Rechner noch nicht eingerichtet. Dazu den Installer mit <code>--audio</code> ausführen.</div>
+      <label for="conn-tmv71" data-for="tmv71">Funkgerät (tmv71-remote)</label><input id="conn-tmv71" data-for="tmv71" maxlength="300" placeholder="wss://127.0.0.1:8443/ws/callsign?client=hambird" autocomplete="off" spellcheck="false">
+      <label for="conn-device" data-for="audio">Audio-Eingang</label><input id="conn-device" data-for="audio" maxlength="80" list="conn-devices" placeholder="z. B. plughw:1,0" autocomplete="off" spellcheck="false"><datalist id="conn-devices"></datalist>
+      <label for="conn-frequency" data-for="audio">Frequenz des Empfängers</label><input id="conn-frequency" data-for="audio" maxlength="9" inputmode="decimal" placeholder="MHz, z. B. 439.425" autocomplete="off">
       <label for="conn-hub">DMZ-Server (Hub)</label><input id="conn-hub" maxlength="300" placeholder="wss://svr.hambird.de/ws/station, leer: kein Hub" autocomplete="off" spellcheck="false">
       <label for="conn-key">Stationsschlüssel</label><input id="conn-key" type="password" maxlength="200" autocomplete="new-password" spellcheck="false">
       <div class="row"><button>Speichern</button><label><input type="checkbox" id="conn-clear"> Schlüssel löschen</label><span id="conn-note" role="status"></span></div>
@@ -426,7 +432,7 @@ function render() {
   const s = state, now = Date.now() / 1000 + skew, subs = new Set(s.subscribers);
   const audio = s.source.kind === "audio";      // the server recognises itself, from a sound input
   pill("#p-src", s.source.connected ? "ok" : "bad", audio ? (s.source.connected ? "Audio-Eingang läuft" : "Audio-Eingang fehlt") : s.source.connected ? "tmv71-remote verbunden" : "tmv71-remote nicht erreichbar");
-  $("#conn-tmv71").disabled = audio; if (audio) $("#conn-tmv71").placeholder = "nicht benutzt: eigene Erkennung am Audio-Eingang";
+
   $("#p-src").title = s.source.connected ? s.source.url : (s.source.error || s.source.url);
   pill("#p-asr", !s.source.connected && !audio ? "" : s.source.asr_enabled && s.source.asr_ready ? "ok" : "warn",
        !s.source.connected && !audio ? "Erkennung unbekannt" : s.source.asr_enabled ? (s.source.asr_ready ? "Erkennung läuft" : "Erkennung nicht bereit") : "Erkennung aus");
@@ -481,15 +487,30 @@ function connection(s) {
   if (!c || key === connKey || $("#conn").contains(document.activeElement)) return;
   connKey = key;
   $("#conn-tmv71").value = c.tmv71_ws; $("#conn-hub").value = c.hub_ws; $("#conn-key").value = "";
+  $("#conn-source").value = c.source; $("#conn-device").value = c.audio_device; $("#conn-frequency").value = c.set_frequency;
+  audioReady = c.audio_ready; connRows();
   $("#conn-key").placeholder = c.hub_key_set ? "gesetzt, leer lassen zum Behalten" : "noch keiner gesetzt";
   $("#conn-clear").checked = false;
 }
+// Only the fields of the chosen source are shown; the sound inputs of the machine are offered once.
+let audioReady = true, devicesAsked = false;
+function connRows() {
+  const source = $("#conn-source").value;
+  document.querySelectorAll("#conn [data-for]").forEach(n => n.hidden = n.dataset.for !== source);
+  $("#conn-audio-missing").hidden = source !== "audio" || audioReady;
+  if (source === "audio" && !devicesAsked) {
+    devicesAsked = true;
+    fetch("/api/audio-devices").then(r => r.json()).then(d => $("#conn-devices").replaceChildren(...d.devices.map(n => { const o = el("option"); o.value = n; return o; }))).catch(() => {});
+  }
+}
+$("#conn-source").onchange = connRows;
 $("#conn-form").onsubmit = async e => {
   e.preventDefault();
   const note = $("#conn-note"); note.className = ""; note.textContent = "Speichere …";
   try {
     const r = await fetch("/api/connection", {method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({tmv71_ws: $("#conn-tmv71").value, hub_ws: $("#conn-hub").value, hub_key: $("#conn-key").value, clear_key: $("#conn-clear").checked})});
+      body: JSON.stringify({tmv71_ws: $("#conn-tmv71").value, hub_ws: $("#conn-hub").value, hub_key: $("#conn-key").value, clear_key: $("#conn-clear").checked,
+        source: $("#conn-source").value, audio_device: $("#conn-device").value || null, frequency: $("#conn-frequency").value})});
     if (!r.ok) { const d = await r.json().catch(() => ({})); note.className = "bad"; note.textContent = CONN_ERRORS[r.status === 400 ? d.detail : ""] || "Speichern fehlgeschlagen (" + r.status + ")"; return; }
     connKey = null; document.activeElement.blur(); note.textContent = "Gespeichert, verbinde neu";
   } catch (err) { note.className = "bad"; note.textContent = "Server nicht erreichbar"; }
@@ -498,6 +519,8 @@ const CONN_ERRORS = {
   "the address of tmv71-remote must start with ws:// or wss://": "Die Adresse des Funkgeräts muss mit ws:// oder wss:// beginnen.",
   "the address of the hub must start with ws:// or wss://": "Die Adresse des DMZ-Servers muss mit ws:// oder wss:// beginnen.",
   "the station key must not contain spaces or special characters": "Der Stationsschlüssel darf keine Leerzeichen oder Sonderzeichen enthalten.",
+  "not the name of a sound device": "Das ist kein Name eines Audio-Eingangs (wie ihn arecord -L nennt).",
+  "not a frequency in MHz, e.g. 439.425": "Die Frequenz bitte in MHz angeben, zum Beispiel 439.425.",
 };
 
 function relays(s) {

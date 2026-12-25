@@ -45,6 +45,8 @@ same tables and method as tmv71-remote. Everything runs on the machine, nothing 
     sudo server/deploy/install.sh --audio plughw:1,0 --frequency 439.425 --callsigns callsigns.txt
 
 installs `vosk`, fetches the small German model (about 50 MB) and sets `HAMBIRD_SOURCE=audio` with the device.
+Once that is installed, the source of the recognition, the sound input and the frequency can also be
+switched in the dashboard under Settings.
 `arecord -L` lists the devices. The settings are in the head of `hambird_server/app.py`:
 
 - `HAMBIRD_AUDIO_SQUELCH` (default -45 dB): below this level nothing is fed to the recognition, and an

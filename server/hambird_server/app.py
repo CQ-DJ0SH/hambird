@@ -5,7 +5,8 @@ WebSocket /ws/callsign and, for the frequency of the radio, its GET /api/status.
 Settings (environment):
   HAMBIRD_TMV71_WS   wss://127.0.0.1:8443/ws/callsign?client=hambird
   HAMBIRD_SOURCE     tmv71 (default) or audio: recognise the call signs here, from a sound input, without
-                     tmv71-remote (see listen.py). For audio:
+                     tmv71-remote (see listen.py). The source, the device and the frequency can be changed
+                     in the dashboard; these give the values to start with. For audio:
   HAMBIRD_AUDIO_DEVICE   ALSA device to record from (default: default)
   HAMBIRD_AUDIO_CMD      the command that delivers 16 kHz mono 16-bit samples, instead of arecord on that device
   HAMBIRD_AUDIO_SQUELCH  level in dB below which nothing is fed to the recognition (default -45, "off": always)
@@ -51,10 +52,23 @@ log = logging.getLogger("hambird")
 # The two links of this server. The environment gives the values to start with; what is saved in
 # the dashboard (connection.json in HAMBIRD_DATA) goes before it.
 conn = {"tmv71_ws": os.environ.get("HAMBIRD_TMV71_WS", "wss://127.0.0.1:8443/ws/callsign?client=hambird"),
-        "hub_ws": os.environ.get("HAMBIRD_HUB_WS", ""), "hub_key": os.environ.get("HAMBIRD_HUB_KEY", "")}
-AUDIO = os.environ.get("HAMBIRD_SOURCE", "tmv71").lower() == "audio"
-AUDIO_DEVICE = os.environ.get("HAMBIRD_AUDIO_DEVICE", "default")
-AUDIO_CMD = os.environ.get("HAMBIRD_AUDIO_CMD") or f"arecord -q -D {AUDIO_DEVICE} -f S16_LE -r 16000 -c 1 -t raw"
+        "hub_ws": os.environ.get("HAMBIRD_HUB_WS", ""), "hub_key": os.environ.get("HAMBIRD_HUB_KEY", ""),
+        "source": "audio" if os.environ.get("HAMBIRD_SOURCE", "tmv71").lower() == "audio" else "tmv71",
+        "audio_device": os.environ.get("HAMBIRD_AUDIO_DEVICE", "default"),
+        "frequency": os.environ.get("HAMBIRD_FREQUENCY", "").strip().replace(",", ".")}
+VOSK_MODEL = os.environ.get("HAMBIRD_VOSK_MODEL", "models/vosk-model-small-de-0.15")
+DEVICE_RE = re.compile(r"^[A-Za-z0-9_:,.=-]{1,80}$")
+
+
+def audio() -> bool:
+    """Whether the server recognises the call signs itself, from a sound input."""
+    return conn["source"] == "audio"
+
+
+def audio_ready() -> bool:
+    """Whether the stand-alone recognition is installed: the package and the speech model."""
+    import importlib.util
+    return importlib.util.find_spec("vosk") is not None and Path(VOSK_MODEL).is_dir()
 WS_URL_RE = re.compile(r"^wss?://[A-Za-z0-9.\-\[\]:]+(/[\x21-\x7e]*)?$")
 DATA = Path(os.environ.get("HAMBIRD_DATA", "data"))
 SIMULATE = os.environ.get("HAMBIRD_SIMULATE", "0") == "1"
@@ -199,7 +213,9 @@ def snapshot() -> dict:
             "hub": {"configured": uplink.configured, "connected": uplink.connected, "error": uplink.error,
                     "subscribers": sorted(hub_subscribers)},
             # the station key is never handed out, only whether one is set
-            "connection": {"tmv71_ws": conn["tmv71_ws"], "hub_ws": conn["hub_ws"], "hub_key_set": bool(conn["hub_key"])}}
+            "connection": {"tmv71_ws": conn["tmv71_ws"], "hub_ws": conn["hub_ws"], "hub_key_set": bool(conn["hub_key"]),
+                           "source": conn["source"], "audio_device": conn["audio_device"],
+                           "set_frequency": conn["frequency"], "audio_ready": audio_ready()}}
 
 
 def take(r: Recognition) -> None:
@@ -262,17 +278,18 @@ def radio_frequency(ctx) -> str:
     return ""
 
 
+def set_frequency() -> str:
+    return conn["frequency"] if FREQUENCY_RE.match(conn["frequency"]) else ""
+
+
 async def watch_radio() -> None:
-    if AUDIO:                               # no radio to ask: the frequency is the one that was set
-        frequency = os.environ.get("HAMBIRD_FREQUENCY", "").strip().replace(",", ".")
-        radio["frequency"] = frequency if FREQUENCY_RE.match(frequency) else ""
-        return
     ctx = ssl.create_default_context()
     ctx.check_hostname = False              # self-signed, as in follow()
     ctx.verify_mode = ssl.CERT_NONE
     while True:
         try:
-            frequency = await asyncio.to_thread(radio_frequency, ctx)
+            # with the sound input there is no radio to ask: the frequency is the one that was set
+            frequency = set_frequency() if audio() else await asyncio.to_thread(radio_frequency, ctx)
         except asyncio.CancelledError:
             raise
         except Exception:  # noqa: BLE001 - not reachable or not understood: no frequency
@@ -287,7 +304,8 @@ def listener():
     from .listen import Listener
     squelch = os.environ.get("HAMBIRD_AUDIO_SQUELCH", "-45")
     source.update(asr_enabled=True, asr_ready=False)
-    return Listener(AUDIO_CMD, os.environ.get("HAMBIRD_VOSK_MODEL", "models/vosk-model-small-de-0.15"),
+    command = os.environ.get("HAMBIRD_AUDIO_CMD") or f"arecord -q -D {conn['audio_device']} -f S16_LE -r 16000 -c 1 -t raw"
+    return Listener(command, VOSK_MODEL,
                     os.environ.get("HAMBIRD_ASR_REGION", "de"), None if squelch.lower() == "off" else float(squelch),
                     heard_over, source, is_listed=lambda call: call in names)
 
@@ -299,12 +317,12 @@ def start_links() -> None:
     """(Re)starts the link to tmv71-remote and the one to the hub with the addresses in `conn`."""
     for task in links.values():
         task.cancel()
-    source.update(url=AUDIO_DEVICE if AUDIO else conn["tmv71_ws"], kind="audio" if AUDIO else "tmv71",
-                  connected=False, error="", overs=AUDIO)
+    source.update(url=conn["audio_device"] if audio() else conn["tmv71_ws"], kind=conn["source"],
+                  connected=False, error="", overs=audio(), asr_enabled=None, asr_ready=None)
     uplink.url, uplink.key, uplink.connected, uplink.error = conn["hub_ws"], conn["hub_key"], False, ""
     if not uplink.configured:
         from_hub(set())          # no hub: the call signs it had registered no longer apply
-    links["source"] = asyncio.create_task(listener().run() if AUDIO else follow())
+    links["source"] = asyncio.create_task(listener().run() if audio() else follow())
     links["hub"] = asyncio.create_task(uplink.run())
 
 
@@ -335,6 +353,9 @@ class Connection(BaseModel):
     hub_ws: str = ""
     hub_key: str | None = None      # None or empty: keep the key that is set
     clear_key: bool = False
+    source: str | None = None       # "tmv71" or "audio"; None: as it is
+    audio_device: str | None = None
+    frequency: str | None = None    # with the sound input: the frequency the receiver is on
 
 
 @app.get("/api/state")
@@ -381,6 +402,19 @@ async def set_relay(req: Relay) -> dict:
     return {"relays": settings["relays"]}
 
 
+@app.get("/api/audio-devices")
+async def audio_devices() -> dict:
+    """The sound inputs of this machine as `arecord -L` names them, for the choice in the dashboard."""
+    try:
+        proc = await asyncio.create_subprocess_exec("arecord", "-L", stdout=asyncio.subprocess.PIPE,
+                                                    stderr=asyncio.subprocess.DEVNULL)
+        out, _ = await asyncio.wait_for(proc.communicate(), 5)
+    except (OSError, asyncio.TimeoutError):
+        return {"devices": []}
+    names_ = [line.strip() for line in out.decode(errors="replace").splitlines() if line and not line[0].isspace()]
+    return {"devices": [n for n in names_ if DEVICE_RE.match(n)][:50]}
+
+
 @app.post("/api/connection")
 async def set_connection(req: Connection) -> dict:
     """Where the server reads the recognitions from and which hub it reports to. Saved in HAMBIRD_DATA and
@@ -392,7 +426,17 @@ async def set_connection(req: Connection) -> dict:
         raise HTTPException(400, "the address of the hub must start with ws:// or wss://")
     if len(key) > 200 or any(ord(c) < 33 or ord(c) > 126 for c in key):
         raise HTTPException(400, "the station key must not contain spaces or special characters")
-    conn.update(tmv71_ws=tmv71_ws, hub_ws=hub_ws)
+    source_, device = req.source or conn["source"], (req.audio_device or conn["audio_device"]).strip()
+    frequency = conn["frequency"] if req.frequency is None else req.frequency.strip().replace(",", ".")
+    if "." in frequency:
+        frequency = frequency.ljust(frequency.index(".") + 4, "0")
+    if source_ not in ("tmv71", "audio"):
+        raise HTTPException(400, "the source must be tmv71 or audio")
+    if not DEVICE_RE.match(device):
+        raise HTTPException(400, "not the name of a sound device")
+    if frequency and not FREQUENCY_RE.match(frequency):
+        raise HTTPException(400, "not a frequency in MHz, e.g. 439.425")
+    conn.update(tmv71_ws=tmv71_ws, hub_ws=hub_ws, source=source_, audio_device=device, frequency=frequency)
     if req.clear_key:
         conn["hub_key"] = ""
     elif key:
@@ -402,6 +446,7 @@ async def set_connection(req: Connection) -> dict:
     path.chmod(0o600)
     path.write_text(json.dumps(conn))
     start_links()
+    radio["frequency"] = set_frequency() if audio() else ""      # the radio is asked again within seconds
     publish()
     log.info("connection changed: tmv71-remote %s, hub %s", tmv71_ws, hub_ws or "none")
     return snapshot()["connection"]

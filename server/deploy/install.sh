@@ -103,6 +103,17 @@ if [ -n "$AUDIO" ]; then
         install -m 644 "$CALLSIGNS" /opt/hambird-server/callsigns.txt
         setting HAMBIRD_CALLSIGNS /opt/hambird-server/callsigns.txt
     fi
+    # what was saved in the dashboard goes before the environment: switch it there as well
+    for saved in /var/lib/private/hambird-server/connection.json /var/lib/hambird-server/connection.json; do
+        [ -f "$saved" ] && [ ! -L "$saved" ] && AUDIO="$AUDIO" FREQUENCY="$FREQUENCY" python3 - "$saved" <<'PY' && break
+import json, os, sys
+c = json.load(open(sys.argv[1]))
+c.update(source="audio", audio_device=os.environ["AUDIO"])
+if os.environ["FREQUENCY"]:
+    c["frequency"] = os.environ["FREQUENCY"]
+open(sys.argv[1], "w").write(json.dumps(c))
+PY
+    done
     # the service runs as a user of its own: it needs the sound card, and room for the speech model
     install -d /etc/systemd/system/hambird-server.service.d
     printf '[Service]\nSupplementaryGroups=audio\nMemoryMax=700M\n' > /etc/systemd/system/hambird-server.service.d/audio.conf
