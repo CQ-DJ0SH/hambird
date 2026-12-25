@@ -30,7 +30,17 @@ e-ink display and is meant to run for months on one CR2032 cell.
 | [firmware](firmware) | Receiver firmware as a PlatformIO project with [instructions](firmware/README.md): radio, e-ink, bootloader, firmware update over the air |
 | [server](server) | HamBird server with dashboard: follows the call sign recognition of [tmv71-remote](https://github.com/CQ-DJ0SH/tmv71-remote) and derives calls and the list of stations heard |
 | [hub](hub) | Public side on svr.hambird.de: the station reports to it, the app registers there, the website reads status and counts |
-| [app](app) | Android app: registers a call sign at the hub and notifies of calls; laid out for a later iPhone version |
+| [app](app) | Apps for Android and iPhone: register a call sign at the hub and notify of calls |
+
+## App
+
+Without the hardware a phone stands in for the pager: the [app](app) registers your call sign at `svr.hambird.de` and
+tells you when it is called on the repeater. The Android app is on the [releases page](https://github.com/CQ-DJ0SH/hambird/releases);
+the iPhone app is prepared as an Xcode project.
+
+| Android: calls | Android: heard | Android: info | iPhone: calls | iPhone: info |
+|---|---|---|---|---|
+| <img src="app/screenshots/android-calls.png" width="160" alt="Android app: calls for the own call sign, by day"> | <img src="app/screenshots/android-heard.png" width="160" alt="Android app: call signs heard, with counts"> | <img src="app/screenshots/android-info.png" width="160" alt="Android app: info page"> | <img src="app/screenshots/ios-calls.png" width="160" alt="iPhone app: calls for the own call sign, by day"> | <img src="app/screenshots/ios-info.png" width="160" alt="iPhone app: info page"> |
 
 The schematics are regenerated with `python3 schematic_receiver.py` and `python3 schematic_transmitter.py` in
 `hardware`. `schematic_receiver_samr34.py` is the earlier receiver draft with a Microchip SAMR34.

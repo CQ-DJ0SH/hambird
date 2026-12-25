@@ -1,11 +1,11 @@
 # HamBird app
 
-A phone app that stands in for the pager until the hardware is ready: it registers your call sign at the
-[HamBird hub](../hub) (`svr.hambird.de`) and shows a notification when somebody calls it on the repeater.
+A phone app that stands in for the pager without the hardware: it registers your call sign at the
+[HamBird hub](../hub) (`svr.hambird.de`) and tells you when somebody calls it on the repeater.
 
-| Start | Registered | Calls | Heard | Notification |
+| Android: calls | Android: heard | Android: info | iPhone: calls | iPhone: info |
 |---|---|---|---|---|
-| <img src="screenshots/android-start.png" width="170" alt="Start picture with the logo"> | <img src="screenshots/android-registered.png" width="170" alt="Settings after the registration"> | <img src="screenshots/android-calls.png" width="170" alt="Calls for the own call sign"> | <img src="screenshots/android-heard.png" width="170" alt="Stations heard last"> | <img src="screenshots/android-notification.png" width="170" alt="Notification of a call"> |
+| <img src="screenshots/android-calls.png" width="160" alt="Android app: calls for the own call sign, by day"> | <img src="screenshots/android-heard.png" width="160" alt="Android app: call signs heard, with counts"> | <img src="screenshots/android-info.png" width="160" alt="Android app: info page"> | <img src="screenshots/ios-calls.png" width="160" alt="iPhone app: calls for the own call sign, by day"> | <img src="screenshots/ios-info.png" width="160" alt="iPhone app: info page"> |
 
 ## Android ([android](android))
 
@@ -37,21 +37,40 @@ JDK 17 and the Android SDK (platform 35). Put the SDK path into `android/local.p
 
 The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-## iPhone (later)
+## iPhone ([ios](ios))
 
-The app is split so that an iOS version in SwiftUI can follow the same structure:
+Swift with SwiftUI, iOS 17 or later, German and English, light and dark. Prepared: it builds and runs in the
+simulator, it has not run on an iPhone and is not in the App Store. It follows the Android app file by file:
 
-| Android file | Content | iOS counterpart |
+| Android file | Content | iOS file |
 |---|---|---|
-| `Model.kt` | data of the server, checks of the input, which calls are new; no Android classes, unit-tested | a Swift file with the same types and functions |
-| `Link.kt` | registration, WebSocket `/ws/app`, reconnect | `URLSession`, `URLSessionWebSocketTask` |
-| `Store.kt` | settings | `UserDefaults` |
-| `Notifier.kt`, `LinkService.kt` | notification, background link | see below |
-| `MainActivity.kt` | three screens in Compose | SwiftUI views |
+| `Model.kt` | data of the hub, checks of the input, the rules of the lists; unit-tested | `Core/Sources/HamBirdCore/Model.swift`, tests beside it |
+| `Link.kt` | registration, WebSocket `/ws/app`, reconnect, certificate of the app | `HubLink.swift` (`URLSession`) |
+| `Store.kt` | settings and the lists kept on the phone | `Store.swift` (`UserDefaults`) |
+| `Notifier.kt`, `LinkService.kt` | notification, background link | `Notifier.swift`; no background link, see below |
+| `MainActivity.kt` | the screens | `HamBirdApp.swift`, `Lists.swift`, `Pages.swift` |
+| `strings.xml` | texts | `Localizable.xcstrings` |
 
-The interface to the hub (`POST /api/register`, `POST /api/unregister`, WebSocket `/ws/app`) is the same for both.
+The interface to the hub is the same for both. What differs:
 
-One point differs: iOS does not let an app keep a connection open in the background. For calls to arrive
-while the iPhone app is closed, the hub has to send push notifications through Apple (APNs), which needs
-an Apple developer account and a server that can reach Apple. In the foreground the iOS app can work exactly
-like the Android app.
+- **Background:** iOS does not let an app keep a connection open in the background, and HamBird deliberately
+  does without push notifications. Calls arrive while the app is open; calls missed in between are listed
+  when it is opened again, without an alarm.
+- **Update:** no update check in the app; iOS installs updates itself.
+- **Language:** follows the iPhone; iOS can set a language for the app alone in its settings.
+- **Certificate:** the same `app_cert.p12` as in the Android app, placed in `ios/HamBird/` before building.
+  It is not in the repository. Without it the app builds, but `svr.hambird.de` turns it away.
+
+### Building
+
+Xcode 16 or later. The core is checked on the Mac without a simulator:
+
+    cd ios/Core
+    swift test
+
+The app, for the simulator:
+
+    cd ios
+    xcodebuild -project HamBird.xcodeproj -scheme HamBird -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+
+For an iPhone open `ios/HamBird.xcodeproj` in Xcode and choose your team under Signing.

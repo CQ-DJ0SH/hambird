@@ -26,3 +26,10 @@ app/android/app/build/
 
 # The certificate the app shows to svr.hambird.de: every network makes its own, see hub/README.md
 app/android/app/src/main/res/raw/app_cert.p12
+
+# iOS: the same certificate, build products and personal Xcode state
+app/ios/HamBird/app_cert.p12
+app/ios/build/
+app/ios/Core/.build/
+xcuserdata/
+*.xcuserstate
