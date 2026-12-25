@@ -338,6 +338,28 @@ private fun Calls(ui: UiState) {
     }
 }
 
+/** Round field with the first letters of the suffix, in a colour of the call sign's own. */
+@Composable
+private fun Avatar(call: String) {
+    Box(Modifier.size(34.dp).clip(CircleShape).background(Color.hsv(avatarHue(call).toFloat(), 0.55f, 0.78f)), contentAlignment = Alignment.Center) {
+        Text(avatarLetters(call), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** The licence classes A, E and N in a frame, the one of this call sign set off; nothing if unknown. */
+@Composable
+private fun LicenceClass(cls: String) {
+    if (cls.isEmpty()) return
+    val ink = MaterialTheme.colorScheme.onSurface
+    Row(Modifier.padding(start = 8.dp).border(1.dp, ink.copy(alpha = 0.3f), RoundedCornerShape(5.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        listOf("A", "E", "N").forEach {
+            Text(it, fontFamily = FontFamily.Monospace, fontSize = 11.sp, fontWeight = if (it == cls) FontWeight.Bold else FontWeight.Normal,
+                color = if (it == cls) ink else ink.copy(alpha = 0.3f))
+        }
+    }
+}
+
 @Composable
 private fun HeardList(ui: UiState) {
     val context = LocalContext.current
@@ -351,8 +373,11 @@ private fun HeardList(ui: UiState) {
                 SwipeRow({ Link.deleteHeard(context, h) }) {
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically) {
+                        Avatar(h.call)
+                        Spacer(Modifier.width(10.dp))
                         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                             CallSignText(h.call, accent = h.call == me)
+                            LicenceClass(h.cls)
                             Times(h.count)
                         }
                         WhenAndConfidence(h.last, h.conf)

@@ -11,7 +11,8 @@ const val DEFAULT_SERVER = "https://svr.hambird.de"
 /** conf: how sure the recognition was, 0 to 1; 0 if the station did not say. */
 data class Call(val ts: Double, val target: String, val source: String, val sourceName: String, val test: Boolean = false, val conf: Double = 0.0)
 
-data class Heard(val call: String, val last: Double, val conf: Double = 0.0)
+/** cls: the licence class from the register (A, E or N), empty if the station does not know it. */
+data class Heard(val call: String, val last: Double, val conf: Double = 0.0, val cls: String = "")
 
 /** What the app knows from the hub. online: the station is connected; listening: it hears the repeater;
  *  repeater: the call sign of that repeater, empty if the station has not said. */
@@ -37,7 +38,7 @@ private fun call(o: JSONObject) = Call(o.optDouble("ts", 0.0), o.optString("targ
 
 private fun <T> list(a: JSONArray?, item: (JSONObject) -> T): List<T> = (0 until (a?.length() ?: 0)).map { item(a!!.getJSONObject(it)) }
 
-private fun heard(a: JSONArray?) = list(a) { Heard(it.optString("call"), it.optDouble("last", 0.0), it.optDouble("conf", 0.0)) }
+private fun heard(a: JSONArray?) = list(a) { Heard(it.optString("call"), it.optDouble("last", 0.0), it.optDouble("conf", 0.0), it.optString("cls")) }
 
 /** One message of the hub; null for anything the app does not know. */
 fun parseEvent(json: String): Event? {
@@ -106,7 +107,17 @@ fun callsFromJson(json: String): List<Call> = try { list(JSONArray(json), ::call
 
 /** One call sign heard on one day. count: how often that day; hidden: removed by the user, kept so
  *  that the same hearing does not come back with the next list of the hub. */
-data class HeardEntry(val call: String, val last: Double, val count: Int = 1, val hidden: Boolean = false, val conf: Double = 0.0)
+data class HeardEntry(val call: String, val last: Double, val count: Int = 1, val hidden: Boolean = false, val conf: Double = 0.0, val cls: String = "")
+
+/** The letters in the round field of a heard station: the first two of the suffix (DO1YM: YM). The
+ *  app does not know the names of the stations heard, so it cannot show initials. */
+fun avatarLetters(call: String): String = call.substringBefore('/').let { c ->
+    val digit = c.indexOfLast { it.isDigit() }
+    (if (digit >= 0 && digit < c.length - 1) c.substring(digit + 1) else c).take(2)
+}
+
+/** The hue (0 to 359) of that field: always the same for one call sign, spread over the colours. */
+fun avatarHue(call: String): Int = call.fold(7) { h, ch -> (h * 31 + ch.code) % 360 }
 
 /** Adds what the hub says it heard to the log on the phone. A call sign heard again on the same day
  *  counts up and moves to the top; on another day it gets a new entry. dayOf: the local day of a time. */
@@ -115,18 +126,18 @@ fun mergeHeard(log: List<HeardEntry>, heard: List<Heard>, clearedUntil: Double, 
     for (h in heard) {
         if (h.last <= clearedUntil || h.call.isEmpty()) continue
         val i = out.indexOfFirst { it.call == h.call && dayOf(it.last) == dayOf(h.last) }
-        if (i < 0) out.add(HeardEntry(h.call, h.last, conf = h.conf))
-        else if (h.last > out[i].last) out[i] = HeardEntry(h.call, h.last, if (out[i].hidden) 1 else out[i].count + 1, conf = h.conf)
+        if (i < 0) out.add(HeardEntry(h.call, h.last, conf = h.conf, cls = h.cls))
+        else if (h.last > out[i].last) out[i] = HeardEntry(h.call, h.last, if (out[i].hidden) 1 else out[i].count + 1, conf = h.conf, cls = h.cls.ifEmpty { out[i].cls })
     }
     return out.sortedByDescending { it.last }.take(HEARD_KEPT)
 }
 
 fun heardToJson(log: List<HeardEntry>): String = JSONArray().apply {
-    log.forEach { put(JSONObject().put("call", it.call).put("last", it.last).put("count", it.count).put("hidden", it.hidden).put("conf", it.conf)) }
+    log.forEach { put(JSONObject().put("call", it.call).put("last", it.last).put("count", it.count).put("hidden", it.hidden).put("conf", it.conf).put("cls", it.cls)) }
 }.toString()
 
 fun heardFromJson(json: String): List<HeardEntry> = try {
-    list(JSONArray(json)) { HeardEntry(it.optString("call"), it.optDouble("last", 0.0), it.optInt("count", 1), it.optBoolean("hidden"), it.optDouble("conf", 0.0)) }
+    list(JSONArray(json)) { HeardEntry(it.optString("call"), it.optDouble("last", 0.0), it.optInt("count", 1), it.optBoolean("hidden"), it.optDouble("conf", 0.0), it.optString("cls")) }
 } catch (e: Exception) { emptyList() }
 
 /** Calls of one caller on one day, shown as one row: the newest, how many, and the keys to remove them. */

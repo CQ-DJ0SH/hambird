@@ -90,8 +90,10 @@ class HubTest(unittest.TestCase):
                 self.assertEqual(self.c.get("/api/status").json()["repeater"], "DB0SP")
                 self.assertEqual(b.receive_json()["listening"], True)
                 st.send_text("not json")                       # skipped, the link stays
-                st.send_json({"t": "heard", "list": [{"call": "DL1ABC", "last": 5.0}, {"call": "DJ0SH", "last": 4.0}]})
-                self.assertEqual(a.receive_json()["heard"][0], {"call": "DL1ABC", "last": 5.0, "conf": 0.0})
+                st.send_json({"t": "heard", "list": [{"call": "DL1ABC", "last": 5.0, "cls": "E"}, {"call": "DJ0SH", "last": 4.0, "cls": "X"}]})
+                heard = a.receive_json()["heard"]
+                self.assertEqual(heard[0], {"call": "DL1ABC", "last": 5.0, "conf": 0.0, "cls": "E"})
+                self.assertEqual(heard[1]["cls"], "")           # only the classes there are
                 b.receive_json()
                 st.send_json({"t": "call", "ts": 6.0, "target": "DJ0SH", "source": "DL1ABC", "source_name": "Anna", "conf": 0.87})
                 self.assertEqual(a.receive_json(), {"t": "call", "ts": 6.0, "target": "DJ0SH", "source": "DL1ABC", "source_name": "Anna", "conf": 0.87})

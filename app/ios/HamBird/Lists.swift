@@ -34,6 +34,33 @@ private struct WhenAndConfidence: View {
 }
 
 /// How often on that day, shown from the second time on.
+/// Round field with the first letters of the suffix, in a colour of the call sign's own.
+private struct Avatar: View {
+    let call: String
+    var body: some View {
+        Text(avatarLetters(call)).font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+            .frame(width: 34, height: 34)
+            .background(Circle().fill(Color(hue: Double(avatarHue(call)) / 360, saturation: 0.55, brightness: 0.78)))
+    }
+}
+
+/// The licence classes A, E and N in a frame, the one of this call sign set off; nothing if unknown.
+private struct LicenceClass: View {
+    let cls: String
+    var body: some View {
+        if !cls.isEmpty {
+            HStack(spacing: 4) {
+                ForEach(["A", "E", "N"], id: \.self) { c in
+                    Text(c).font(.system(size: 11, weight: c == cls ? .bold : .regular, design: .monospaced))
+                        .foregroundStyle(c == cls ? Color.primary : Color.primary.opacity(0.3))
+                }
+            }
+            .padding(.horizontal, 5).padding(.vertical, 1)
+            .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.primary.opacity(0.3), lineWidth: 1))
+        }
+    }
+}
+
 private struct Times: View {
     let count: Int
 
@@ -162,7 +189,9 @@ struct HeardView: View {
                         ForEach(day.entries, id: \.call) { entry in
                             Card {
                                 HStack(spacing: 8) {
+                                    Avatar(call: entry.call)
                                     CallSign(call: entry.call)
+                                    LicenceClass(cls: entry.cls)
                                     Times(count: entry.count)
                                     Spacer()
                                     WhenAndConfidence(ts: entry.last, conf: entry.conf)

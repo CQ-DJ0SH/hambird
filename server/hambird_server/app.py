@@ -83,6 +83,7 @@ started = time.time()
 local_subscribers: set[str] = set()     # entered in the dashboard, kept on disk
 hub_subscribers: set[str] = set()       # registered through the app, sent by the hub
 REGISTER = Path(os.environ.get("HAMBIRD_CALLSIGNS", "/opt/tmv71-remote/models/rufzeichenliste.txt"))
+classes: dict[str, str] = {}            # call sign -> licence class (A, E or N), from the register
 names: dict[str, str] = {}              # call sign -> holder, from the register; stays on this machine
 names_mtime = 0.0
 settings: dict = {"relays": {}}         # table from the dashboard: frequency in MHz (text) -> call sign of the repeater
@@ -163,7 +164,7 @@ def load_names() -> None:
         mtime = path.stat().st_mtime
         if mtime == names_mtime:
             return
-        found = {}
+        found, found_classes = {}, {}
         with path.open(encoding="utf-8", errors="replace") as f:
             for line in f:
                 cols = line.rstrip("\n").split("\t")
@@ -171,8 +172,12 @@ def load_names() -> None:
                 name = cols[2] if len(cols) >= 3 else cols[1] if len(cols) == 2 else ""
                 if name.strip():
                     found[cols[0].strip().upper()] = name.strip()
+                if len(cols) >= 3 and cols[1].strip() in ("A", "E", "N"):
+                    found_classes[cols[0].strip().upper()] = cols[1].strip()
         names.clear()
         names.update(found)
+        classes.clear()
+        classes.update(found_classes)
         names_mtime = mtime
         log.info("register: %d names", len(names))
     except OSError:
@@ -240,7 +245,8 @@ def publish() -> None:
     uplink.report({"connected": source["connected"], "asr_enabled": bool(source["asr_enabled"]),
                    "asr_ready": bool(source["asr_ready"]), "repeater": repeater(),
                    "frequency": radio["frequency"]},
-                  [{"call": h["call"], "last": h["last"], "conf": round(h["conf"], 2)} for h in msg["heard"]])
+                  [{"call": h["call"], "last": h["last"], "conf": round(h["conf"], 2), "cls": classes.get(h["call"], "")}
+                   for h in msg["heard"]])
     for q in list(clients):
         if q.full():
             q.get_nowait()

@@ -319,7 +319,9 @@ def station_message(m: dict) -> None:
         for h in list(m.get("list") or [])[:HEARD_MAX]:
             c = str(h.get("call", "")).upper()
             if is_call(c) or (3 <= len(c) <= 9 and c.replace("/", "").isalnum()):
-                heard.append({"call": c, "last": float(h.get("last") or 0), "conf": conf(h.get("conf"))})
+                cls = str(h.get("cls") or "")       # licence class from the register, as the station knows it
+                heard.append({"call": c, "last": float(h.get("last") or 0), "conf": conf(h.get("conf")),
+                              "cls": cls if cls in ("A", "E", "N") else ""})
                 store.add_heard(c)
         station.heard = heard
         to_apps({"t": "heard", "heard": heard})

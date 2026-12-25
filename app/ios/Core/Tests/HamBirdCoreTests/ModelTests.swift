@@ -91,4 +91,12 @@ final class ModelTests: XCTestCase {
         // 2026-12-24 23:30 UTC is already the 25th in Berlin
         XCTAssertEqual(localDay(1_798_155_000, zone: berlin), localDay(1_798_155_000, zone: utc) + 1)
     }
+
+    func testAvatarAndLicenceClass() {
+        XCTAssertEqual(["DO1YM", "DN9PKH", "DA0A", "DJ0SH/P"].map(avatarLetters), ["YM", "PK", "A", "SH"])
+        XCTAssertEqual(avatarHue("DO1YM"), avatarHue("DO1YM"))
+        let log = mergeHeard(log: [], heard: [Heard(call: "DO1YM", last: 100, conf: 0.9, cls: "E")], clearedUntil: 0) { Int($0 / 86400) }
+        XCTAssertEqual(log.first?.cls, "E")
+        XCTAssertEqual(heardFromJson(heardToJson(log)).first?.cls, "E")
+    }
 }

@@ -15,10 +15,12 @@ struct Call: Equatable {
     var conf = 0.0
 }
 
+/// cls: the licence class from the register (A, E or N), empty if the station does not know it.
 struct Heard: Equatable {
     var call: String
     var last: Double
     var conf = 0.0
+    var cls = ""
 }
 
 /// What the app knows from the hub. online: the station is connected; listening: it hears the repeater;
@@ -54,7 +56,7 @@ private func call(_ o: Json) -> Call {
 }
 
 private func heard(_ any: Any?) -> [Heard] {
-    objects(any).map { Heard(call: text($0, "call"), last: number($0, "last"), conf: number($0, "conf")) }
+    objects(any).map { Heard(call: text($0, "call"), last: number($0, "last"), conf: number($0, "conf"), cls: text($0, "cls")) }
 }
 
 private func parse(_ json: String) -> Any? { try? JSONSerialization.jsonObject(with: Data(json.utf8)) }
@@ -154,6 +156,20 @@ struct HeardEntry: Equatable {
     var count = 1
     var hidden = false
     var conf = 0.0
+    var cls = ""
+}
+
+/// The letters in the round field of a heard station: the first two of the suffix (DO1YM: YM). The
+/// app does not know the names of the stations heard, so it cannot show initials.
+func avatarLetters(_ call: String) -> String {
+    let c = Array(call.split(separator: "/", omittingEmptySubsequences: false).first ?? "")
+    if let digit = c.lastIndex(where: { $0.isNumber }), digit < c.count - 1 { return String(c[(digit + 1)...].prefix(2)) }
+    return String(c.prefix(2))
+}
+
+/// The hue (0 to 359) of that field: always the same for one call sign, spread over the colours.
+func avatarHue(_ call: String) -> Int {
+    call.unicodeScalars.reduce(7) { ($0 * 31 + Int($1.value)) % 360 }
 }
 
 /// Adds what the hub says it heard to the log on the phone. A call sign heard again on the same day
@@ -162,22 +178,22 @@ func mergeHeard(log: [HeardEntry], heard: [Heard], clearedUntil: Double, dayOf: 
     var out = log
     for h in heard where h.last > clearedUntil && !h.call.isEmpty {
         if let i = out.firstIndex(where: { $0.call == h.call && dayOf($0.last) == dayOf(h.last) }) {
-            if h.last > out[i].last { out[i] = HeardEntry(call: h.call, last: h.last, count: out[i].hidden ? 1 : out[i].count + 1, conf: h.conf) }
+            if h.last > out[i].last { out[i] = HeardEntry(call: h.call, last: h.last, count: out[i].hidden ? 1 : out[i].count + 1, conf: h.conf, cls: h.cls.isEmpty ? out[i].cls : h.cls) }
         } else {
-            out.append(HeardEntry(call: h.call, last: h.last, conf: h.conf))
+            out.append(HeardEntry(call: h.call, last: h.last, conf: h.conf, cls: h.cls))
         }
     }
     return Array(out.sorted { $0.last > $1.last }.prefix(heardKept))
 }
 
 func heardToJson(_ log: [HeardEntry]) -> String {
-    string(log.map { ["call": $0.call, "last": $0.last, "count": $0.count, "hidden": $0.hidden, "conf": $0.conf] as Json })
+    string(log.map { ["call": $0.call, "last": $0.last, "count": $0.count, "hidden": $0.hidden, "conf": $0.conf, "cls": $0.cls] as Json })
 }
 
 func heardFromJson(_ json: String) -> [HeardEntry] {
     objects(parse(json)).map {
         HeardEntry(call: text($0, "call"), last: number($0, "last"), count: ($0["count"] as? NSNumber)?.intValue ?? 1,
-                   hidden: flag($0, "hidden"), conf: number($0, "conf"))
+                   hidden: flag($0, "hidden"), conf: number($0, "conf"), cls: text($0, "cls"))
     }
 }
 

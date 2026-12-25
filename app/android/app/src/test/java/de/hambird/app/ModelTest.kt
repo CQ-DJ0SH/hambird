@@ -110,6 +110,9 @@ class ModelTest {
         assertEquals(listOf(1L to listOf("DL1ABC" to 1), 0L to listOf("DL3QRS" to 1, "DL1ABC" to 1)),
             groupHeard(log, day).map { (d, e) -> d to e.map { it.call to it.count } })
         assertEquals(emptyList<HeardEntry>(), mergeHeard(emptyList(), listOf(Heard("DL1ABC", 100.0)), 100.0, day))   // cleared up to then
+        assertEquals("E", mergeHeard(emptyList(), listOf(Heard("DO1YM", 100.0, 0.9, "E")), 0.0, day).first().cls)
+        assertEquals(listOf("YM", "PK", "A", "SH"), listOf("DO1YM", "DN9PKH", "DA0A", "DJ0SH/P").map(::avatarLetters))
+        assertEquals(avatarHue("DO1YM"), avatarHue("DO1YM"))
         assertEquals(log, heardFromJson(heardToJson(log)))
     }
 
