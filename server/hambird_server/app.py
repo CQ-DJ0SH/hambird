@@ -558,7 +558,7 @@ async def simulate(req: CallSign) -> dict:
     """Feeds a recognition as if tmv71-remote had heard it. Only with HAMBIRD_SIMULATE=1."""
     if not SIMULATE:
         raise HTTPException(403, "simulation is switched off")
-    take(Recognition(time.time(), req.call, 1.0, True, "Test", ""))
+    take(Recognition(time.time(), req.call, 1.0, True, names.get(req.call.upper().strip(), "Test"), ""))      # the name as a real one has it
     return {"ok": True}
 
 
