@@ -1,0 +1,28 @@
+.DS_Store
+__pycache__/
+
+# PlatformIO
+.pio/
+
+# Personal data of a receiver and the update key of a network
+settings.bin
+network.key
+
+# KiCad: personal settings and reports
+*.kicad_prl
+*-backups/
+fp-info-cache
+erc.rpt
+
+# HamBird server
+server/.venv/
+server/data/
+__pycache__/
+.claude/
+app/android/local.properties
+app/android/.gradle/
+app/android/build/
+app/android/app/build/
+
+# The certificate the app shows to svr.hambird.de: every network makes its own, see hub/README.md
+app/android/app/src/main/res/raw/app_cert.p12

@@ -1,0 +1,72 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from hambird_server.history import KEEP_DAYS, History
+
+NOW = 1_800_000_000.0
+
+
+class HistoryTest(unittest.TestCase):
+    def setUp(self):
+        self.data = Path(tempfile.mkdtemp())
+
+    def test_recognitions_survive_a_restart(self):
+        h = History()
+        h.load(self.data, NOW)
+        h.add_recognition({"ts": NOW - 100, "call": "DJ0SH", "conf": .9, "valid": True, "name": "A", "city": ""})
+        h.add_recognition({"ts": NOW - 50, "call": "DL1ABC", "conf": .8, "valid": False, "name": "", "city": ""})
+        again = History()
+        stored = again.load(self.data, NOW)
+        self.assertEqual([r["call"] for r in stored], ["DJ0SH", "DL1ABC"])
+        t = again.timeline(1, NOW)
+        self.assertEqual([(r["call"], r["valid"]) for r in t["recs"]], [("DJ0SH", True), ("DL1ABC", False)])
+
+    def test_old_entries_are_dropped_from_the_file(self):
+        lines = [{"ts": NOW - (KEEP_DAYS + 5) * 86400, "call": "DL0OLD"}, {"ts": NOW - 86400, "call": "DL1NEW"}]
+        (self.data / "recognitions.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines) + "broken line\n")
+        h = History()
+        self.assertEqual([r["call"] for r in h.load(self.data, NOW)], ["DL1NEW"])
+        self.assertEqual((self.data / "recognitions.jsonl").read_text().count("\n"), 1)
+
+    def test_marks_only_inside_the_hours_asked_for(self):
+        h = History()
+        h.load(self.data, NOW)
+        for age in (30, 3000, 5000, 30000):
+            h.add_recognition({"ts": NOW - age, "call": "DL1ABC"})
+        h.add_call(NOW - 3000, "DJ0SH", "DL1ABC")
+        h.recs.sort(key=lambda r: r[0])
+        self.assertEqual(len(h.timeline(1, NOW)["recs"]), 2)
+        self.assertEqual(len(h.timeline(6, NOW)["recs"]), 3)
+        self.assertEqual(h.timeline(1, NOW)["calls"], [{"ts": NOW - 3000, "target": "DJ0SH", "source": "DL1ABC"}])
+
+    def test_weeks_and_months_are_counted_per_interval(self):
+        h = History()
+        h.load(self.data, NOW)
+        for age_h in (0.5, 0.6, 30.5, 24 * 20):
+            h.add_recognition({"ts": NOW - age_h * 3600, "call": "DL1ABC"})
+        h.recs.sort(key=lambda r: r[0])
+        h.add_call(NOW - 1800, "DJ0SH", "DL1ABC")
+        week = h.timeline(7 * 24, NOW)
+        self.assertEqual((len(week["rec_bins"]), week["step"]), (168, 3600))
+        self.assertEqual((week["rec_bins"][-1], week["rec_bins"][-31], sum(week["rec_bins"])), (2, 1, 3))
+        self.assertEqual(week["call_bins"][-1], 1)
+        month = h.timeline(30 * 24, NOW)
+        self.assertEqual((len(month["rec_bins"]), sum(month["rec_bins"])), (120, 4))
+        self.assertEqual(len(h.timeline(365 * 24, NOW)["rec_bins"]), 365)
+
+
+class Frequency(unittest.TestCase):
+    def test_frequency_as_the_key_of_the_relay_table(self):
+        from hambird_server.app import FREQUENCY_RE, mhz
+        self.assertEqual(mhz(439425000), "439.425")
+        self.assertEqual(mhz(439412500), "439.4125")
+        self.assertEqual(mhz(145600000), "145.600")
+        self.assertTrue(FREQUENCY_RE.match("439.425") and FREQUENCY_RE.match("1298.4125"))
+        self.assertFalse(FREQUENCY_RE.match("439,425") or FREQUENCY_RE.match("439"))
+
+
+if __name__ == "__main__":
+    unittest.main()
+

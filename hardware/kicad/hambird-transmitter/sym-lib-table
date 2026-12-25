@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "hambird")(type "KiCad")(uri "${KIPRJMOD}/hambird.kicad_sym")(options "")(descr "HamBird project symbols"))
+)

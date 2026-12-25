@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HamBird-Server</title>
+<style>
+:root {
+  --bg: #e9eae6; --panel: #fbfbf9; --panel-2: #f1f2ee; --ink: #1b2026; --ink-2: #454e57; --muted: #6d7680; --rule: #d5d8d2;
+  --slate: #3d454e; --slate-deep: #23282e; --head-1: #1f2327; --head-2: #3d454e; --accent: #e8821e; --accent-ink: #a85a07;
+  --chip: #e1e4e6; --ok: #23915a; --bad: #c8102e; --warn: #d98a00; --bar: #d3d7da; --shadow: 0 1px 2px rgba(20,30,50,.06), 0 6px 18px rgba(20,30,50,.07);
+  --flash: #fff1de; --input: #ffffff;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #121416; --panel: #1b1e21; --panel-2: #23272b; --ink: #e8edf3; --ink-2: #b9c3cf; --muted: #8e969e; --rule: #30353a;
+  --slate: #aab3bc; --slate-deep: #cfd5da; --head-1: #0d0e10; --head-2: #2f353b; --accent: #f59a3c; --accent-ink: #f7b267;
+  --chip: #2c3237; --ok: #4fd08c; --bad: #ff6f7d; --warn: #f2b23d; --bar: #3a4148; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 22px rgba(0,0,0,.28);
+  --flash: #3a2a14; --input: #16181b;
+  color-scheme: dark;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 var(--sans); min-height: 100vh; }
+header { background: linear-gradient(120deg, var(--head-1), var(--head-2)); color: #fff; padding: .85rem 1.25rem; display: flex; flex-wrap: wrap; gap: .6rem .7rem; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,.18); position: sticky; top: 0; z-index: 5; }
+.brand { display: flex; align-items: center; gap: .7rem; margin-right: auto; }
+.brand .logo { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 9px; background: #e7e8e3; }
+.brand .logo img { display: block; width: 34px; height: 31px; }
+header h1 { font-size: 1.2rem; letter-spacing: .01em; font-weight: 700; }
+header h1 span { color: #c2c8cd; font-weight: 400; }
+.pill { display: inline-flex; align-items: center; gap: .45rem; padding: .26rem .75rem; border-radius: 999px; background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.14); font-size: .86rem; white-space: nowrap; }
+.pill i { width: .55rem; height: .55rem; border-radius: 50%; background: #9aa7b8; }
+.pill.ok i { background: #5fe09b; box-shadow: 0 0 0 0 rgba(95,224,155,.6); animation: pulse 2.4s infinite; }
+.pill.bad i { background: #ff7b86; } .pill.warn i { background: #ffb347; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(95,224,155,0); } 100% { box-shadow: 0 0 0 0 rgba(95,224,155,0); } }
+.icon-btn { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0; background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.14); color: #fff; border-radius: 50%; }
+.icon-btn:hover { background: rgba(255,255,255,.2); }
+.icon-btn svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+dialog { margin: auto; width: min(44rem, calc(100vw - 2rem)); max-height: calc(100vh - 4rem); border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); padding: 0; }
+dialog::backdrop { background: rgba(10,12,14,.55); }
+dialog .dlg-head { display: flex; align-items: center; gap: .6rem; padding: .9rem 1.2rem; border-bottom: 1px solid var(--rule); }
+dialog .dlg-head h2 { font-size: 1.05rem; margin-right: auto; }
+dialog .dlg-head button { border: none; background: var(--chip); color: var(--muted); width: 1.9rem; height: 1.9rem; border-radius: 50%; font-size: 1.1rem; line-height: 1; }
+dialog .dlg-head button:hover { background: var(--bad); color: #fff; }
+#relay h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .09em; color: var(--slate-deep); display: flex; align-items: center; gap: .5rem; margin-bottom: .2rem; }
+#relay h3 small { margin-left: auto; font-size: .78rem; letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--muted); background: var(--panel-2); border-radius: 999px; padding: .05rem .55rem; }
+#relay > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
+main { max-width: 1320px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 1.1rem; grid-template-columns: repeat(12, 1fr); }
+.tiles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem; }
+.tile, section { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); }
+.tile { padding: .9rem 1.1rem 1rem; position: relative; overflow: hidden; }
+.tile::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--slate); opacity: .75; }
+.tile.hot::before { background: var(--accent); opacity: 1; }
+.tile b { display: block; font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; letter-spacing: -.01em; }
+.tile span { color: var(--muted); font-size: .84rem; }
+section { padding: 1.05rem 1.2rem 1.2rem; min-width: 0; }
+section h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .09em; color: var(--slate-deep); margin-bottom: .2rem; display: flex; align-items: center; gap: .5rem; }
+section h2 small { margin-left: auto; font-size: .78rem; letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--muted); background: var(--panel-2); border-radius: 999px; padding: .05rem .55rem; }
+section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
+#timeline { grid-column: 1 / -1; }
+#timeline h2 .ranges { margin-left: auto; display: inline-flex; gap: .3rem; }
+#timeline h2 button { border: 1px solid var(--rule); background: var(--panel-2); color: var(--muted); border-radius: 999px; padding: .12rem .7rem; font-size: .78rem; letter-spacing: 0; text-transform: none; font-weight: 500; }
+#timeline h2 button[aria-pressed="true"] { background: var(--head-2); border-color: var(--head-2); color: #fff; }
+.tl { position: relative; height: 92px; margin-top: .5rem; }
+.tl .lane { position: absolute; left: 0; right: 0; height: 30px; border-radius: 6px; background: var(--panel-2); }
+.tl .lane.l-calls { top: 0; } .tl .lane.l-feed { top: 38px; }
+.tl .lane > span { position: absolute; left: .55rem; top: 50%; transform: translateY(-50%); font-size: .72rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; pointer-events: none; opacity: .75; }
+.tl .grid, .tl .marks { position: absolute; inset: 0 0 24px 0; }
+.tl .grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--rule); }
+.tl .grid b { position: absolute; bottom: -22px; transform: translateX(-50%); font-size: .74rem; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tl .grid b.now { transform: translateX(-100%); color: var(--ink); }
+.tl .marks i { position: absolute; width: 3px; margin-left: -1.5px; border-radius: 2px; }
+.tl .marks i.rec { top: 43px; height: 20px; background: var(--slate); opacity: .7; }
+.tl .marks i.rec.sub { background: var(--accent); opacity: 1; }
+.tl .marks i.rec.bad { opacity: .3; }
+.tl .marks i.call { top: 3px; height: 24px; width: 6px; margin-left: -3px; background: var(--accent); box-shadow: 0 0 0 2px var(--panel); }
+.tl .marks i.bar { bottom: auto; top: auto; margin-left: 0; border-radius: 1px 1px 0 0; background: var(--slate); min-width: 2px; }
+.tl .marks i.bar:not(.callbar) { top: 68px; transform: translateY(-100%); }
+.tl .marks i.bar.callbar { top: 4px; height: 22px; background: var(--accent); border-radius: 2px; }
+.tl .marks i:hover { outline: 2px solid var(--ink); z-index: 2; }
+.tl-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin-top: .35rem; font-size: .8rem; color: var(--muted); }
+.tl-legend i { display: inline-block; width: 4px; height: 12px; border-radius: 2px; margin-right: .4rem; vertical-align: -1px; background: var(--slate); }
+.tl:not(.bins) ~ .tl-legend .only-bins, .tl.bins ~ .tl-legend .only-marks { display: none; }
+.tl-legend i.a { background: var(--accent); } .tl-legend i.w { width: 7px; background: var(--accent); }
+#calls { grid-column: span 7; border-top: 3px solid var(--accent); }
+#heard { grid-column: span 5; }
+#feed { grid-column: span 7; }
+#subs { grid-column: span 5; }
+#relay { padding: 1.05rem 1.2rem 1.2rem; }
+#relay .scroll { height: 16rem; max-height: none; }
+#relay tr.now td { background: var(--flash); }
+#relay td .x { border: none; background: var(--chip); color: var(--muted); width: 1.6rem; height: 1.6rem; border-radius: 50%; font-size: 1rem; line-height: 1; }
+#relay td .x:hover { background: var(--bad); color: #fff; }
+/* Every list has its place from the start: the panels keep their height, the lists scroll inside */
+#calls, #heard, #feed, #subs { display: flex; flex-direction: column; }
+#calls, #heard { height: 27rem; }
+#feed, #subs { height: 34rem; }
+#calls .scroll, #heard .scroll, #feed .scroll, #subs .scroll { flex: 1 1 0; min-height: 0; max-height: none; }
+.filter { display: block; width: 100%; flex: none; margin-bottom: .6rem; font-family: var(--sans); text-transform: none; }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th { text-align: left; font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 1px solid var(--rule); padding: .3rem .7rem .4rem 0; white-space: nowrap; position: sticky; top: 0; background: var(--panel); }
+td { padding: .44rem .7rem .44rem 0; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--panel-2); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 0; }
+.call { font-family: var(--mono); font-weight: 700; letter-spacing: .03em; }
+.sub { color: var(--accent-ink); }
+.tag { display: inline-block; margin-left: .45rem; font: 600 .66rem var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); border: 1px solid currentColor; border-radius: 4px; padding: 0 .3rem; vertical-align: 1px; }
+.dim { color: var(--muted); }
+.hex { font-family: var(--mono); font-size: .76rem; color: var(--muted); word-break: break-all; }
+.empty { color: var(--muted); padding: 1.4rem 0 .6rem; text-align: center; font-size: .9rem; }
+section h2, section > p, section > form { flex: none; }
+.tile b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scroll { max-height: 23rem; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+.bad-row td { color: var(--muted); } .bad-row .call { text-decoration: line-through; font-weight: 500; }
+.conf { display: inline-flex; align-items: center; gap: .5rem; }
+.conf i { width: 56px; height: 6px; border-radius: 3px; background: var(--bar); overflow: hidden; display: inline-block; }
+.conf i::after { content: ""; display: block; height: 100%; width: var(--w); background: var(--slate); border-radius: 3px; }
+.calllist { display: grid; gap: .6rem; }
+.callcard { border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 10px; padding: .65rem .85rem; background: var(--panel-2); display: grid; grid-template-columns: 1fr auto; gap: .15rem .8rem; }
+.callcard.new { animation: flash 2.6s ease-out; }
+@keyframes flash { 0% { background: var(--flash); transform: scale(1.012); } 100% { background: var(--panel-2); transform: none; } }
+.callcard .who { font-size: 1.08rem; }
+.callcard .who .arrow { color: var(--muted); margin: 0 .45rem; font-family: var(--sans); font-weight: 400; }
+.callcard time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .86rem; align-self: center; }
+.callcard .hex { grid-column: 1 / -1; }
+form { display: flex; gap: .5rem; margin: .2rem 0 .8rem; }
+input { flex: 1; min-width: 0; font: inherit; font-family: var(--mono); text-transform: uppercase; padding: .45rem .7rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--input); color: var(--ink); }
+input::placeholder { text-transform: none; font-family: var(--sans); color: var(--muted); }
+button { font: inherit; cursor: pointer; }
+form button { padding: .45rem 1rem; border: none; border-radius: 8px; background: var(--head-2); color: #fff; font-weight: 600; }
+form button:hover { filter: brightness(1.12); }
+button.x { background: none; color: var(--muted); border: none; padding: 0 .35rem; font-size: 1.05rem; line-height: 1; border-radius: 4px; }
+button.x:hover { color: var(--bad); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#error, #relay-error { color: var(--bad); font-size: .85rem; min-height: 1.2em; }
+#subs td .tag { margin-left: 0; }
+#subs td .x { border: none; background: var(--chip); color: var(--muted); width: 1.6rem; height: 1.6rem; border-radius: 50%; font-size: 1rem; line-height: 1; }
+#subs td .test { border: 1px solid var(--rule); background: var(--panel-2); color: var(--ink); border-radius: 999px; padding: .12rem .65rem; font-size: .78rem; margin-right: .5rem; }
+#subs td .test:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-ink); }
+#subs td .test:disabled { opacity: .5; }
+#subs td .x:hover { background: var(--bad); color: #fff; }
+.more { color: var(--muted); font-size: .82rem; padding-top: .5rem; min-height: 1.7rem; flex: none; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip { display: inline-flex; align-items: center; gap: .3rem; background: var(--chip); border-radius: 999px; padding: .22rem .4rem .22rem .8rem; }
+footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: var(--muted); font-size: .83rem; }
+@media (max-width: 900px) { #calls, #heard, #feed, #subs { grid-column: 1 / -1; grid-row: auto; } #calls, #heard { height: 24rem; } .tiles { grid-template-columns: repeat(2, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .pill.ok i, .callcard.new { animation: none; } }
+</style>
+<script>
+// Theme: "auto" follows the system; the choice is remembered in this browser.
+(function () {
+  let t = "auto"; try { t = localStorage.getItem("hambird-theme") || "auto"; } catch (e) {}
+  window.applyTheme = function (mode) {
+    const dark = mode === "dark" || (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    document.documentElement.dataset.mode = mode;
+  };
+  applyTheme(t);
+})();
+</script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo"><img src="/static/logo.png" alt="" width="34" height="31"></span>
+    <h1>HamBird-Server <span>· Dashboard</span></h1>
+  </div>
+  <span class="pill" id="p-link"><i></i><span>Verbindung …</span></span>
+  <span class="pill" id="p-src"><i></i><span>TM-V71 …</span></span>
+  <span class="pill" id="p-asr"><i></i><span>Erkennung …</span></span>
+  <span class="pill" id="p-hub" hidden><i></i><span>svr.hambird.de …</span></span>
+  <button id="open-settings" class="icon-btn" type="button" title="Einstellungen: Relais-Tabelle" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button>
+  <button id="theme" class="icon-btn" type="button"></button>
+</header>
+<main>
+  <div class="tiles">
+    <div class="tile hot"><b id="t-calls">–</b><span>Rufe erkannt</span></div>
+    <div class="tile"><b id="t-stations">–</b><span>Stationen gehört seit Start</span></div>
+    <div class="tile"><b id="t-last">–</b><span>Letzte Erkennung</span></div>
+    <div class="tile"><b id="t-up">–</b><span>Server läuft seit</span></div>
+  </div>
+
+  <section id="timeline">
+    <h2>Zeitleiste <span class="ranges" role="group" aria-label="Zeitraum">
+      <button type="button" data-h="1">1 h</button><button type="button" data-h="6">6 h</button><button type="button" data-h="24">24 h</button><button type="button" data-h="168">7 Tage</button><button type="button" data-h="720">30 Tage</button><button type="button" data-h="8760">12 Monate</button></span></h2>
+    <div class="tl" role="img" aria-label="Rufe und Erkennungen im gewählten Zeitraum">
+      <div class="lane l-calls"><span>Rufe</span></div><div class="lane l-feed"><span>Erkennungen</span></div>
+      <div class="grid"></div><div class="marks"></div>
+    </div>
+    <div class="tl-legend"><span><i class="w"></i>Ruf ausgelöst</span><span class="only-marks"><i class="a"></i>Teilnehmer erkannt</span><span class="only-bins"><i></i>Erkennungen je Intervall</span><span class="only-marks"><i></i>anderes Rufzeichen erkannt</span><span id="tl-count"></span></div>
+  </section>
+
+  <section id="calls">
+    <h2>Rufe <small id="n-calls"></small></h2>
+    <p>Zwei Rufzeichen innerhalb von 20 s, eines davon ein Teilnehmer. Die Zuordnung ist eine Schätzung, kein sicherer Ruf.</p>
+    <div class="scroll"><div class="calllist"></div>
+    <div class="empty">Noch kein Ruf erkannt.</div></div>
+  </section>
+
+  <section id="heard">
+    <h2>Zuletzt gehört <small id="n-heard"></small></h2>
+    <p>Die letzten 16 Stationen: der Inhalt des Broadcast-Frames.</p>
+    <div class="scroll"><table><thead><tr><th>Rufzeichen</th><th>Name</th><th class="num">×</th><th class="num">vor</th></tr></thead><tbody></tbody></table>
+    <div class="empty">Noch keine Station gehört.</div></div>
+    <p class="hex" id="bframe" style="margin:.7rem 0 0"></p>
+  </section>
+
+  <section id="feed">
+    <h2>Erkennungen <small id="n-feed"></small></h2>
+    <p>Alles, was die Rufzeichen-Erkennung von tmv71-remote meldet. Durchgestrichen: nicht in der Rufzeichenliste.</p>
+    <input id="feed-search" class="filter" type="search" placeholder="Suchen: Rufzeichen, Name oder Ort" aria-label="Erkennungen durchsuchen" autocomplete="off">
+    <div class="scroll"><table><thead><tr><th>Zeit</th><th>Rufzeichen</th><th>Name</th><th>Ort</th><th class="num">Sicherheit</th></tr></thead><tbody></tbody></table>
+    <div class="empty">Noch keine Erkennung.</div></div>
+    <div id="feed-more" class="more"></div>
+  </section>
+
+  <section id="subs">
+    <h2>Teilnehmer <small id="n-subs"></small></h2>
+    <p>Rufzeichen, für die ein Ruf ausgelöst wird.</p>
+    <form id="add"><input id="newcall" maxlength="9" placeholder="Rufzeichen" aria-label="Rufzeichen hinzufügen" autocomplete="off"><button>Hinzufügen</button></form>
+    <div id="error" role="alert"></div>
+    <input id="sub-search" class="filter" type="search" placeholder="Suchen: Rufzeichen oder Name" aria-label="Teilnehmer suchen" autocomplete="off">
+    <div class="scroll"><table hidden><thead><tr><th>Rufzeichen</th><th>Name</th><th></th></tr></thead><tbody></tbody></table>
+    <div class="empty">Noch kein Teilnehmer eingetragen.</div></div>
+    <div id="sub-more" class="more" role="status"></div>
+    <form id="sim" hidden style="margin-top:1.1rem"><input id="simcall" maxlength="9" placeholder="Test-Rufzeichen" aria-label="Test-Erkennung einspeisen" autocomplete="off"><button>Test einspeisen</button></form>
+  </section>
+</main>
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="dlg-head"><h2 id="settings-title">Einstellungen</h2><button type="button" id="close-settings" aria-label="Schließen">×</button></div>
+  <div id="relay">
+    <h3>Relais <small id="relay-now"></small></h3>
+    <p>Die Frequenz kommt vom Funkgerät. Diese Tabelle nennt dazu das Relais; Name und Frequenz erscheinen auf hambird.de und in der App.</p>
+    <form id="relay-form"><input id="relay-freq" maxlength="9" inputmode="decimal" placeholder="MHz, z. B. 439.425" aria-label="Frequenz in MHz" autocomplete="off"><input id="relay-call" maxlength="9" placeholder="Relais, z. B. DB0SP" aria-label="Rufzeichen des Relais" autocomplete="off"><button>Eintragen</button></form>
+    <div id="relay-error" role="alert"></div>
+    <div class="scroll"><table hidden><thead><tr><th>Frequenz</th><th>Relais</th><th></th></tr></thead><tbody></tbody></table>
+    <div class="empty">Noch kein Relais eingetragen.</div></div>
+  </div>
+</dialog>
+<footer>Liest nur mit: Dieser Server sendet nichts und ändert nichts an tmv71-remote. Nur fürs LAN, ohne Anmeldung.</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const clock = ts => new Date(ts * 1000).toLocaleTimeString("de-DE");
+const ago = s => s < 0 ? "–" : s < 60 ? Math.round(s) + " s" : s < 3600 ? Math.round(s / 60) + " min" : s < 86400 ? (s / 3600).toFixed(1).replace(".", ",") + " h" : Math.round(s / 86400) + " d";
+let state = null, skew = 0;
+
+function pill(id, cls, text) { const p = $(id); p.className = "pill " + cls; p.lastElementChild.textContent = text; }
+function rows(section, items, make) {
+  const body = $(section + " tbody"); body.replaceChildren(...items.map(make));
+  $(section + " .empty").hidden = items.length > 0; $(section + " table").hidden = items.length === 0;
+}
+function row(cells, cls) { const tr = el("tr", cls); for (const c of cells) tr.append(c instanceof Node ? c : el("td", "", c)); return tr; }
+function callCell(call, sub, tag) { const td = el("td"); td.append(el("span", "call" + (sub ? " sub" : ""), call)); if (sub && tag) td.append(el("span", "tag", "Teilnehmer")); return td; }
+let seenCall = null;
+const MODES = ["auto", "light", "dark"], MODE_NAMES = {auto: "Automatisch", light: "Hell", dark: "Dunkel"};
+const MODE_ICONS = {      // half disc: follows the system; sun: light; moon: dark
+  auto: '<circle cx="12" cy="12" r="8.2"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor"/>',
+  light: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/>',
+  dark: '<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>'};
+function showMode() { const m = document.documentElement.dataset.mode, b = $("#theme");
+  b.innerHTML = '<svg viewBox="0 0 24 24">' + MODE_ICONS[m] + "</svg>"; b.title = "Farbschema: " + MODE_NAMES[m] + " (klicken zum Wechseln)"; b.setAttribute("aria-label", b.title); }
+$("#open-settings").onclick = () => $("#settings").showModal();
+$("#close-settings").onclick = () => $("#settings").close();
+$("#settings").onclick = e => { if (e.target === $("#settings")) $("#settings").close(); };      // a click beside the dialog closes it
+$("#theme").onclick = () => { const m = MODES[(MODES.indexOf(document.documentElement.dataset.mode) + 1) % 3];
+  try { localStorage.setItem("hambird-theme", m); } catch (e) {} applyTheme(m); showMode(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme(document.documentElement.dataset.mode));
+showMode();
+
+// Subscribers as a list that stays usable with thousands of entries: search, and only the first rows are drawn
+const SUBS_SHOWN = 200;
+let subsKey = "", subsNote = "", testNote = false;
+$("#sub-search").oninput = () => { if (state) subscribers(state); };
+function subscribers(s) {
+  const all = s.subscribers, names = s.subscriber_names || {}, local = new Set(s.local_subscribers);
+  const q = $("#sub-search").value.trim().toUpperCase();
+  const hits = q ? all.filter(c => c.includes(q) || (names[c] || "").toUpperCase().includes(q)) : all;
+  $("#n-subs").textContent = q ? hits.length + " von " + all.length : all.length;
+  const empty = $("#subs .empty");
+  empty.hidden = hits.length > 0; empty.textContent = all.length ? "Kein Teilnehmer passt zur Suche." : "Noch kein Teilnehmer eingetragen.";
+  $("#subs table").hidden = hits.length === 0;
+  subsNote = hits.length > SUBS_SHOWN ? "Die ersten " + SUBS_SHOWN + " von " + hits.length + " – Suche eingrenzen, um weitere zu sehen." : "";
+  if (!testNote) $("#sub-more").textContent = subsNote;
+  const shown = hits.slice(0, SUBS_SHOWN);
+  const key = JSON.stringify([shown, shown.map(c => names[c] || ""), shown.map(c => local.has(c))]);
+  if (key === subsKey) return;                       // nothing changed: keep the rows, and with them the scroll position
+  subsKey = key;
+  $("#subs tbody").replaceChildren(...shown.map(c => {
+    const tr = el("tr"), call = el("td"), act = el("td", "num");
+    call.append(el("span", "call sub", c));
+    if (local.has(c)) { const b = el("button", "x", "×"); b.type = "button"; b.title = c + " entfernen"; b.setAttribute("aria-label", c + " entfernen");
+      b.onclick = () => fetch("/api/subscribers/" + encodeURIComponent(c), {method: "DELETE"}); act.append(b); }
+    else { const t = el("span", "tag", "App"); t.title = "über die App registriert"; act.append(t); }
+    const test = el("button", "test", "Testruf"); test.type = "button"; test.title = "Testruf an " + c + " senden: die App meldet ihn als Test";
+    test.onclick = () => testCall(c, test); act.prepend(test);
+    tr.append(call, el("td", names[c] ? "" : "dim", names[c] || "nicht in der Rufzeichenliste"), act); return tr; }));
+}
+
+// Recognitions: search, at most LIST_SHOWN rows, and drawn again only when something changed,
+// so a list that was scrolled stays where it is
+const LIST_SHOWN = 200;
+let feedKey = "", callsSeen = "";
+$("#feed-search").oninput = () => { if (state) feed(state, new Set(state.subscribers)); };
+function feed(s, subs) {
+  const q = $("#feed-search").value.trim().toUpperCase();
+  const hits = q ? s.feed.filter(r => (r.call + " " + (r.name || "") + " " + (r.city || "")).toUpperCase().includes(q)) : s.feed;
+  $("#n-feed").textContent = q ? hits.length + " von " + s.feed.length : s.feed.length;
+  $("#feed-more").textContent = hits.length > LIST_SHOWN ? "Die neuesten " + LIST_SHOWN + " von " + hits.length + " – Suche eingrenzen, um weitere zu sehen." : "";
+  const key = q + "/" + hits.length + "/" + (hits[0] ? hits[0].ts : 0) + "/" + s.subscribers.length;
+  if (key === feedKey) return;
+  feedKey = key;
+  rows("#feed", hits.slice(0, LIST_SHOWN), r => row([clock(r.ts), callCell(r.call, subs.has(r.call)), r.name || "", r.city || "",
+    (() => { const td = el("td", "num"), w = el("span", "conf"), bar = el("i"); bar.style.setProperty("--w", Math.round(r.conf * 100) + "%");
+      w.append(bar, el("span", "", Math.round(r.conf * 100) + " %")); td.append(w); return td; })()], r.valid ? "" : "bad-row"));
+  $("#feed .empty").textContent = s.feed.length ? "Keine Erkennung passt zur Suche." : "Noch keine Erkennung.";
+}
+
+// Timeline: single marks up to a day, counts per interval for weeks and months. The data comes
+// from /api/timeline, which reads what the server keeps on disk; the right edge is now.
+const TL_RANGES = [1, 6, 24, 168, 720, 8760], TL_NAMES = {1: "1 h", 6: "6 h", 24: "24 h", 168: "7 Tagen", 720: "30 Tagen", 8760: "12 Monaten"};
+// A test call to one subscriber: goes through the hub to the app, marked as a test, counted nowhere
+async function testCall(call, button) {
+  const out = $("#sub-more"); button.disabled = true; testNote = true; out.textContent = "Testruf an " + call + " …";
+  let text;
+  try {
+    const r = await fetch("/api/test-call", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({call})});
+    text = r.ok ? "Testruf an " + call + " um " + clock(Date.now() / 1000) + " an svr.hambird.de übergeben. Die App meldet ihn, wenn sie verbunden ist."
+      : r.status === 503 ? "Testruf nicht gesendet: svr.hambird.de ist nicht erreichbar."
+      : r.status === 409 ? "Testruf nicht möglich: Dieser Server ist nicht mit svr.hambird.de verbunden."
+      : "Testruf nicht gesendet (Fehler " + r.status + ").";
+  } catch (e) { text = "Testruf nicht gesendet: Server nicht erreichbar."; }
+  out.textContent = text; setTimeout(() => { button.disabled = false; }, 3000);
+  setTimeout(() => { testNote = false; out.textContent = subsNote; }, 12000);
+}
+
+let tlHours = 1, tlData = null, tlSeen = "", tlBusy = false;
+try { const h = Number(localStorage.getItem("hambird-timeline")); if (TL_RANGES.includes(h)) tlHours = h; } catch (e) {}
+function showRange() { for (const b of document.querySelectorAll("#timeline h2 button")) b.setAttribute("aria-pressed", String(Number(b.dataset.h) === tlHours)); }
+for (const b of document.querySelectorAll("#timeline h2 button")) b.onclick = () => {
+  tlHours = Number(b.dataset.h); try { localStorage.setItem("hambird-timeline", tlHours); } catch (e) {} showRange(); loadTimeline(); };
+showRange();
+async function loadTimeline() {
+  if (tlBusy) return; tlBusy = true;
+  try { const r = await fetch("/api/timeline?hours=" + tlHours); if (r.ok) { const d = await r.json(); if (d.hours === tlHours) tlData = d; } } catch (e) {}
+  tlBusy = false; if (tlData && tlData.hours !== tlHours) return loadTimeline();
+  drawTimeline();
+}
+setInterval(loadTimeline, 60000);
+function drawTimeline() {
+  const d = tlData; if (!d || !state) return;
+  const span = d.to - d.from, pos = ts => ((ts - d.from) / span * 100).toFixed(2) + "%", subs = new Set(state.subscribers);
+  const date = ts => new Date(ts * 1000);
+  const hm = ts => date(ts).toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"});
+  const dm = ts => date(ts).toLocaleDateString("de-DE", {day: "2-digit", month: "2-digit"});
+  // grid lines on round local times: minutes, hours, days or months
+  const ticks = [];
+  if (d.hours === 8760) { const t = date(d.from); t.setDate(1); t.setHours(0, 0, 0, 0);
+    for (t.setMonth(t.getMonth() + 1); t / 1000 < d.to; t.setMonth(t.getMonth() + 1)) ticks.push([t / 1000, t.toLocaleDateString("de-DE", {month: "short"}) + (t.getMonth() === 0 ? " " + t.getFullYear() : "")]);
+  } else if (d.hours >= 168) { const every = d.hours === 168 ? 1 : 5, t = date(d.from); t.setHours(0, 0, 0, 0);
+    for (t.setDate(t.getDate() + 1); t / 1000 < d.to; t.setDate(t.getDate() + every)) ticks.push([t / 1000, (d.hours === 168 ? t.toLocaleDateString("de-DE", {weekday: "short"}) + " " : "") + dm(t / 1000)]);
+  } else { const step = d.hours === 1 ? 600 : d.hours === 6 ? 3600 : 4 * 3600, zone = date(d.to).getTimezoneOffset() * 60;
+    for (let t = Math.ceil((d.from - zone) / step) * step + zone; t < d.to; t += step) ticks.push([t, hm(t)]);
+  }
+  const grid = [];
+  for (const [t, text] of ticks) { const f = (t - d.from) / span; if (f < .04 || f > .95) continue;
+    const line = el("i"), label = el("b", "", text); line.style.left = label.style.left = pos(t); grid.push(line, label); }
+  const nowLabel = el("b", "now", "jetzt"); nowLabel.style.left = "100%"; grid.push(nowLabel);
+  $("#timeline .grid").replaceChildren(...grid);
+  const marks = []; let recs = 0, calls = 0;
+  if (d.rec_bins) {                                    // weeks and months: one bar per interval
+    const n = d.rec_bins.length, top = Math.max(1, ...d.rec_bins), w = (100 / n).toFixed(3) + "%";
+    const when = i => { const t = d.from + i * d.step; return d.step >= 86400 ? dm(t) : dm(t) + " " + hm(t) + "–" + hm(t + d.step); };
+    d.rec_bins.forEach((c, i) => { recs += c; if (!c) return; const m = el("i", "bar"); m.style.left = (i / n * 100).toFixed(3) + "%"; m.style.width = w;
+      m.style.height = Math.max(3, Math.round(c / top * 26)) + "px"; m.title = when(i) + " · " + c + (c === 1 ? " Erkennung" : " Erkennungen"); marks.push(m); });
+    d.call_bins.forEach((c, i) => { calls += c; if (!c) return; const m = el("i", "bar callbar"); m.style.left = (i / n * 100).toFixed(3) + "%"; m.style.width = w;
+      m.title = when(i) + " · " + c + (c === 1 ? " Ruf" : " Rufe"); marks.push(m); });
+  } else {
+    for (const r of d.recs) { const m = el("i", "rec" + (subs.has(r.call) ? " sub" : "") + (r.valid ? "" : " bad")); m.style.left = pos(r.ts);
+      m.title = clock(r.ts) + " · " + r.call + (r.name ? " · " + r.name : "") + (r.valid ? "" : " · nicht in der Rufzeichenliste"); marks.push(m); }
+    for (const c of d.calls) { const m = el("i", "call"); m.style.left = pos(c.ts); m.title = clock(c.ts) + " · Ruf für " + c.target + " von " + c.source; marks.push(m); }
+    recs = d.total; calls = d.calls.length;
+  }
+  $("#timeline .marks").replaceChildren(...marks);
+  $("#timeline .tl").classList.toggle("bins", !!d.rec_bins);
+  $("#tl-count").textContent = calls + (calls === 1 ? " Ruf, " : " Rufe, ") + recs + (recs === 1 ? " Erkennung" : " Erkennungen") + " in " + TL_NAMES[d.hours];
+}
+// called with every state from the server: fetch again when something new was recognised
+function timeline(s) {
+  const key = (s.feed[0] ? s.feed[0].ts : 0) + "/" + (s.calls[0] ? s.calls[0].ts : 0) + "/" + s.subscribers.length;
+  if (key !== tlSeen || !tlData) { tlSeen = key; loadTimeline(); }
+}
+
+function render() {
+  if (!state) return;
+  const s = state, now = Date.now() / 1000 + skew, subs = new Set(s.subscribers);
+  pill("#p-src", s.source.connected ? "ok" : "bad", s.source.connected ? "tmv71-remote verbunden" : "tmv71-remote nicht erreichbar");
+  $("#p-src").title = s.source.connected ? s.source.url : (s.source.error || s.source.url);
+  pill("#p-asr", !s.source.connected ? "" : s.source.asr_enabled && s.source.asr_ready ? "ok" : "warn",
+       !s.source.connected ? "Erkennung unbekannt" : s.source.asr_enabled ? (s.source.asr_ready ? "Erkennung läuft" : "Erkennung nicht bereit") : "Erkennung aus");
+  $("#p-hub").hidden = !s.hub.configured;
+  pill("#p-hub", s.hub.connected ? "ok" : "bad", s.hub.connected ? "svr.hambird.de verbunden" : "svr.hambird.de nicht erreichbar");
+  $("#t-calls").textContent = s.calls.length;
+  $("#t-stations").textContent = s.stations;
+  $("#t-last").textContent = s.feed.length ? "vor " + ago(now - s.feed[0].ts) : "–";
+  $("#t-up").textContent = ago(now - s.started);
+  const newest = s.calls.length ? s.calls[0].ts : null;
+  const callsKey = s.calls.length + "/" + newest;
+  if (callsKey !== callsSeen) { callsSeen = callsKey; $("#calls .calllist").replaceChildren(...s.calls.slice(0, LIST_SHOWN).map((c, n) => {
+    const card = el("div", "callcard" + (n === 0 && seenCall !== null && newest !== seenCall ? " new" : ""));
+    const who = el("div", "who"); who.append(el("span", "call sub", c.target), el("span", "arrow", "von"), el("span", "call", c.source));
+    if (c.source_name) who.append(el("span", "dim", " · " + c.source_name));
+    const t = el("time", "", clock(c.ts)); t.title = new Date(c.ts * 1000).toLocaleString("de-DE");
+    card.append(who, t, el("div", "hex", "Call-Frame " + c.frame)); return card; })); }
+  $("#calls .empty").hidden = s.calls.length > 0;
+  seenCall = newest === null ? 0 : newest;
+  $("#n-calls").textContent = s.calls.length; $("#n-heard").textContent = s.heard.length + " von 16";
+  rows("#heard", s.heard, h => row([callCell(h.call, h.subscriber, true), h.name || "", el("td", "num", h.count), el("td", "num", ago(now - h.last))]));
+  $("#bframe").textContent = s.broadcast_frame ? "Broadcast-Frame: " + s.broadcast_frame : "";
+  feed(s, subs);
+  timeline(s);
+  subscribers(s);
+  relays(s);
+  $("#sim").hidden = !s.simulate;
+}
+
+function connect() {
+  const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+  ws.onopen = () => pill("#p-link", "ok", "Dashboard verbunden");
+  ws.onmessage = e => { state = JSON.parse(e.data); skew = state.now - Date.now() / 1000; render(); };
+  ws.onclose = () => { pill("#p-link", "bad", "Dashboard getrennt"); setTimeout(connect, 3000); };
+}
+async function post(url, input, errorBox) {
+  const call = input.value.trim().toUpperCase(); if (!call) return;
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({call})});
+  if (r.ok) { input.value = ""; if (errorBox) errorBox.textContent = ""; }
+  else if (errorBox) errorBox.textContent = r.status === 404 ? "Dieses Rufzeichen steht nicht in der Rufzeichenliste der Bundesnetzagentur."
+    : "Kein gültiges Rufzeichen (A–Z, 0–9, höchstens 9 Zeichen).";
+}
+// Relays: the radio gives the frequency, this table the name that goes with it
+let relayKey = "";
+function relays(s) {
+  $("#relay-now").textContent = !s.frequency ? "Frequenz des Funkgeräts unbekannt" : s.frequency + " MHz · " + (s.repeater || "kein Relais eingetragen");
+  const f = $("#relay-freq"); if (!f.value && document.activeElement !== f && s.frequency && !s.repeater) f.value = s.frequency;
+  const list = Object.keys(s.relays).sort((a, b) => a - b), key = JSON.stringify([s.relays, s.frequency]);
+  $("#relay .empty").hidden = list.length > 0; $("#relay table").hidden = list.length === 0;
+  if (key === relayKey) return;
+  relayKey = key;
+  $("#relay tbody").replaceChildren(...list.map(fr => {
+    const tr = el("tr", fr === s.frequency ? "now" : ""), act = el("td", "num"), b = el("button", "x", "×");
+    b.type = "button"; b.title = fr + " MHz entfernen"; b.setAttribute("aria-label", fr + " MHz entfernen");
+    b.onclick = () => fetch("/api/relays/" + encodeURIComponent(fr), {method: "DELETE"}); act.append(b);
+    const name = el("td"); name.append(el("span", "call", s.relays[fr])); if (fr === s.frequency) name.append(el("span", "tag", "jetzt"));
+    tr.append(el("td", "", fr + " MHz"), name, act); return tr; }));
+}
+$("#relay-form").onsubmit = async e => {
+  e.preventDefault();
+  const call = $("#relay-call").value.trim().toUpperCase(), frequency = $("#relay-freq").value.trim();
+  const r = await fetch("/api/relays", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({call, frequency})});
+  if (r.ok) { $("#relay-call").value = $("#relay-freq").value = ""; }
+  $("#relay-error").textContent = r.ok ? "" : "Rufzeichen oder Frequenz ungültig. Frequenz in MHz, z. B. 439.425.";
+};
+$("#add").onsubmit = e => { e.preventDefault(); post("/api/subscribers", $("#newcall"), $("#error")); };
+$("#sim").onsubmit = e => { e.preventDefault(); post("/api/simulate", $("#simcall")); };
+connect(); setInterval(render, 5000);
+</script>
+</body>
+</html>

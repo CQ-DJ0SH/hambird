@@ -1,0 +1,373 @@
+"""HamBird server: follows the call sign recognition of tmv71-remote, infers calls and the list
+of stations heard, and shows both on a dashboard. Separate from tmv71-remote; it only reads its
+WebSocket /ws/callsign and, for the frequency of the radio, its GET /api/status.
+
+Settings (environment):
+  HAMBIRD_TMV71_WS   wss://127.0.0.1:8443/ws/callsign?client=hambird
+  HAMBIRD_CALLSIGNS  register of call signs as tmv71-remote caches it (tab separated: call, class, name, ...),
+                     read for the names of the subscribers (default: /opt/tmv71-remote/models/rufzeichenliste.txt)
+  HAMBIRD_DATA       directory for subscribers.json, settings.json, calls.jsonl and recognitions.jsonl
+                     (default: ./data)
+  HAMBIRD_SENDER     sender ID in the frames, 0 to 15 (default 1)
+  HAMBIRD_SIMULATE   1 allows POST /api/simulate (feeding test recognitions)
+  HAMBIRD_HUB_WS     wss://svr.hambird.de/ws/station: reports to the public hub, optional
+  HAMBIRD_HUB_KEY    the station key of that hub
+LAN only: there is no authentication, like tmv71-remote.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+import logging
+import os
+import ssl
+import time
+from contextlib import asynccontextmanager
+from dataclasses import asdict
+from pathlib import Path
+
+import websockets
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from . import protocol
+from .history import RANGES, History
+from .logic import Call, Recognition, State
+from .uplink import Uplink
+
+log = logging.getLogger("hambird")
+TMV71_WS = os.environ.get("HAMBIRD_TMV71_WS", "wss://127.0.0.1:8443/ws/callsign?client=hambird")
+DATA = Path(os.environ.get("HAMBIRD_DATA", "data"))
+SIMULATE = os.environ.get("HAMBIRD_SIMULATE", "0") == "1"
+STATIC = Path(__file__).resolve().parent.parent / "static"
+
+state = State(sender=int(os.environ.get("HAMBIRD_SENDER", "1")) & 0x0F)
+source = {"url": TMV71_WS, "connected": False, "since": 0.0, "asr_enabled": None, "asr_ready": None,
+          "last_event": 0.0, "error": ""}
+started = time.time()
+local_subscribers: set[str] = set()     # entered in the dashboard, kept on disk
+hub_subscribers: set[str] = set()       # registered through the app, sent by the hub
+REGISTER = Path(os.environ.get("HAMBIRD_CALLSIGNS", "/opt/tmv71-remote/models/rufzeichenliste.txt"))
+names: dict[str, str] = {}              # call sign -> holder, from the register; stays on this machine
+names_mtime = 0.0
+settings: dict = {"relays": {}}         # table from the dashboard: frequency in MHz (text) -> call sign of the repeater
+radio = {"frequency": ""}               # frequency the radio receives on, read from tmv71-remote
+FREQUENCY_RE = re.compile(r"^\d{2,4}\.\d{3,4}$")
+
+
+def mhz(hz: int) -> str:
+    """439425000 -> "439.425", 439412500 -> "439.4125": the form used as key of the table."""
+    text = f"{hz / 1e6:.4f}"
+    return text[:-1] if text.endswith("0") else text
+
+
+def repeater() -> str:
+    """The repeater on the frequency the radio is on, as the table names it; empty if it does not."""
+    return settings["relays"].get(radio["frequency"], "")
+
+
+def apply_subscribers() -> None:
+    state.subscribers = local_subscribers | hub_subscribers
+
+
+def load_names() -> None:
+    """Reads the names from the register, again when the file changes. Without the file there are no names."""
+    global names_mtime
+    try:
+        mtime = REGISTER.stat().st_mtime
+        if mtime == names_mtime:
+            return
+        found = {}
+        with REGISTER.open(encoding="utf-8", errors="replace") as f:
+            for line in f:
+                cols = line.rstrip("\n").split("\t")
+                if len(cols) >= 3 and cols[2].strip():
+                    found[cols[0].strip().upper()] = cols[2].strip()
+        names.clear()
+        names.update(found)
+        names_mtime = mtime
+        log.info("register: %d names", len(names))
+    except OSError:
+        pass
+
+
+def from_hub(calls) -> None:
+    """The hub sent its list. None means the link dropped: the last list stays in use."""
+    if calls is not None:
+        hub_subscribers.clear()
+        hub_subscribers.update(c for c in calls if protocol.is_call(c))
+        load_names()
+        apply_subscribers()
+    publish()
+
+
+uplink = Uplink(os.environ.get("HAMBIRD_HUB_WS", ""), os.environ.get("HAMBIRD_HUB_KEY", ""), from_hub)
+history = History()                     # recognitions and calls for the timeline, kept on disk
+clients: set[asyncio.Queue] = set()
+
+
+# ---- Persistence --------------------------------------------------------------------------
+def load() -> None:
+    DATA.mkdir(parents=True, exist_ok=True)
+    try:
+        local_subscribers.update(c.upper() for c in json.loads((DATA / "subscribers.json").read_text()))
+    except (OSError, ValueError):
+        pass
+    apply_subscribers()
+    load_names()
+    try:
+        saved = json.loads((DATA / "settings.json").read_text()).get("relays") or {}
+        settings["relays"] = {str(f): str(c).upper() for f, c in saved.items()
+                              if FREQUENCY_RE.match(str(f)) and protocol.is_call(str(c).upper())}
+    except (OSError, ValueError, AttributeError):
+        pass
+    try:
+        # what was recognised before the restart: back into the list, without raising calls again
+        for r in history.load(DATA)[-state.feed.maxlen:]:
+            state.feed.appendleft(Recognition(ts=float(r["ts"]), call=str(r["call"]), conf=float(r.get("conf", 0)),
+                                              valid=bool(r.get("valid", True)), name=str(r.get("name", "")),
+                                              city=str(r.get("city", ""))))
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    try:
+        lines = (DATA / "calls.jsonl").read_text().splitlines()[-state.calls.maxlen:]
+        for line in lines:
+            state.calls.appendleft(Call(**json.loads(line)))
+    except (OSError, ValueError, TypeError):
+        pass
+
+
+def save_subscribers() -> None:
+    (DATA / "subscribers.json").write_text(json.dumps(sorted(local_subscribers)))
+
+
+def publish() -> None:
+    msg = snapshot()
+    uplink.report({"connected": source["connected"], "asr_enabled": bool(source["asr_enabled"]),
+                   "asr_ready": bool(source["asr_ready"]), "repeater": repeater(),
+                   "frequency": radio["frequency"]},
+                  [{"call": h["call"], "last": h["last"], "conf": round(h["conf"], 2)} for h in msg["heard"]])
+    for q in list(clients):
+        if q.full():
+            q.get_nowait()
+        q.put_nowait(msg)
+
+
+def snapshot() -> dict:
+    return {"now": time.time(), "started": started, "source": source, "simulate": SIMULATE,
+            "sender": state.sender, "repeater": repeater(), "frequency": radio["frequency"], "relays": settings["relays"], **state.snapshot(),
+            "local_subscribers": sorted(local_subscribers),
+            "subscriber_names": {c: names[c] for c in state.subscribers if c in names},
+            "hub": {"configured": uplink.configured, "connected": uplink.connected, "error": uplink.error,
+                    "subscribers": sorted(hub_subscribers)}}
+
+
+def take(r: Recognition) -> None:
+    call = state.recognise(r)
+    history.add_recognition(asdict(r))
+    if call:
+        with (DATA / "calls.jsonl").open("a") as f:
+            f.write(json.dumps(asdict(call)) + "\n")
+        history.add_call(call.ts, call.target, call.source)
+        log.info("call: %s from %s", call.target, call.source)
+        uplink.call({"ts": call.ts, "target": call.target, "source": call.source, "source_name": call.source_name,
+                     "conf": round(call.conf, 2)})
+    publish()
+
+
+# ---- tmv71-remote ---------------------------------------------------------------------------
+async def follow() -> None:
+    ctx = None
+    if TMV71_WS.startswith("wss:"):
+        # tmv71-remote uses a self-signed certificate; the link stays on this machine or the LAN
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+    while True:
+        try:
+            async with websockets.connect(TMV71_WS, ssl=ctx, open_timeout=10) as ws:
+                source.update(connected=True, since=time.time(), error="")
+                publish()
+                async for raw in ws:
+                    m = json.loads(raw)
+                    t = m.get("t")
+                    if t == "status":
+                        source.update(asr_enabled=m.get("enabled"), asr_ready=m.get("ready"))
+                        publish()
+                    elif t == "callsign" and m.get("call"):
+                        source["last_event"] = time.time()
+                        take(Recognition(time.time(), m["call"], float(m.get("conf") or 0),
+                                         bool(m.get("valid", True)), m.get("name") or "", m.get("city") or ""))
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:  # noqa: BLE001 - any failure means: wait and connect again
+            source.update(connected=False, error=f"{type(e).__name__}: {e}"[:200])
+            publish()
+        await asyncio.sleep(5)
+
+
+def radio_frequency(ctx) -> str:
+    """Asks tmv71-remote which frequency reaches the audio input. Reads only; empty if it cannot be read."""
+    import urllib.request
+    url = TMV71_WS.replace("ws", "http", 1).split("/ws/")[0] + "/api/status"
+    with urllib.request.urlopen(url, timeout=5, context=ctx) as r:
+        status = json.loads(r.read())
+    if not status.get("connected"):
+        return ""
+    for band in status.get("bands") or []:
+        if band.get("band") == status.get("audio_band"):
+            return mhz(int(band.get("rx_freq") or 0))
+    return ""
+
+
+async def watch_radio() -> None:
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False              # self-signed, as in follow()
+    ctx.verify_mode = ssl.CERT_NONE
+    while True:
+        try:
+            frequency = await asyncio.to_thread(radio_frequency, ctx)
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # noqa: BLE001 - not reachable or not understood: no frequency
+            frequency = ""
+        if frequency != radio["frequency"]:
+            radio["frequency"] = frequency
+            publish()
+        await asyncio.sleep(10)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    load()
+    tasks = [asyncio.create_task(follow()), asyncio.create_task(uplink.run()), asyncio.create_task(watch_radio())]
+    yield
+    for task in tasks:
+        task.cancel()
+
+
+app = FastAPI(title="HamBird server", lifespan=lifespan)
+
+
+class CallSign(BaseModel):
+    call: str
+
+
+class Relay(BaseModel):
+    frequency: str
+    call: str
+
+
+@app.get("/api/state")
+async def get_state() -> dict:
+    return snapshot()
+
+
+@app.post("/api/subscribers")
+async def add_subscriber(req: CallSign) -> dict:
+    call = req.call.upper().strip()
+    if not protocol.is_call(call):
+        raise HTTPException(400, "not a call sign: A-Z, 0-9 and '/', at most 9 characters")
+    load_names()
+    if names and call not in names:       # only call signs of the register, as on the hub
+        raise HTTPException(404, "this call sign is not in the register")
+    local_subscribers.add(call)
+    apply_subscribers()
+    save_subscribers()
+    publish()
+    return {"subscribers": sorted(state.subscribers)}
+
+
+@app.get("/api/timeline")
+async def get_timeline(hours: int = 1) -> dict:
+    """Calls and recognitions of the last hours: single marks up to a day, counts per interval beyond."""
+    if hours not in RANGES:
+        raise HTTPException(400, "hours: one of " + ", ".join(str(h) for h in RANGES))
+    return history.timeline(hours, time.time())
+
+
+@app.post("/api/relays")
+async def set_relay(req: Relay) -> dict:
+    """One row of the table that names the repeater by the frequency the radio is on."""
+    call, frequency = req.call.upper().strip(), req.frequency.strip().replace(",", ".")
+    if "." in frequency:
+        frequency = frequency.ljust(frequency.index(".") + 4, "0")       # 439.3 -> 439.300
+    if not protocol.is_call(call):
+        raise HTTPException(400, "not a call sign")
+    if not FREQUENCY_RE.match(frequency):
+        raise HTTPException(400, "not a frequency in MHz, e.g. 439.425")
+    settings["relays"][frequency] = call
+    (DATA / "settings.json").write_text(json.dumps(settings))
+    publish()
+    return {"relays": settings["relays"]}
+
+
+@app.delete("/api/relays/{frequency}")
+async def remove_relay(frequency: str) -> dict:
+    settings["relays"].pop(frequency, None)
+    (DATA / "settings.json").write_text(json.dumps(settings))
+    publish()
+    return {"relays": settings["relays"]}
+
+
+@app.delete("/api/subscribers/{call:path}")
+async def remove_subscriber(call: str) -> dict:
+    local_subscribers.discard(call.upper().strip())
+    apply_subscribers()
+    save_subscribers()
+    publish()
+    return {"subscribers": sorted(state.subscribers)}
+
+
+@app.post("/api/test-call")
+async def test_call(req: CallSign) -> dict:
+    """Sends a test call to one subscriber through the hub, to see that the app is alerted. It is marked
+    as a test, and neither stored nor counted anywhere."""
+    call = req.call.upper().strip()
+    if call not in state.subscribers:
+        raise HTTPException(404, "not a subscriber")
+    if not uplink.configured:
+        raise HTTPException(409, "no hub configured")
+    if not uplink.connected:
+        raise HTTPException(503, "the hub is not reachable")
+    uplink.call({"ts": time.time(), "target": call, "source": "TEST", "source_name": "Dashboard", "test": True})
+    log.info("test call for %s", call)
+    return {"ok": True, "target": call}
+
+
+@app.post("/api/simulate")
+async def simulate(req: CallSign) -> dict:
+    """Feeds a recognition as if tmv71-remote had heard it. Only with HAMBIRD_SIMULATE=1."""
+    if not SIMULATE:
+        raise HTTPException(403, "simulation is switched off")
+    take(Recognition(time.time(), req.call, 1.0, True, "Test", ""))
+    return {"ok": True}
+
+
+@app.websocket("/ws")
+async def ws_state(ws: WebSocket) -> None:
+    await ws.accept()
+    q: asyncio.Queue = asyncio.Queue(maxsize=8)
+    clients.add(q)
+    try:
+        await ws.send_json(snapshot())
+        while True:
+            try:
+                await ws.send_json(await asyncio.wait_for(q.get(), timeout=20))
+            except asyncio.TimeoutError:
+                await ws.send_json(snapshot())
+    except (WebSocketDisconnect, RuntimeError):
+        pass
+    finally:
+        clients.discard(q)
+
+
+@app.get("/")
+async def index() -> FileResponse:
+    return FileResponse(STATIC / "index.html")
+
+
+app.mount("/static", StaticFiles(directory=STATIC), name="static")

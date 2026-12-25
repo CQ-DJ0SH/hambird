@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Start picture before Android 12: the logo as on the e-ink display -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_background" />
+    <item android:width="220dp" android:height="280dp" android:gravity="center">
+        <bitmap android:src="@drawable/splash_full" android:gravity="center|fill" />
+    </item>
+</layer-list>

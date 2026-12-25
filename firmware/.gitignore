@@ -1,0 +1,7 @@
+.pio/
+settings.bin
+network.key
+.vscode/.browse*
+.vscode/c_cpp_properties.json
+.vscode/launch.json
+.vscode/ipch

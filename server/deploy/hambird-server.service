@@ -1,0 +1,27 @@
+[Unit]
+Description=HamBird server (calls and stations heard, dashboard)
+After=network-online.target tmv71-remote.service
+Wants=network-online.target
+
+[Service]
+Type=exec
+WorkingDirectory=/opt/hambird-server
+Environment=HAMBIRD_TMV71_WS=wss://127.0.0.1:8443/ws/callsign?client=hambird
+Environment=HAMBIRD_DATA=/var/lib/hambird-server
+# Optional link to the public hub, readable by root only:
+#   HAMBIRD_HUB_WS=wss://svr.hambird.de/ws/station
+#   HAMBIRD_HUB_KEY=...
+EnvironmentFile=-/etc/hambird-server.env
+ExecStart=/opt/hambird-server/.venv/bin/uvicorn hambird_server.app:app --host 0.0.0.0 --port 8460 --no-access-log
+Restart=always
+RestartSec=5
+DynamicUser=yes
+StateDirectory=hambird-server
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+MemoryMax=200M
+
+[Install]
+WantedBy=multi-user.target

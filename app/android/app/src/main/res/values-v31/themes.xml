@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 and later draw the start picture themselves: bird in the middle, name below -->
+    <style name="Theme.HamBird" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#E7E8E3</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#E7E8E3</item>
+        <item name="android:windowBackground">@drawable/ic_launcher_background</item>
+        <item name="android:windowSplashScreenBackground">#E7E8E3</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="android:windowSplashScreenBrandingImage">@drawable/splash_brand</item>
+    </style>
+</resources>

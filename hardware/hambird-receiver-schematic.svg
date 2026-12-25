@@ -1,0 +1,717 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1780 1270" width="1780" height="1270" role="img" aria-label="HamBird receiver: Schematic · CSS pager 434.900 MHz, STM32WLE5, e-ink">
+<style>
+text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e2227}
+.w{fill:none;stroke:#1e2227;stroke-width:1.7;stroke-linejoin:round}
+.rf{fill:none;stroke:#b3620a;stroke-width:2.6;stroke-linejoin:round}
+.c{stroke:#16396f;stroke-width:1.8;fill:none;stroke-linejoin:round}
+.f{fill:#fff}.ic{fill:#fff;stroke-width:2.2}
+.r{font-size:14px;font-weight:700}.v{font-size:13px}.p{font-size:13px}
+.q{font-size:11px;fill:#6b747d}.n{font-size:13px;font-weight:600;letter-spacing:.3px}
+.h{font-size:17px;font-weight:700;fill:#16396f}.s{font-size:13px;font-style:italic;fill:#6b747d}
+.b{font-size:16px;font-weight:700;fill:#16396f}.t1{font-size:26px;font-weight:800;fill:#16396f}
+.t2{font-size:14px}
+</style>
+<rect width="1780" height="1270" fill="#fff"/>
+<rect x="10" y="10" width="1760" height="1250" fill="none" stroke="#1e2227" stroke-width="2"/>
+<rect x="30" y="30" width="1720" height="290" rx="4" fill="#f5f6f2" stroke="#c4c8c2"/>
+<text x="42" y="52" class="h" text-anchor="start">Power supply: CR2032, display switch</text>
+<polyline class="w" points="80,120 80,145"/>
+<polyline class="w" points="80,155 80,180"/>
+<path class="c" d="M65 145h30"/><path class="c" stroke-width="3.4" d="M72 155h16"/>
+<text x="58" y="142" class="v" text-anchor="middle">+</text>
+<text x="102" y="136" class="r" text-anchor="start">BT1</text>
+<text x="102" y="151" class="v" text-anchor="start">CR2032</text>
+<polyline class="w" points="80,120 80,110 470,110"/>
+<path class="c" d="M80 180v6M69 186h22M73 190h14M77 194h6"/>
+<circle cx="330" cy="110" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="330,110 330,120"/>
+<polyline class="w" points="330,120 330,136"/>
+<polyline class="w" points="330,144 330,160"/>
+<path class="c" stroke-width="2.6" d="M318 136h24M318 144h24"/>
+<text x="310" y="132" class="v" text-anchor="middle">+</text>
+<text x="346" y="138" class="r" text-anchor="start">C1</text>
+<text x="346" y="153" class="v" text-anchor="start">220 µF</text>
+<path class="c" d="M330 160v6M319 166h22M323 170h14M327 174h6"/>
+<circle cx="410" cy="110" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="410,110 410,120"/>
+<polyline class="w" points="410,120 410,136"/>
+<polyline class="w" points="410,144 410,160"/>
+<path class="c" stroke-width="2.6" d="M398 136h24M398 144h24"/>
+<text x="426" y="138" class="r" text-anchor="start">C2</text>
+<text x="426" y="153" class="v" text-anchor="start">100 nF</text>
+<path class="c" d="M410 160v6M399 166h22M403 170h14M407 174h6"/>
+<polygon points="470,110 479,100 519,100 519,120 479,120" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
+<text x="498.5" y="114.5" class="n" text-anchor="middle">VDD</text>
+<text x="640" y="100" class="r" text-anchor="start">U1: supply and RF pins (UFQFPN48)</text>
+<text x="640" y="124" class="v" text-anchor="start">VDD (11, 44), VDDA (41), VBAT (37), VDDRF (28), VDDSMPS (46): to VDD, 100 nF each</text>
+<text x="640" y="144" class="v" text-anchor="start">VFBSMPS (45), VDDRF1V55 (29), VDDPA (25): joined, 1.55 V, C18 470 nF</text>
+<text x="640" y="164" class="v" text-anchor="start">VR_PA (24): 100 nF to ground · RFO_LP (22), RFO_HP (23), PB0 (30): open</text>
+<text x="640" y="184" class="v" text-anchor="start">VSSSMPS (48) and the exposed pad under the package: to ground</text>
+<polygon points="1490,105 1481,95 1441,95 1441,115 1481,115" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
+<text x="1461.5" y="109.5" class="n" text-anchor="middle">VDD</text>
+<polyline class="w" points="1490,105 1550,105"/>
+<circle class="c f" cx="1580" cy="110" r="21"/>
+<path class="c" d="M1566 113h28M1569 119h22M1580 119v20M1571 113v-8h-21M1589 113v-8h21"/>
+<text x="1580" y="69" class="r" text-anchor="middle">Q3</text>
+<text x="1580" y="84" class="v" text-anchor="middle">P-MOSFET</text>
+<text x="1554" y="119" class="q" text-anchor="middle">S</text>
+<text x="1606" y="119" class="q" text-anchor="middle">D</text>
+<text x="1588" y="137" class="q" text-anchor="start">G</text>
+<circle cx="1520" cy="105" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1520,105 1520,115"/>
+<polyline class="w" points="1520,115 1520,125"/>
+<polyline class="w" points="1520,165 1520,175"/>
+<rect class="c f" x="1513" y="125" width="14" height="40"/>
+<text x="1507" y="142" class="r" text-anchor="end">R6</text>
+<text x="1507" y="157" class="v" text-anchor="end">100 kΩ</text>
+<polyline class="w" points="1520,175 1520,185 1580,185"/>
+<polyline class="w" points="1580,139 1580,215"/>
+<circle cx="1580" cy="185" r="3.6" fill="#1e2227"/>
+<polygon points="1580,215 1571,205 1495,205 1495,225 1571,225" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="1533.5" y="219.5" class="n" text-anchor="middle">EPD_PWR</text>
+<polyline class="w" points="1610,105 1680,105"/>
+<circle cx="1650" cy="105" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1650,105 1650,115"/>
+<polyline class="w" points="1650,115 1650,131"/>
+<polyline class="w" points="1650,139 1650,155"/>
+<path class="c" stroke-width="2.6" d="M1638 131h24M1638 139h24"/>
+<text x="1666" y="133" class="r" text-anchor="start">C5</text>
+<text x="1666" y="148" class="v" text-anchor="start">1 µF</text>
+<path class="c" d="M1650 155v6M1639 161h22M1643 165h14M1647 169h6"/>
+<polygon points="1680,105 1689,95 1738,95 1738,115 1689,115" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
+<text x="1713.0" y="109.5" class="n" text-anchor="middle">VEPD</text>
+<text x="1480" y="262" class="s" text-anchor="start">Display on: EPD_PWR = low</text>
+<rect x="30" y="340" width="1100" height="755" rx="4" fill="#f5f6f2" stroke="#c4c8c2"/>
+<text x="42" y="362" class="h" text-anchor="start">STM32WLE5: clocks, RF input, SWD, LED, button, piezo</text>
+<rect class="c ic" x="490" y="400" width="300" height="640" rx="3"/>
+<polyline class="w" points="460,440 490,440"/>
+<text x="497" y="444.5" class="p" text-anchor="start">RFI_P</text>
+<text x="485" y="435" class="q" text-anchor="end">20</text>
+<polyline class="w" points="460,480 490,480"/>
+<text x="497" y="484.5" class="p" text-anchor="start">RFI_N</text>
+<text x="485" y="475" class="q" text-anchor="end">21</text>
+<polyline class="w" points="460,570 490,570"/>
+<text x="497" y="574.5" class="p" text-anchor="start">OSC_IN</text>
+<text x="485" y="565" class="q" text-anchor="end">26</text>
+<polyline class="w" points="460,610 490,610"/>
+<text x="497" y="614.5" class="p" text-anchor="start">OSC_OUT</text>
+<text x="485" y="605" class="q" text-anchor="end">27</text>
+<polyline class="w" points="460,690 490,690"/>
+<text x="497" y="694.5" class="p" text-anchor="start">PC14 OSC32_IN</text>
+<text x="485" y="685" class="q" text-anchor="end">39</text>
+<polyline class="w" points="460,750 490,750"/>
+<text x="497" y="754.5" class="p" text-anchor="start">PC15 OSC32_OUT</text>
+<text x="485" y="745" class="q" text-anchor="end">40</text>
+<polyline class="w" points="460,800 490,800"/>
+<text x="497" y="804.5" class="p" text-anchor="start">NRST</text>
+<text x="485" y="795" class="q" text-anchor="end">18</text>
+<polyline class="w" points="460,840 490,840"/>
+<text x="497" y="844.5" class="p" text-anchor="start">PA14 SWCLK</text>
+<text x="485" y="835" class="q" text-anchor="end">42</text>
+<polyline class="w" points="460,870 490,870"/>
+<text x="497" y="874.5" class="p" text-anchor="start">PA13 SWDIO</text>
+<text x="485" y="865" class="q" text-anchor="end">36</text>
+<polyline class="w" points="460,900 490,900"/>
+<text x="497" y="904.5" class="p" text-anchor="start">PH3 BOOT0</text>
+<text x="485" y="895" class="q" text-anchor="end">19</text>
+<polyline class="w" points="460,960 490,960"/>
+<text x="497" y="964.5" class="p" text-anchor="start">VLXSMPS</text>
+<text x="485" y="955" class="q" text-anchor="end">47</text>
+<polyline class="w" points="460,1000 490,1000"/>
+<text x="497" y="1004.5" class="p" text-anchor="start">VFBSMPS</text>
+<text x="485" y="995" class="q" text-anchor="end">45</text>
+<polyline class="w" points="460,1025 490,1025"/>
+<text x="497" y="1029.5" class="p" text-anchor="start">VDDRF1V55</text>
+<text x="485" y="1020" class="q" text-anchor="end">29</text>
+<polyline class="w" points="590,370 590,400"/>
+<text x="590" y="416" class="p" text-anchor="middle">VDD</text>
+<text x="595" y="394" class="q" text-anchor="start"></text>
+<polyline class="w" points="640,1040 640,1070"/>
+<text x="640" y="1032" class="p" text-anchor="middle">GND</text>
+<text x="645" y="1054" class="q" text-anchor="start"></text>
+<polyline class="w" points="790,440 820,440"/>
+<text x="783" y="444.5" class="p" text-anchor="end">PA7</text>
+<text x="795" y="435" class="q" text-anchor="start">15</text>
+<polyline class="w" points="790,470 820,470"/>
+<text x="783" y="474.5" class="p" text-anchor="end">PA5</text>
+<text x="795" y="465" class="q" text-anchor="start">13</text>
+<polyline class="w" points="790,500 820,500"/>
+<text x="783" y="504.5" class="p" text-anchor="end">PA4</text>
+<text x="795" y="495" class="q" text-anchor="start">12</text>
+<polyline class="w" points="790,530 820,530"/>
+<text x="783" y="534.5" class="p" text-anchor="end">PA6</text>
+<text x="795" y="525" class="q" text-anchor="start">14</text>
+<polyline class="w" points="790,560 820,560"/>
+<text x="783" y="564.5" class="p" text-anchor="end">PA8</text>
+<text x="795" y="555" class="q" text-anchor="start">16</text>
+<polyline class="w" points="790,590 820,590"/>
+<text x="783" y="594.5" class="p" text-anchor="end">PB12</text>
+<text x="795" y="585" class="q" text-anchor="start">32</text>
+<polyline class="w" points="790,620 820,620"/>
+<text x="783" y="624.5" class="p" text-anchor="end">PB2</text>
+<text x="795" y="615" class="q" text-anchor="start">31</text>
+<polyline class="w" points="790,680 820,680"/>
+<text x="783" y="684.5" class="p" text-anchor="end">PA2</text>
+<text x="795" y="675" class="q" text-anchor="start">9</text>
+<polyline class="w" points="790,710 820,710"/>
+<text x="783" y="714.5" class="p" text-anchor="end">PA3</text>
+<text x="795" y="705" class="q" text-anchor="start">10</text>
+<polyline class="w" points="790,780 820,780"/>
+<text x="783" y="784.5" class="p" text-anchor="end">PB5</text>
+<text x="795" y="775" class="q" text-anchor="start">3</text>
+<polyline class="w" points="790,830 820,830"/>
+<text x="783" y="834.5" class="p" text-anchor="end">PA0</text>
+<text x="795" y="825" class="q" text-anchor="start">7</text>
+<polyline class="w" points="790,920 820,920"/>
+<text x="783" y="924.5" class="p" text-anchor="end">PA15</text>
+<text x="795" y="915" class="q" text-anchor="start">43</text>
+<polyline class="w" points="790,980 820,980"/>
+<text x="783" y="984.5" class="p" text-anchor="end">PB3</text>
+<text x="795" y="975" class="q" text-anchor="start">1</text>
+<text x="672" y="600" class="b" text-anchor="middle">U1</text>
+<text x="672" y="617" class="r" text-anchor="middle">STM32WLE5CC</text>
+<text x="672" y="634" class="v" text-anchor="middle">Cortex-M4 with</text>
+<text x="672" y="651" class="v" text-anchor="middle">CSS transceiver</text>
+<text x="672" y="668" class="v" text-anchor="middle">(UFQFPN48, 7 × 7 mm)</text>
+<text x="672" y="685" class="v" text-anchor="middle"></text>
+<text x="672" y="702" class="v" text-anchor="middle">receive only:</text>
+<text x="672" y="719" class="v" text-anchor="middle">RFO_LP, RFO_HP</text>
+<text x="672" y="736" class="v" text-anchor="middle">left open</text>
+<polyline class="w" points="820,440 850,440"/>
+<polygon points="850,440 859,430 944,430 944,450 859,450" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="901.0" y="444.5" class="n" text-anchor="middle">EPD_MOSI</text>
+<polyline class="w" points="820,470 850,470"/>
+<polygon points="850,470 859,460 935,460 935,480 859,480" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="896.5" y="474.5" class="n" text-anchor="middle">EPD_SCK</text>
+<polyline class="w" points="820,500 850,500"/>
+<polygon points="850,500 859,490 926,490 926,510 859,510" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="892.0" y="504.5" class="n" text-anchor="middle">EPD_CS</text>
+<polyline class="w" points="820,530 850,530"/>
+<polygon points="850,530 859,520 926,520 926,540 859,540" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="892.0" y="534.5" class="n" text-anchor="middle">EPD_DC</text>
+<polyline class="w" points="820,560 850,560"/>
+<polygon points="850,560 859,550 935,550 935,570 859,570" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="896.5" y="564.5" class="n" text-anchor="middle">EPD_RST</text>
+<polyline class="w" points="820,590 850,590"/>
+<polygon points="850,590 859,580 944,580 944,600 859,600" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="901.0" y="594.5" class="n" text-anchor="middle">EPD_BUSY</text>
+<polyline class="w" points="820,620 850,620"/>
+<polygon points="850,620 859,610 935,610 935,630 859,630" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="896.5" y="624.5" class="n" text-anchor="middle">EPD_PWR</text>
+<text x="850" y="420" class="s" text-anchor="start">SPI1</text>
+<polygon points="560,370 551,360 511,360 511,380 551,380" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
+<text x="531.5" y="374.5" class="n" text-anchor="middle">VDD</text>
+<polyline class="w" points="560,370 750,370"/>
+<circle cx="590" cy="370" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="750,370 766,370"/>
+<polyline class="w" points="774,370 790,370"/>
+<path class="c" stroke-width="2.6" d="M766 358v24M774 358v24"/>
+<text x="770" y="354" class="v" text-anchor="middle">C19 4.7 µF</text>
+<polyline class="w" points="790,370 805,370"/>
+<path class="c" d="M805 370v6M794 376h22M798 380h14M802 384h6"/>
+<path class="c" d="M640 1070v6M629 1076h22M633 1080h14M637 1084h6"/>
+<text x="95" y="383" class="v" text-anchor="start">AE1 Yageo ANT1204F002R0433A · C10, C11 6.8 pF · L1 16 nH</text>
+<text x="95" y="399" class="v" text-anchor="start">C33 68 pF · C34 1 pF n. f. · C12 3.6 pF · L4 33 nH · C13 4.7 pF</text>
+<path class="c" stroke-width="2.2" d="M70 440v-34M70 426l-15 -20M70 426l15 -20"/>
+<text x="38" y="462" class="r" text-anchor="start">AE1</text>
+<polyline class="rf" points="70,440 130,440"/>
+<polyline class="rf" points="130,440 136,440"/>
+<polyline class="rf" points="184,440 190,440"/>
+<path class="c" d="M136 440a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0"/>
+<text x="160" y="425" class="r" text-anchor="middle">L1</text>
+<text x="160" y="460" class="v" text-anchor="middle"></text>
+<circle cx="90" cy="440" r="3.6" fill="#b3620a"/>
+<polyline class="rf" points="90,440 90,500"/>
+<rect class="c f" x="83" y="500" width="14" height="14" rx="2"/>
+<text x="40" y="532" class="r" text-anchor="start">AE2</text>
+<text x="72" y="532" class="v" text-anchor="start">pad for a wire helix</text>
+<text x="40" y="547" class="v" text-anchor="start">(fit instead of AE1)</text>
+<polyline class="rf" points="190,440 235,440"/>
+<polyline class="rf" points="235,440 240,440"/>
+<polyline class="rf" points="240,440 256,440"/>
+<polyline class="rf" points="264,440 280,440"/>
+<path class="c" stroke-width="2.6" d="M256 428v24M264 428v24"/>
+<text x="260" y="423" class="r" text-anchor="middle">C33</text>
+<text x="260" y="467" class="v" text-anchor="middle"></text>
+<polyline class="rf" points="280,440 305,440"/>
+<polyline class="rf" points="305,440 321,440"/>
+<polyline class="rf" points="329,440 345,440"/>
+<path class="c" stroke-width="2.6" d="M321 428v24M329 428v24"/>
+<text x="325" y="423" class="r" text-anchor="middle">C12</text>
+<text x="325" y="467" class="v" text-anchor="middle"></text>
+<polyline class="rf" points="345,440 460,440"/>
+<circle cx="370" cy="440" r="3.6" fill="#b3620a"/>
+<polyline class="rf" points="370,440 370,480 380,480"/>
+<polyline class="rf" points="380,480 386,480"/>
+<polyline class="rf" points="434,480 440,480"/>
+<path class="c" d="M386 480a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0"/>
+<text x="410" y="465" class="r" text-anchor="middle"></text>
+<text x="410" y="500" class="v" text-anchor="middle"></text>
+<text x="410" y="461" class="r" text-anchor="middle">L4</text>
+<polyline class="rf" points="440,480 460,480"/>
+<circle cx="450" cy="480" r="3.6" fill="#b3620a"/>
+<polyline class="w" points="450,480 450,490"/>
+<polyline class="w" points="450,490 450,506"/>
+<polyline class="w" points="450,514 450,530"/>
+<path class="c" stroke-width="2.6" d="M438 506h24M438 514h24"/>
+<text x="434" y="508" class="r" text-anchor="end">C13</text>
+<path class="c" d="M450 530v6M439 536h22M443 540h14M447 544h6"/>
+<circle cx="115" cy="440" r="3.6" fill="#b3620a"/>
+<polyline class="w" points="115,440 115,456"/>
+<polyline class="w" points="115,456 115,472"/>
+<polyline class="w" points="115,480 115,496"/>
+<path class="c" stroke-width="2.6" d="M103 472h24M103 480h24"/>
+<text x="131" y="474" class="r" text-anchor="start">C10</text>
+<path class="c" d="M115 496v6M104 502h22M108 506h14M112 510h6"/>
+<circle cx="212" cy="440" r="3.6" fill="#b3620a"/>
+<polyline class="w" points="212,440 212,456"/>
+<polyline class="w" points="212,456 212,472"/>
+<polyline class="w" points="212,480 212,496"/>
+<path class="c" stroke-width="2.6" d="M200 472h24M200 480h24"/>
+<text x="196" y="474" class="r" text-anchor="end">C11</text>
+<path class="c" d="M212 496v6M201 502h22M205 506h14M209 510h6"/>
+<circle cx="292" cy="440" r="3.6" fill="#b3620a"/>
+<polyline class="w" points="292,440 292,456"/>
+<polyline class="w" points="292,456 292,472"/>
+<polyline class="w" points="292,480 292,496"/>
+<path class="c" stroke-width="2.6" d="M280 472h24M280 480h24"/>
+<text x="276" y="474" class="r" text-anchor="end">C34</text>
+<path class="c" d="M292 496v6M281 502h22M285 506h14M289 510h6"/>
+<polyline class="w" points="460,570 370,570 370,584"/>
+<polyline class="w" points="460,610 370,610 370,596"/>
+<path class="c" stroke-width="2.2" d="M358 584h24M358 596h24"/><rect class="c f" x="358" y="587" width="24" height="6"/>
+<text x="346" y="586" class="r" text-anchor="end">X1</text>
+<text x="346" y="601" class="v" text-anchor="end">NX2016SA 32 MHz</text>
+<polyline class="w" points="460,690 260,690"/>
+<polyline class="w" points="460,750 260,750"/>
+<circle cx="370" cy="690" r="3.6" fill="#1e2227"/>
+<circle cx="370" cy="750" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="370,690 370,714"/>
+<polyline class="w" points="370,726 370,750"/>
+<path class="c" stroke-width="2.2" d="M358 714h24M358 726h24"/><rect class="c f" x="358" y="717" width="24" height="6"/>
+<text x="388" y="716" class="r" text-anchor="start">Y1</text>
+<text x="388" y="731" class="v" text-anchor="start">NX2012SA · 7 pF</text>
+<text x="388" y="745" class="v" text-anchor="start">32.768 kHz</text>
+<polyline class="w" points="220,690 236,690"/>
+<polyline class="w" points="244,690 260,690"/>
+<path class="c" stroke-width="2.6" d="M236 678v24M244 678v24"/>
+<text x="240" y="674" class="v" text-anchor="middle">C15 8.2 pF</text>
+<polyline class="w" points="220,750 236,750"/>
+<polyline class="w" points="244,750 260,750"/>
+<path class="c" stroke-width="2.6" d="M236 738v24M244 738v24"/>
+<text x="240" y="734" class="v" text-anchor="middle">C16 8.2 pF</text>
+<polyline class="w" points="220,690 195,690 195,765"/>
+<polyline class="w" points="220,750 195,750"/>
+<circle cx="195" cy="750" r="3.6" fill="#1e2227"/>
+<path class="c" d="M195 765v6M184 771h22M188 775h14M192 779h6"/>
+<polyline class="w" points="250,800 460,800"/>
+<polyline class="w" points="250,800 250,815"/>
+<polyline class="w" points="250,815 250,831"/>
+<polyline class="w" points="250,839 250,855"/>
+<path class="c" stroke-width="2.6" d="M238 831h24M238 839h24"/>
+<text x="234" y="833" class="r" text-anchor="end">C17</text>
+<text x="234" y="848" class="v" text-anchor="end">100 nF</text>
+<path class="c" d="M250 855v6M239 861h22M243 865h14M247 869h6"/>
+<circle cx="310" cy="800" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="310,800 310,775 320,775"/>
+<polygon points="320,775 329,765 387,765 387,785 329,785" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="357.5" y="779.5" class="n" text-anchor="middle">RESET</text>
+<polygon points="445,840 436,830 378,830 378,850 436,850" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="407.5" y="844.5" class="n" text-anchor="middle">SWCLK</text>
+<polyline class="w" points="445,840 460,840"/>
+<polygon points="445,870 436,860 378,860 378,880 436,880" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="407.5" y="874.5" class="n" text-anchor="middle">SWDIO</text>
+<polyline class="w" points="445,870 460,870"/>
+<polyline class="w" points="370,900 380,900"/>
+<polyline class="w" points="420,900 430,900"/>
+<rect class="c f" x="380" y="893" width="40" height="14"/>
+<text x="400" y="887" class="r" text-anchor="middle"></text>
+<text x="400" y="923" class="v" text-anchor="middle"></text>
+<polyline class="w" points="430,900 460,900"/>
+<polyline class="w" points="370,900 330,900"/>
+<path class="c" d="M330 900v6M319 906h22M323 910h14M327 914h6"/>
+<text x="392" y="922" class="v" text-anchor="start">R7 10 kΩ</text>
+<text x="50" y="930" class="r" text-anchor="start">J3  SWD, Tag-Connect TC2030-NL (pads only)</text>
+<rect class="c ic" x="60" y="937" width="110" height="148" rx="3"/>
+<polyline class="w" points="170,952 200,952"/>
+<text x="163" y="956.5" class="p" text-anchor="end">VTref</text>
+<text x="175" y="947" class="q" text-anchor="start">1</text>
+<polyline class="w" points="170,976 200,976"/>
+<text x="163" y="980.5" class="p" text-anchor="end">SWDIO</text>
+<text x="175" y="971" class="q" text-anchor="start">2</text>
+<polyline class="w" points="170,1000 200,1000"/>
+<text x="163" y="1004.5" class="p" text-anchor="end">nRESET</text>
+<text x="175" y="995" class="q" text-anchor="start">3</text>
+<polyline class="w" points="170,1024 200,1024"/>
+<text x="163" y="1028.5" class="p" text-anchor="end">SWCLK</text>
+<text x="175" y="1019" class="q" text-anchor="start">4</text>
+<polyline class="w" points="170,1048 200,1048"/>
+<text x="163" y="1052.5" class="p" text-anchor="end">GND</text>
+<text x="175" y="1043" class="q" text-anchor="start">5</text>
+<polyline class="w" points="170,1072 200,1072"/>
+<text x="163" y="1076.5" class="p" text-anchor="end">SWO</text>
+<text x="175" y="1067" class="q" text-anchor="start">6</text>
+<polygon points="200,952 209,942 249,942 249,962 209,962" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
+<text x="228.5" y="956.5" class="n" text-anchor="middle">VDD</text>
+<polygon points="200,976 209,966 267,966 267,986 209,986" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="237.5" y="980.5" class="n" text-anchor="middle">SWDIO</text>
+<polygon points="200,1000 209,990 267,990 267,1010 209,1010" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="237.5" y="1004.5" class="n" text-anchor="middle">RESET</text>
+<polygon points="200,1024 209,1014 267,1014 267,1034 209,1034" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="237.5" y="1028.5" class="n" text-anchor="middle">SWCLK</text>
+<polyline class="w" points="200,1048 215,1048"/>
+<path class="c" d="M215 1048v6M204 1054h22M208 1058h14M212 1062h6"/>
+<path class="c" d="M194 1066l12 12M194 1078l12 -12"/>
+<polyline class="w" points="370,960 376,960"/>
+<polyline class="w" points="424,960 430,960"/>
+<path class="c" d="M376 960a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0"/>
+<text x="400" y="945" class="r" text-anchor="middle">L3</text>
+<text x="400" y="980" class="v" text-anchor="middle">15 µH</text>
+<polyline class="w" points="430,960 460,960"/>
+<polyline class="w" points="370,960 340,960 340,1000 460,1000"/>
+<circle cx="340" cy="1000" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="460,1025 440,1025 440,1000"/>
+<circle cx="440" cy="1000" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="340,1000 340,1010"/>
+<polyline class="w" points="340,1010 340,1026"/>
+<polyline class="w" points="340,1034 340,1050"/>
+<path class="c" stroke-width="2.6" d="M328 1026h24M328 1034h24"/>
+<text x="324" y="1028" class="r" text-anchor="end">C18</text>
+<text x="324" y="1043" class="v" text-anchor="end">470 nF</text>
+<path class="c" d="M340 1050v6M329 1056h22M333 1060h14M337 1064h6"/>
+<polyline class="w" points="820,680 880,680"/>
+<rect class="c f" x="880" y="673" width="14" height="14" rx="2"/>
+<text x="902" y="685" class="r" text-anchor="start">TP1  TX</text>
+<polyline class="w" points="820,710 880,710"/>
+<rect class="c f" x="880" y="703" width="14" height="14" rx="2"/>
+<text x="902" y="715" class="r" text-anchor="start">TP2  RX</text>
+<text x="850" y="658" class="s" text-anchor="start">Debug UART</text>
+<polyline class="w" points="860,780 870,780"/>
+<polyline class="w" points="910,780 920,780"/>
+<rect class="c f" x="870" y="773" width="40" height="14"/>
+<text x="890" y="767" class="r" text-anchor="middle">R8</text>
+<text x="890" y="803" class="v" text-anchor="middle">220 Ω</text>
+<polyline class="w" points="820,780 860,780"/>
+<polyline class="w" points="920,780 960,780"/>
+<polyline class="w" points="960,780 972,780"/>
+<polyline class="w" points="988,780 1000,780"/>
+<path class="c f" d="M988 771v18l-16 -9z"/>
+<path class="c" stroke-width="2.4" d="M972 771v18"/>
+<text x="980" y="765" class="r" text-anchor="middle"></text>
+<text x="980" y="804" class="v" text-anchor="middle">D2 blue</text>
+<path class="c" stroke-width="1.4" d="M984 766l8 -9M992 757l-5 1M992 757l-1 5M974 766l8 -9M982 757l-5 1M982 757l-1 5"/>
+<polyline class="w" points="1000,780 1040,780"/>
+<polygon points="1040,780 1049,770 1089,770 1089,790 1049,790" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
+<text x="1068.5" y="784.5" class="n" text-anchor="middle">VDD</text>
+<polyline class="w" points="820,830 940,830"/>
+<polyline class="w" points="940,830 955,830"/>
+<polyline class="w" points="985,830 1000,830"/>
+<circle class="c f" cx="958" cy="830" r="3.2"/><circle class="c f" cx="982" cy="830" r="3.2"/>
+<path class="c" d="M960 828L983 817"/>
+<text x="970" y="810" class="r" text-anchor="middle"></text>
+<text x="970" y="852" class="v" text-anchor="middle">Contact button</text>
+<text x="1010" y="818" class="r" text-anchor="start">SW1</text>
+<polyline class="w" points="1000,830 1050,830 1050,845"/>
+<path class="c" d="M1050 845v6M1039 851h22M1043 855h14M1047 859h6"/>
+<polyline class="w" points="860,920 870,920"/>
+<polyline class="w" points="910,920 920,920"/>
+<rect class="c f" x="870" y="913" width="40" height="14"/>
+<text x="890" y="907" class="r" text-anchor="middle">R9</text>
+<text x="890" y="943" class="v" text-anchor="middle">100 Ω</text>
+<polyline class="w" points="820,920 860,920"/>
+<polyline class="w" points="920,920 1010,920"/>
+<polyline class="w" points="860,980 870,980"/>
+<polyline class="w" points="910,980 920,980"/>
+<rect class="c f" x="870" y="973" width="40" height="14"/>
+<text x="890" y="967" class="r" text-anchor="middle">R10</text>
+<text x="890" y="1003" class="v" text-anchor="middle">100 Ω</text>
+<polyline class="w" points="820,980 860,980"/>
+<polyline class="w" points="920,980 1010,980"/>
+<polyline class="w" points="1010,920 1010,939"/>
+<polyline class="w" points="1010,961 1010,980"/>
+<path class="c" stroke-width="2.2" d="M998 939h24M998 961h24"/>
+<rect class="c f" x="998" y="944" width="24" height="12"/>
+<text x="1028" y="948" class="r" text-anchor="start">BZ1</text>
+<text x="1028" y="963" class="v" text-anchor="start">Piezo 4 kHz</text>
+<text x="850" y="1030" class="s" text-anchor="start">TIM2 CH1 / CH2, antiphase</text>
+<rect x="1150" y="340" width="600" height="755" rx="4" fill="#f5f6f2" stroke="#c4c8c2"/>
+<text x="1162" y="362" class="h" text-anchor="start">1.54″ e-ink display with driver (after the Waveshare reference)</text>
+<rect class="c ic" x="1420" y="390" width="160" height="405" rx="3"/>
+<polyline class="w" points="1390,410 1420,410"/>
+<text x="1427" y="414.5" class="p" text-anchor="start">GDR</text>
+<text x="1415" y="405" class="q" text-anchor="end">2</text>
+<polyline class="w" points="1390,438 1420,438"/>
+<text x="1427" y="442.5" class="p" text-anchor="start">RESE</text>
+<text x="1415" y="433" class="q" text-anchor="end">3</text>
+<polyline class="w" points="1390,466 1420,466"/>
+<text x="1427" y="470.5" class="p" text-anchor="start">PREVGH</text>
+<text x="1415" y="461" class="q" text-anchor="end">21</text>
+<polyline class="w" points="1390,494 1420,494"/>
+<text x="1427" y="498.5" class="p" text-anchor="start">PREVGL</text>
+<text x="1415" y="489" class="q" text-anchor="end">23</text>
+<polyline class="w" points="1390,522 1420,522"/>
+<text x="1427" y="526.5" class="p" text-anchor="start">BUSY</text>
+<text x="1415" y="517" class="q" text-anchor="end">9</text>
+<polyline class="w" points="1390,550 1420,550"/>
+<text x="1427" y="554.5" class="p" text-anchor="start">RST</text>
+<text x="1415" y="545" class="q" text-anchor="end">10</text>
+<polyline class="w" points="1390,578 1420,578"/>
+<text x="1427" y="582.5" class="p" text-anchor="start">D/C</text>
+<text x="1415" y="573" class="q" text-anchor="end">11</text>
+<polyline class="w" points="1390,606 1420,606"/>
+<text x="1427" y="610.5" class="p" text-anchor="start">CS</text>
+<text x="1415" y="601" class="q" text-anchor="end">12</text>
+<polyline class="w" points="1390,634 1420,634"/>
+<text x="1427" y="638.5" class="p" text-anchor="start">SCLK</text>
+<text x="1415" y="629" class="q" text-anchor="end">13</text>
+<polyline class="w" points="1390,662 1420,662"/>
+<text x="1427" y="666.5" class="p" text-anchor="start">SDI</text>
+<text x="1415" y="657" class="q" text-anchor="end">14</text>
+<polyline class="w" points="1390,690 1420,690"/>
+<text x="1427" y="694.5" class="p" text-anchor="start">VDDIO</text>
+<text x="1415" y="685" class="q" text-anchor="end">15</text>
+<polyline class="w" points="1390,718 1420,718"/>
+<text x="1427" y="722.5" class="p" text-anchor="start">VCI</text>
+<text x="1415" y="713" class="q" text-anchor="end">16</text>
+<polyline class="w" points="1390,746 1420,746"/>
+<text x="1427" y="750.5" class="p" text-anchor="start">BS</text>
+<text x="1415" y="741" class="q" text-anchor="end">8</text>
+<polyline class="w" points="1390,774 1420,774"/>
+<text x="1427" y="778.5" class="p" text-anchor="start">VSS</text>
+<text x="1415" y="769" class="q" text-anchor="end">17</text>
+<polyline class="w" points="1580,420 1610,420"/>
+<text x="1573" y="424.5" class="p" text-anchor="end">VGL</text>
+<text x="1585" y="415" class="q" text-anchor="start">4</text>
+<polyline class="w" points="1580,460 1610,460"/>
+<text x="1573" y="464.5" class="p" text-anchor="end">VGH</text>
+<text x="1585" y="455" class="q" text-anchor="start">5</text>
+<polyline class="w" points="1580,500 1610,500"/>
+<text x="1573" y="504.5" class="p" text-anchor="end">VDD</text>
+<text x="1585" y="495" class="q" text-anchor="start">18</text>
+<polyline class="w" points="1580,540 1610,540"/>
+<text x="1573" y="544.5" class="p" text-anchor="end">VPP</text>
+<text x="1585" y="535" class="q" text-anchor="start">19</text>
+<polyline class="w" points="1580,580 1610,580"/>
+<text x="1573" y="584.5" class="p" text-anchor="end">VSH</text>
+<text x="1585" y="575" class="q" text-anchor="start">20</text>
+<polyline class="w" points="1580,620 1610,620"/>
+<text x="1573" y="624.5" class="p" text-anchor="end">VSL</text>
+<text x="1585" y="615" class="q" text-anchor="start">22</text>
+<polyline class="w" points="1580,660 1610,660"/>
+<text x="1573" y="664.5" class="p" text-anchor="end">VCOM</text>
+<text x="1585" y="655" class="q" text-anchor="start">24</text>
+<polyline class="w" points="1580,710 1610,710"/>
+<text x="1573" y="714.5" class="p" text-anchor="end">HLT_CTL</text>
+<text x="1585" y="705" class="q" text-anchor="start">1</text>
+<polyline class="w" points="1580,738 1610,738"/>
+<text x="1573" y="742.5" class="p" text-anchor="end">TSCL</text>
+<text x="1585" y="733" class="q" text-anchor="start">6</text>
+<polyline class="w" points="1580,766 1610,766"/>
+<text x="1573" y="770.5" class="p" text-anchor="end">TSDA</text>
+<text x="1585" y="761" class="q" text-anchor="start">7</text>
+<text x="1500" y="814" class="r" text-anchor="middle">J2  FPC 24-pin. 0.5 mm</text>
+<polygon points="1390,410 1381,400 1341,400 1341,420 1381,420" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="1361.5" y="414.5" class="n" text-anchor="middle">GDR</text>
+<polygon points="1390,438 1381,428 1332,428 1332,448 1381,448" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="1357.0" y="442.5" class="n" text-anchor="middle">RESE</text>
+<polygon points="1390,466 1381,456 1314,456 1314,476 1381,476" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="1348.0" y="470.5" class="n" text-anchor="middle">PREVGH</text>
+<polygon points="1390,494 1381,484 1314,484 1314,504 1381,504" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="1348.0" y="498.5" class="n" text-anchor="middle">PREVGL</text>
+<polygon points="1390,522 1381,512 1296,512 1296,532 1381,532" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="1339.0" y="526.5" class="n" text-anchor="middle">EPD_BUSY</text>
+<polygon points="1390,550 1381,540 1305,540 1305,560 1381,560" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="1343.5" y="554.5" class="n" text-anchor="middle">EPD_RST</text>
+<polygon points="1390,578 1381,568 1314,568 1314,588 1381,588" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="1348.0" y="582.5" class="n" text-anchor="middle">EPD_DC</text>
+<polygon points="1390,606 1381,596 1314,596 1314,616 1381,616" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="1348.0" y="610.5" class="n" text-anchor="middle">EPD_CS</text>
+<polygon points="1390,634 1381,624 1305,624 1305,644 1381,644" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="1343.5" y="638.5" class="n" text-anchor="middle">EPD_SCK</text>
+<polygon points="1390,662 1381,652 1296,652 1296,672 1381,672" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="1339.0" y="666.5" class="n" text-anchor="middle">EPD_MOSI</text>
+<polyline class="w" points="1390,690 1375,690 1375,718 1390,718"/>
+<circle cx="1375" cy="704" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1375,704 1360,704"/>
+<polygon points="1360,704 1351,694 1302,694 1302,714 1351,714" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
+<text x="1327.0" y="708.5" class="n" text-anchor="middle">VEPD</text>
+<polyline class="w" points="1390,746 1375,746 1375,774 1390,774"/>
+<circle cx="1375" cy="774" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1375,774 1375,786"/>
+<path class="c" d="M1375 786v6M1364 792h22M1368 796h14M1372 800h6"/>
+<polyline class="w" points="1610,420 1640,420"/>
+<polyline class="w" points="1640,420 1656,420"/>
+<polyline class="w" points="1664,420 1680,420"/>
+<path class="c" stroke-width="2.6" d="M1656 408v24M1664 408v24"/>
+<text x="1660" y="404" class="v" text-anchor="middle">C20 1 µF</text>
+<polyline class="w" points="1680,420 1715,420"/>
+<circle cx="1715" cy="420" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1610,460 1640,460"/>
+<polyline class="w" points="1640,460 1656,460"/>
+<polyline class="w" points="1664,460 1680,460"/>
+<path class="c" stroke-width="2.6" d="M1656 448v24M1664 448v24"/>
+<text x="1660" y="444" class="v" text-anchor="middle">C21 1 µF</text>
+<polyline class="w" points="1680,460 1715,460"/>
+<circle cx="1715" cy="460" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1610,500 1640,500"/>
+<polyline class="w" points="1640,500 1656,500"/>
+<polyline class="w" points="1664,500 1680,500"/>
+<path class="c" stroke-width="2.6" d="M1656 488v24M1664 488v24"/>
+<text x="1660" y="484" class="v" text-anchor="middle">C22 1 µF</text>
+<polyline class="w" points="1680,500 1715,500"/>
+<circle cx="1715" cy="500" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1610,540 1640,540"/>
+<polyline class="w" points="1640,540 1656,540"/>
+<polyline class="w" points="1664,540 1680,540"/>
+<path class="c" stroke-width="2.6" d="M1656 528v24M1664 528v24"/>
+<text x="1660" y="524" class="v" text-anchor="middle">C23 1 µF</text>
+<polyline class="w" points="1680,540 1715,540"/>
+<circle cx="1715" cy="540" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1610,580 1640,580"/>
+<polyline class="w" points="1640,580 1656,580"/>
+<polyline class="w" points="1664,580 1680,580"/>
+<path class="c" stroke-width="2.6" d="M1656 568v24M1664 568v24"/>
+<text x="1660" y="564" class="v" text-anchor="middle">C24 1 µF</text>
+<polyline class="w" points="1680,580 1715,580"/>
+<circle cx="1715" cy="580" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1610,620 1640,620"/>
+<polyline class="w" points="1640,620 1656,620"/>
+<polyline class="w" points="1664,620 1680,620"/>
+<path class="c" stroke-width="2.6" d="M1656 608v24M1664 608v24"/>
+<text x="1660" y="604" class="v" text-anchor="middle">C25 1 µF</text>
+<polyline class="w" points="1680,620 1715,620"/>
+<circle cx="1715" cy="620" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1610,660 1640,660"/>
+<polyline class="w" points="1640,660 1656,660"/>
+<polyline class="w" points="1664,660 1680,660"/>
+<path class="c" stroke-width="2.6" d="M1656 648v24M1664 648v24"/>
+<text x="1660" y="644" class="v" text-anchor="middle">C26 1 µF</text>
+<polyline class="w" points="1680,660 1715,660"/>
+<circle cx="1715" cy="660" r="3.6" fill="#1e2227"/>
+<path class="c" d="M1604 704l12 12M1604 716l12 -12"/>
+<text x="1624" y="714" class="s" text-anchor="start">n. c.</text>
+<path class="c" d="M1604 732l12 12M1604 744l12 -12"/>
+<text x="1624" y="742" class="s" text-anchor="start">n. c.</text>
+<path class="c" d="M1604 760l12 12M1604 772l12 -12"/>
+<text x="1624" y="770" class="s" text-anchor="start">n. c.</text>
+<polyline class="w" points="1715,420 1715,680"/>
+<path class="c" d="M1715 680v6M1704 686h22M1708 690h14M1712 694h6"/>
+<text x="1165" y="842" class="s" text-anchor="start">Boost converter and charge pump for the gate voltages</text>
+<polygon points="1230,880 1221,870 1172,870 1172,890 1221,890" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
+<text x="1197.0" y="884.5" class="n" text-anchor="middle">VEPD</text>
+<polyline class="w" points="1230,880 1290,880"/>
+<circle cx="1255" cy="880" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1255,880 1255,886"/>
+<polyline class="w" points="1255,886 1255,902"/>
+<polyline class="w" points="1255,910 1255,926"/>
+<path class="c" stroke-width="2.6" d="M1243 902h24M1243 910h24"/>
+<text x="1239" y="904" class="r" text-anchor="end">C27</text>
+<text x="1239" y="919" class="v" text-anchor="end">4.7 µF</text>
+<path class="c" d="M1255 926v6M1244 932h22M1248 936h14M1252 940h6"/>
+<polyline class="w" points="1290,880 1296,880"/>
+<polyline class="w" points="1344,880 1350,880"/>
+<path class="c" d="M1296 880a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0"/>
+<text x="1320" y="865" class="r" text-anchor="middle">L2</text>
+<text x="1320" y="900" class="v" text-anchor="middle">68 µH</text>
+<polyline class="w" points="1350,880 1540,880"/>
+<circle cx="1390" cy="880" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1390,880 1390,930"/>
+<circle class="c f" cx="1384" cy="960" r="21"/>
+<polyline class="w" points="1360,960 1373,960"/>
+<path class="c" d="M1373 949v22M1379 946v28M1379 951h11v-21M1379 969h11v21"/>
+<path d="M1380 969l8 -4v8z" fill="#16396f"/>
+<text x="1412" y="957" class="r" text-anchor="start">Q2</text>
+<text x="1412" y="972" class="v" text-anchor="start">Si1308EDL</text>
+<polygon points="1290,960 1281,950 1241,950 1241,970 1281,970" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="1261.5" y="964.5" class="n" text-anchor="middle">GDR</text>
+<polyline class="w" points="1290,960 1360,960"/>
+<circle cx="1325" cy="960" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1325,970 1325,980"/>
+<polyline class="w" points="1325,1020 1325,1030"/>
+<rect class="c f" x="1318" y="980" width="14" height="40"/>
+<text x="1312" y="997" class="r" text-anchor="end">R11</text>
+<text x="1312" y="1012" class="v" text-anchor="end">10 kΩ</text>
+<polyline class="w" points="1325,960 1325,970"/>
+<path class="c" d="M1325 1030v6M1314 1036h22M1318 1040h14M1322 1044h6"/>
+<polyline class="w" points="1390,990 1390,1005"/>
+<circle cx="1390" cy="997" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1390,997 1405,997"/>
+<polygon points="1405,997 1414,987 1463,987 1463,1007 1414,1007" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="1438.0" y="1001.5" class="n" text-anchor="middle">RESE</text>
+<polyline class="w" points="1390,1005 1390,1015"/>
+<polyline class="w" points="1390,1055 1390,1065"/>
+<rect class="c f" x="1383" y="1015" width="14" height="40"/>
+<text x="1403" y="1032" class="r" text-anchor="start">R12</text>
+<text x="1403" y="1047" class="v" text-anchor="start">3 Ω *</text>
+<path class="c" d="M1390 1065v6M1379 1071h22M1383 1075h14M1387 1079h6"/>
+<circle cx="1510" cy="880" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1510,880 1510,895"/>
+<polyline class="w" points="1510,895 1510,911"/>
+<polyline class="w" points="1510,919 1510,935"/>
+<path class="c" stroke-width="2.6" d="M1498 911h24M1498 919h24"/>
+<text x="1494" y="913" class="r" text-anchor="end">C28</text>
+<text x="1494" y="928" class="v" text-anchor="end">4.7 µF</text>
+<polyline class="w" points="1510,935 1510,990"/>
+<circle cx="1510" cy="970" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1510,990 1510,1002"/>
+<polyline class="w" points="1510,1018 1510,1030"/>
+<path class="c f" d="M1501 1002h18l-9 16z"/>
+<path class="c" stroke-width="2.4" d="M1501 1018h18"/>
+<text x="1525" y="1008" class="r" text-anchor="start">D4</text>
+<text x="1525" y="1023" class="v" text-anchor="start">MBR0530</text>
+<path class="c" d="M1510 1030v6M1499 1036h22M1503 1040h14M1507 1044h6"/>
+<polyline class="w" points="1510,970 1560,970"/>
+<polyline class="w" points="1560,970 1572,970"/>
+<polyline class="w" points="1588,970 1600,970"/>
+<path class="c f" d="M1588 961v18l-16 -9z"/>
+<path class="c" stroke-width="2.4" d="M1572 961v18"/>
+<text x="1580" y="955" class="r" text-anchor="middle">D5</text>
+<text x="1580" y="994" class="v" text-anchor="middle"></text>
+<polyline class="w" points="1600,970 1650,970"/>
+<circle cx="1630" cy="970" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1630,970 1630,985"/>
+<polyline class="w" points="1630,985 1630,1001"/>
+<polyline class="w" points="1630,1009 1630,1025"/>
+<path class="c" stroke-width="2.6" d="M1618 1001h24M1618 1009h24"/>
+<text x="1646" y="1003" class="r" text-anchor="start">C30</text>
+<text x="1646" y="1018" class="v" text-anchor="start">1 µF</text>
+<path class="c" d="M1630 1025v6M1619 1031h22M1623 1035h14M1627 1039h6"/>
+<polygon points="1650,970 1659,960 1726,960 1726,980 1659,980" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="1692.0" y="974.5" class="n" text-anchor="middle">PREVGL</text>
+<polyline class="w" points="1540,880 1552,880"/>
+<polyline class="w" points="1568,880 1580,880"/>
+<path class="c f" d="M1552 871v18l16 -9z"/>
+<path class="c" stroke-width="2.4" d="M1568 871v18"/>
+<text x="1560" y="865" class="r" text-anchor="middle">D3</text>
+<text x="1560" y="904" class="v" text-anchor="middle">MBR0530</text>
+<polyline class="w" points="1580,880 1650,880"/>
+<circle cx="1620" cy="880" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1620,880 1620,886"/>
+<polyline class="w" points="1620,886 1620,902"/>
+<polyline class="w" points="1620,910 1620,926"/>
+<path class="c" stroke-width="2.6" d="M1608 902h24M1608 910h24"/>
+<text x="1636" y="904" class="r" text-anchor="start">C29</text>
+<text x="1636" y="919" class="v" text-anchor="start">1 µF</text>
+<path class="c" d="M1620 926v6M1609 932h22M1613 936h14M1617 940h6"/>
+<polygon points="1650,880 1659,870 1726,870 1726,890 1659,890" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
+<text x="1692.0" y="884.5" class="n" text-anchor="middle">PREVGH</text>
+<text x="42" y="1114" class="h" text-anchor="start">Notes</text>
+<text x="42" y="1129.0" class="v" xml:space="preserve">1. Draft, not built. Receive path as in the ST reference design MB1389 low band (rev. E-02), without the RF switch: low-pass C10/L1/C11, C33, matching C12/L4/C13.</text>
+<text x="42" y="1142.6" class="v" xml:space="preserve">    There the values apply to UFBGA73 and the ST board; here they are starting points (LNA per AN5457: 146 + j204 Ω in UFQFPN48). Tune on a network analyser. Pins per DS13105 Rev 12.</text>
+<text x="42" y="1156.2" class="v" xml:space="preserve">2. AE1: 12.3 × 4 × 1.6 mm; Yageo measures 28 % efficiency on 75 × 40 mm with 15 mm ground clearance, less here. AE2: pad for a wire helix instead of AE1, then re-tune.</text>
+<text x="42" y="1169.8" class="v" xml:space="preserve">3. No band-pass, as in the reference. With strong out-of-band signals a SAW filter can take the place of C33 (e.g. SF0433BA02629S, typ. 1.4 / max. 2.8 dB). C10/L1/C11 also match AE1.</text>
+<text x="42" y="1183.4" class="v" xml:space="preserve">4. U1: STM32WLE5CC; the STM32WLE5JC (UFBGA73, 5 × 5 mm, different matching values) would be smaller. With L3 (switching regulator) receive draws 4.8 mA, without L3 (linear regulator, VLXSMPS open) 8.9 mA.</text>
+<text x="42" y="1197.0" class="v" xml:space="preserve">    X1: crystal NDK NX2016SA-32M-EXS00A-CS06465 (32 MHz, 10 pF, 60 Ω, 2.0 × 1.6 mm) straight at OSC_IN/OSC_OUT; the load capacitors are adjustable inside U1. No TCXO: the receiver never transmits.</text>
+<text x="42" y="1210.6" class="v" xml:space="preserve">5. J3: programming and debug over SWD, pads without a part. Check the pinout against the TC2030-CTX-NL cable before layout. R7 holds BOOT0 low: boot from flash.</text>
+<text x="42" y="1224.2" class="v" xml:space="preserve">6. No USB on the STM32WLE5. Built-in bootloader (AN2606): USART2 on PA2/PA3 = TP1/TP2, 8E1; starts with empty flash or BOOT0 high. C1 low-leakage (&lt; 1 µA).</text>
+<text x="42" y="1237.8" class="v" xml:space="preserve">7. R12: 3 Ω (black/white) or 0.47 Ω (multi-colour) per Waveshare; for the BWRY panel see its data sheet. D2: blue LED with a low forward voltage. Y1: NX2012SA-32.768K-EXS00A-MU00530 (7 pF).</text>
+<text x="42" y="1251.4" class="v" xml:space="preserve">8. BZ1: Murata PKLCS1212E4001-R1, 12 × 12 × 3 mm, 4 kHz, 19.5 nF, min. 75 dB at 10 cm with ±1.5 V. Driven in antiphase between PA15 and PB3: double swing, below 1 mA.</text>
+<rect x="1330" y="1125" width="420" height="120" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
+<path d="M1330 1187h420M1330 1216h420M1580 1187v58" stroke="#1e2227" stroke-width="1.2" fill="none"/>
+<text x="1344" y="1157" class="t1" text-anchor="start">HamBird receiver</text>
+<text x="1344" y="1177" class="t2" text-anchor="start">Schematic · CSS pager 434.900 MHz, STM32WLE5, e-ink</text>
+<text x="1344" y="1206" class="t2" text-anchor="start">Version 1.0 · as of 12/2026</text>
+<text x="1594" y="1206" class="t2" text-anchor="start">Sheet 1/1</text>
+<text x="1344" y="1235" class="t2" text-anchor="start">DJ0SH · hambird.de</text>
+<text x="1594" y="1235" class="t2" text-anchor="start">434.900 MHz · SF9</text>
+</svg>
