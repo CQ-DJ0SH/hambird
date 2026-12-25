@@ -54,9 +54,9 @@
     <string name="error_outdated">Der Server nimmt diese Fassung der App nicht an. Bitte die aktuelle App von hambird.de installieren.</string>
     <string name="tab_info">Info</string>
     <string name="mhz">%1$s MHz</string>
-    <string name="radio_listening_on">HamBird hört auf %1$s</string>
-    <string name="radio_listening">HamBird hört mit</string>
-    <string name="radio_offline">HamBird offline</string>
+    <string name="radio_listening_on">Station hört auf %1$s</string>
+    <string name="radio_listening">Station hört mit</string>
+    <string name="radio_offline">Station offline</string>
     <string name="app_not_connected">App nicht verbunden</string>
     <string name="confidence">%1$d %%</string>
     <string name="swipe_hint">Wischen löscht einen Eintrag</string>

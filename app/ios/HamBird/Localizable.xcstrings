@@ -789,13 +789,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "HamBird listening"
+            "value": "Station listening"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "HamBird hört mit"
+            "value": "Station hört mit"
           }
         }
       }
@@ -806,13 +806,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "HamBird listening on %@"
+            "value": "Station listening on %@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "HamBird hört auf %@"
+            "value": "Station hört auf %@"
           }
         }
       }
@@ -823,13 +823,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "HamBird offline"
+            "value": "Station offline"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "HamBird offline"
+            "value": "Station offline"
           }
         }
       }
