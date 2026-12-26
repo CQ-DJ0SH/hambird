@@ -23,6 +23,22 @@ class HistoryTest(unittest.TestCase):
         t = again.timeline(1, NOW)
         self.assertEqual([(r["call"], r["valid"]) for r in t["recs"]], [("DJ0SH", True), ("DL1ABC", False)])
 
+    def test_cleared_lists_stay_empty_after_a_restart(self):
+        (self.data / "calls.jsonl").write_text(json.dumps({"ts": NOW - 10, "target": "DJ0SH", "source": "DO1YM"}) + "\n")
+        h = History()
+        h.load(self.data, NOW)
+        h.add_recognition({"ts": NOW - 100, "call": "DJ0SH", "conf": .9, "valid": True, "name": "A", "city": ""})
+        self.assertEqual((len(h.recs), len(h.calls)), (1, 1))
+        h.clear_recognitions()
+        self.assertEqual((len(h.recs), len(h.calls)), (0, 1))       # one list at a time
+        h.clear_calls()
+        again = History()
+        self.assertEqual(again.load(self.data, NOW), [])
+        t = again.timeline(1, NOW)
+        self.assertEqual((t["recs"], t["calls"]), ([], []))
+        again.add_recognition({"ts": NOW, "call": "DL1ABC", "conf": .8, "valid": True, "name": "", "city": ""})
+        self.assertEqual([r["call"] for r in History().load(self.data, NOW)], ["DL1ABC"])     # still writable
+
     def test_old_entries_are_dropped_from_the_file(self):
         lines = [{"ts": NOW - (KEEP_DAYS + 5) * 86400, "call": "DL0OLD"}, {"ts": NOW - 86400, "call": "DL1NEW"}]
         (self.data / "recognitions.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines) + "broken line\n")

@@ -594,6 +594,23 @@ async def remove_subscriber(call: str) -> dict:
     return {"subscribers": sorted(state.subscribers)}
 
 
+@app.delete("/api/lists/{which}")
+async def clear_list(which: str) -> dict:
+    """Empties one list of the dashboard for good. "recognitions" and "calls" are deleted on disk as well,
+    so they stay empty after a restart and their marks leave the timeline; "heard" lives in memory only.
+    Calls the hub already holds for the apps are not touched: it drops them itself after 24 hours."""
+    if which not in ("recognitions", "heard", "calls"):
+        raise HTTPException(404, "no such list")
+    state.clear(which)
+    if which == "recognitions":
+        history.clear_recognitions()
+    elif which == "calls":
+        history.clear_calls()
+    log.info("list %s cleared", which)
+    publish()
+    return {"cleared": which}
+
+
 @app.post("/api/test-call")
 async def test_call(req: CallSign) -> dict:
     """Sends a test call to one subscriber through the hub, to see that the app is alerted. It is marked

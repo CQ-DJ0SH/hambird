@@ -79,6 +79,24 @@ class Calls(unittest.TestCase):
         self.assertEqual(len(s.feed), 2)
         self.assertNotIn("DJ0SH", s.heard)
 
+    def test_lists_are_cleared_one_at_a_time(self):
+        s = self.state()
+        s.recognise(Recognition(100, "DL1ABC"))
+        self.assertIsNotNone(s.recognise(Recognition(102, "DJ0SH")))
+        s.clear("heard")
+        self.assertEqual((len(s.heard), len(s.feed), len(s.calls)), (0, 2, 1))
+        s.clear("recognitions")
+        self.assertEqual((len(s.feed), len(s.calls)), (0, 1))
+        s.clear("calls")
+        self.assertEqual(s.snapshot()["calls"], [])
+        self.assertRaises(ValueError, s.clear, "subscribers")
+
+    def test_a_cleared_list_does_not_pair_with_the_next_recognition(self):
+        s = self.state()
+        s.recognise(Recognition(100, "DL1ABC"))
+        s.clear("heard")
+        self.assertIsNone(s.recognise(Recognition(102, "DJ0SH")))
+
     def test_heard_list_is_newest_first_and_capped(self):
         s = self.state()
         for i in range(20):

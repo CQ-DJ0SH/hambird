@@ -21,11 +21,13 @@ class History:
         self.recs: list[tuple] = []      # (ts, call, valid, name), oldest first
         self.calls: list[tuple] = []     # (ts, target, source)
         self.path: Path | None = None
+        self.calls_path: Path | None = None
 
     # ---- on disk ------------------------------------------------------------------------------
     def load(self, data: Path, now: float | None = None) -> list[dict]:
         """Reads both files and returns the recognitions as stored, oldest first."""
         self.path = data / "recognitions.jsonl"
+        self.calls_path = data / "calls.jsonl"
         oldest = (now or time.time()) - KEEP_DAYS * 86400
         stored, dropped = [], 0
         for line in _lines(self.path):
@@ -62,6 +64,18 @@ class History:
 
     def add_call(self, ts: float, target: str, source: str) -> None:
         self.calls.append((ts, target, source))
+
+    def clear_recognitions(self) -> None:
+        """Forgets every recognition, in memory and on disk; the timeline loses its marks with them."""
+        self.recs.clear()
+        if self.path:
+            self.path.write_text("")
+
+    def clear_calls(self) -> None:
+        """Forgets every call, in memory and on disk."""
+        self.calls.clear()
+        if self.calls_path:
+            self.calls_path.write_text("")
 
     # ---- for the dashboard --------------------------------------------------------------------
     def timeline(self, hours: int, now: float) -> dict:

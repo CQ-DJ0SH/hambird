@@ -174,6 +174,9 @@ input::placeholder { text-transform: none; font-family: var(--sans); color: var(
 button { font: inherit; cursor: pointer; }
 form button { padding: .45rem 1rem; border: none; border-radius: 8px; background: var(--btn); color: #fff; font-weight: 600; }
 form button:hover { filter: brightness(1.12); }
+section h2 .clear { background: none; border: 1px solid var(--rule); color: var(--muted); font: inherit; font-size: .72rem; letter-spacing: 0; text-transform: none; font-weight: 500; padding: .08rem .55rem; border-radius: 999px; cursor: pointer; }
+section h2 .clear:hover:not(:disabled) { color: var(--bad); border-color: var(--bad); }
+section h2 .clear:disabled { opacity: .4; cursor: default; }
 button.x { background: none; color: var(--muted); border: none; padding: 0 .35rem; font-size: 1.05rem; line-height: 1; border-radius: 4px; }
 button.x:hover { color: var(--bad); }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -243,14 +246,14 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
   </section>
 
   <section id="calls">
-    <h2>Rufe <small id="n-calls"></small></h2>
+    <h2>Rufe <small id="n-calls"></small><button type="button" class="clear" data-list="calls" data-ask="Alle Rufe löschen? Sie verschwinden auch aus der Zeitleiste und aus „Zuletzt gerufen“. Rufe, die schon an die Apps gegangen sind, bleiben dort.">Löschen</button></h2>
     <p>Zwei Rufzeichen innerhalb von 20 s, eines davon ein Teilnehmer. Die Zuordnung ist eine Schätzung, kein sicherer Ruf.</p>
     <div class="scroll"><div class="calllist"></div>
     <div class="empty">Noch kein Ruf erkannt.</div></div>
   </section>
 
   <section id="heard">
-    <h2>Zuletzt gehört <small id="n-heard"></small></h2>
+    <h2>Zuletzt gehört <small id="n-heard"></small><button type="button" class="clear" data-list="heard" data-ask="Die Liste „Zuletzt gehört“ leeren? Der Broadcast-Frame und die Liste für die Apps sind dann leer, bis wieder jemand gehört wird.">Löschen</button></h2>
     <p>Die letzten 16 Stationen: der Inhalt des Broadcast-Frames.</p>
     <div class="scroll"><table><thead><tr><th>Rufzeichen</th><th>Name</th><th class="num">×</th><th class="num">vor</th></tr></thead><tbody></tbody></table>
     <div class="empty">Noch keine Station gehört.</div></div>
@@ -258,7 +261,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
   </section>
 
   <section id="feed">
-    <h2>Erkennungen <small id="n-feed"></small></h2>
+    <h2>Erkennungen <small id="n-feed"></small><button type="button" class="clear" data-list="recognitions" data-ask="Alle Erkennungen löschen? Sie verschwinden auch aus der Zeitleiste, für alle Zeiträume, und lassen sich nicht wiederherstellen.">Löschen</button></h2>
     <p>Alles, was die Rufzeichen-Erkennung meldet. Durchgestrichen: nicht in der Rufzeichenliste.</p>
     <input id="feed-search" class="filter" type="search" placeholder="Suchen: Rufzeichen, Name oder Ort" aria-label="Erkennungen durchsuchen" autocomplete="off">
     <div class="scroll"><table><thead><tr><th>Zeit</th><th>Rufzeichen</th><th>Name</th><th>Ort</th><th class="num">Sicherheit</th></tr></thead><tbody></tbody></table>
@@ -469,6 +472,13 @@ function subscribers(s) {
 // so a list that was scrolled stays where it is
 const LIST_SHOWN = 200;
 let feedKey = "", callsSeen = "";
+// Clear a whole list, after asking: recognitions and calls are deleted on the server's disk as well
+document.querySelectorAll("section h2 .clear").forEach(b => b.onclick = async () => {
+  if (!confirm(b.dataset.ask)) return;
+  const r = await fetch("/api/lists/" + b.dataset.list, {method: "DELETE"}).catch(() => null);
+  if (!r || !r.ok) { alert("Löschen ist fehlgeschlagen."); return; }
+  if (b.dataset.list !== "heard") loadTimeline();
+});
 $("#feed-search").oninput = () => { if (state) feed(state, new Set(state.subscribers)); };
 function feed(s, subs) {
   const q = $("#feed-search").value.trim().toUpperCase();
@@ -588,6 +598,8 @@ function render() {
   $("#n-calls").textContent = s.calls.length; $("#n-heard").textContent = s.heard.length + " von 16";
   rows("#heard", s.heard, h => row([callCell(h.call, h.subscriber, true), h.name || "", el("td", "num", h.count), el("td", "num", ago(now - h.last))]));
   $("#bframe").textContent = s.broadcast_frame ? "Broadcast-Frame: " + s.broadcast_frame : "";
+  for (const [list, n] of [["calls", s.calls.length], ["heard", s.heard.length], ["recognitions", s.feed.length]])
+    document.querySelector('section h2 .clear[data-list="' + list + '"]').disabled = !n;
   feed(s, subs);
   timeline(s);
   subscribers(s);

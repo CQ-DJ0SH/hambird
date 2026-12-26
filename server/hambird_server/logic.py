@@ -109,6 +109,19 @@ class State:
         self.calls.appendleft(c)
         return c
 
+    def clear(self, which: str) -> None:
+        """Empties one list of the dashboard: "recognitions", "heard" or "calls". Nothing that is cleared
+        can pair with the next recognition, so no call is raised from what was just deleted."""
+        if which == "recognitions":
+            self.feed.clear()
+        elif which == "heard":
+            self.heard.clear()
+        elif which == "calls":
+            self.calls.clear()
+        else:
+            raise ValueError(which)
+        self._previous = None
+
     def heard_list(self) -> list[Heard]:
         """The stations heard last, newest first: what a broadcast frame carries."""
         out = sorted(self.heard.values(), key=lambda h: h.last, reverse=True)[:protocol.LIST_MAX]
