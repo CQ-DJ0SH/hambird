@@ -669,7 +669,7 @@ private fun Info() {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // as the app icon: the bird in light grey on anthracite
             Box(Modifier.size(64.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF262A30)), contentAlignment = Alignment.Center) {
-                Image(painterResource(R.drawable.logo_bird), null, Modifier.size(46.dp), colorFilter = ColorFilter.tint(Color(0xFFC8CBCE)))
+                Image(painterResource(R.drawable.logo_bird_accent), null, Modifier.size(46.dp))      // light grey, waves and antenna tip in orange, as the app icon
             }
             Column(Modifier.padding(start = 14.dp)) {
                 Text("HamBird", fontSize = 22.sp, fontWeight = FontWeight.Bold)
