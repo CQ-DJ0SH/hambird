@@ -410,6 +410,12 @@ showMode();
 // Subscribers as a list that stays usable with thousands of entries: search, and only the first rows are drawn
 const SUBS_SHOWN = 200;
 let subsKey = "", subsNote = "", testNote = false;
+// Removing a subscriber. One registered through the app is deleted on the hub too, so that is asked first.
+async function removeSubscriber(call, viaApp) {
+  if (viaApp && !confirm(call + " löschen?\n\nDie Registrierung wird auch auf svr.hambird.de gelöscht, mit allen Geräten und den wartenden Rufen. Die App muss sich danach neu registrieren.")) return;
+  const r = await fetch("/api/subscribers/" + encodeURIComponent(call), {method: "DELETE"}).catch(() => null);
+  $("#error").textContent = r && r.ok ? "" : r && r.status === 503 ? "Nicht gelöscht: svr.hambird.de ist nicht verbunden." : "Löschen fehlgeschlagen.";
+}
 $("#sub-search").oninput = () => { if (state) subscribers(state); };
 function subscribers(s) {
   const all = s.subscribers, names = s.subscriber_names || {}, local = new Set(s.local_subscribers);
@@ -428,9 +434,10 @@ function subscribers(s) {
   $("#subs tbody").replaceChildren(...shown.map(c => {
     const tr = el("tr"), call = el("td"), act = el("td", "num");
     call.append(el("span", "call sub", c));
-    if (local.has(c)) { const b = el("button", "x", "×"); b.type = "button"; b.title = c + " entfernen"; b.setAttribute("aria-label", c + " entfernen");
-      b.onclick = () => fetch("/api/subscribers/" + encodeURIComponent(c), {method: "DELETE"}); act.append(b); }
-    else { const t = el("span", "tag", "App"); t.title = "über die App registriert"; act.append(t); }
+    const viaApp = !local.has(c) || (s.hub.subscribers || []).includes(c);
+    if (viaApp) { const t = el("span", "tag", "App"); t.title = "über die App registriert"; act.append(t); }
+    const b = el("button", "x", "×"); b.type = "button"; b.title = c + (viaApp ? " löschen, auch die Registrierung auf svr.hambird.de" : " entfernen"); b.setAttribute("aria-label", b.title);
+    b.onclick = () => removeSubscriber(c, viaApp); act.append(b);
     const test = el("button", "test", "Testruf"); test.type = "button"; test.title = "Testruf an " + c + " senden: die App meldet ihn als Test";
     test.onclick = () => testCall(c, test); act.prepend(test);
     tr.append(call, el("td", names[c] ? "" : "dim", names[c] || "nicht in der Rufzeichenliste"), act); return tr; }));

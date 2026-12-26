@@ -250,6 +250,27 @@ class HubTest(unittest.TestCase):
         r = self.c.get("/", follow_redirects=False)
         self.assertEqual((r.status_code, r.headers["location"]), (302, "https://hambird.de/"))
 
+    def test_the_station_can_delete_a_registration(self):
+        token, other = self.register("DL3GONE"), self.register("DL9OTH")
+        with self.c.websocket_connect("/ws/station", headers=KEY) as st:
+            st.receive_json()
+            with self.c.websocket_connect("/ws/app") as a:
+                a.send_json({"token": token})
+                a.receive_json()
+                st.send_json({"t": "call", "ts": 20.0, "target": "DL3GONE", "source": "DL1ABC"})
+                a.receive_json()
+                st.send_json({"t": "unregister", "call": "dl3gone"})
+                self.assertEqual(a.receive_json(), {"t": "unknown"})       # the app is told and has to register again
+            subs = st.receive_json()
+            self.assertEqual(subs["t"], "subscribers")
+            self.assertNotIn("DL3GONE", subs["calls"])
+            self.assertIn("DL9OTH", subs["calls"])                         # nobody else is touched
+        self.assertEqual((hub.store.name("DL3GONE"), hub.store.calls_for("DL3GONE")), ("", []))
+        with self.c.websocket_connect("/ws/app") as a:
+            a.send_json({"token": token})
+            self.assertEqual(a.receive_json(), {"t": "unknown"})
+        self.c.post("/api/unregister", json={"token": other})
+
     def test_unregister(self):
         token = self.register("DL3GONE")
         self.assertTrue(self.c.post("/api/unregister", json={"token": token}).json()["removed"])

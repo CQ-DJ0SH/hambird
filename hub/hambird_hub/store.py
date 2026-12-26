@@ -77,6 +77,15 @@ class Store:
         self.db.execute("DELETE FROM names WHERE call NOT IN (SELECT call FROM devices)")
         return removed
 
+    def remove_call(self, call: str) -> bool:
+        """Deletes everything kept for a call sign: its devices, their push addresses, its name and the
+        calls waiting for it. True if it was registered."""
+        self.db.execute("DELETE FROM push WHERE device IN (SELECT token FROM devices WHERE call=?)", (call,))
+        removed = self.db.execute("DELETE FROM devices WHERE call=?", (call,)).rowcount > 0
+        self.db.execute("DELETE FROM names WHERE call=?", (call,))
+        self.db.execute("DELETE FROM calls WHERE target=?", (call,))
+        return removed
+
     def device_id(self, token: str) -> str:
         """What the hub keeps of a token: its hash. Names a device without knowing the token."""
         return _hash(token)

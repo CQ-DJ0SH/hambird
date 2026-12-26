@@ -566,7 +566,15 @@ async def remove_relay(frequency: str) -> dict:
 
 @app.delete("/api/subscribers/{call:path}")
 async def remove_subscriber(call: str) -> dict:
-    local_subscribers.discard(call.upper().strip())
+    """Removes a subscriber. One that registered through the app is deleted on the hub as well, with all
+    its devices; the hub then sends its list again, and the app has to register anew."""
+    call = call.upper().strip()
+    if call in hub_subscribers:
+        if not uplink.connected:
+            raise HTTPException(503, "the hub is not connected")
+        uplink.unregister(call)
+        log.info("registration of %s deleted on the hub", call)
+    local_subscribers.discard(call)
     apply_subscribers()
     save_subscribers()
     publish()

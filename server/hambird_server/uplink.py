@@ -27,6 +27,7 @@ class Uplink:
         self._status: dict = {}
         self._heard: list = []
         self._calls: deque = deque(maxlen=50)      # calls wait here while the link is down
+        self._removals: deque = deque(maxlen=50)   # registrations the operator deleted in the dashboard
         self._wake = asyncio.Event()
         self._sent_status = self._sent_heard = None
 
@@ -43,6 +44,11 @@ class Uplink:
         self._calls.append(call)
         self._wake.set()
 
+    def unregister(self, call: str) -> None:
+        """Tells the hub to delete the registration of a call sign, with all its devices."""
+        self._removals.append(call)
+        self._wake.set()
+
     async def _send(self, ws) -> None:
         while True:
             if self._status != self._sent_status:
@@ -54,6 +60,9 @@ class Uplink:
             if self._names != self._sent_names:
                 self._sent_names = dict(self._names)
                 await ws.send(json.dumps({"t": "names", "names": self._sent_names}))
+            while self._removals:
+                await ws.send(json.dumps({"t": "unregister", "call": self._removals[0]}))
+                self._removals.popleft()
             while self._calls:
                 await ws.send(json.dumps({"t": "call", **self._calls[0]}))
                 self._calls.popleft()

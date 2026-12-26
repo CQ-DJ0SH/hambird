@@ -252,7 +252,11 @@ async def ws_app(ws: WebSocket) -> None:
                             "calls": store.calls_for(call), "heard": station.heard})
         while True:
             try:
-                await ws.send_json(await asyncio.wait_for(q.get(), timeout=KEEPALIVE_S))
+                msg = await asyncio.wait_for(q.get(), timeout=KEEPALIVE_S)
+                await ws.send_json(msg)
+                if msg.get("t") == "unknown":     # the registration was deleted meanwhile
+                    await ws.close(code=4401)
+                    return
             except asyncio.TimeoutError:
                 await ws.send_json({"t": "status", **station.status()})
     except (WebSocketDisconnect, RuntimeError, asyncio.TimeoutError, ValueError, AttributeError):
@@ -300,6 +304,12 @@ def station_message(m: dict) -> None:
         waiting = station.lookups.get(m.get("id"))
         if waiting and not waiting.done():
             waiting.set_result(m)
+    elif t == "unregister":               # the operator deleted a registration in the dashboard
+        gone = str(m.get("call", "")).upper()
+        if store.remove_call(gone):
+            to_apps({"t": "unknown"}, gone)       # its apps are told and disconnected
+            log.info("a registration was deleted by the station")
+        asyncio.get_running_loop().create_task(to_station({"t": "subscribers", "calls": store.subscribers()}))
     elif t == "names":                    # the names of the registered call signs, as the apps may show them
         given = m.get("names") if isinstance(m.get("names"), dict) else {}
         for c in store.subscribers():

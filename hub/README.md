@@ -15,7 +15,9 @@ There are no accounts and the hub holds no register of call signs. When somebody
 the station whether the call sign is in its register (that of the German Bundesnetzagentur); while no
 station is connected nothing can be registered. Every name comes from the station too: the first name, or
 the whole name if its operator switched that on in the dashboard. The hub keeps the name of a registered
-call sign and those in the calls of the last 24 hours, nothing else. The limits are 10 registrations per hour and
+call sign and those in the calls of the last 24 hours, nothing else. The operator of the station can delete a
+registration from the dashboard: the hub then drops the call sign with its devices, its name and the calls
+waiting for it, and the app has to register again. The limits are 10 registrations per hour and
 address and 5 devices per call sign. Call signs heard are stored as
 salted hashes only, enough to count them. A registration not used for 180 days is removed.
 
