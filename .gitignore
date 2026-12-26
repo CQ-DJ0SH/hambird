@@ -28,6 +28,7 @@ app/android/app/build/
 # The key of the authority that signed it is not, and never belongs here.
 app-ca.key
 *.key
+hub/ca/
 
 # iOS: build products and personal Xcode state
 app/ios/build/
