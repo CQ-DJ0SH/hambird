@@ -13,9 +13,6 @@
 Settings (environment):
   HAMBIRD_HUB_DB            path of the SQLite file (default: ./hub.db)
   HAMBIRD_HUB_STATION_KEY   secret the station presents; without it no station can connect
-  HAMBIRD_HUB_CALLSIGNS     file with the assigned call signs (from the register of the
-                            Bundesnetzagentur), one per line: call sign, tab, first name.
-                            Only these can be registered; without the file none can.
   HAMBIRD_HUB_ORIGINS       websites allowed to read /api/status from a browser
                             (default: https://hambird.de,https://www.hambird.de)
 """
@@ -48,49 +45,11 @@ REGISTER_PER_HOUR = 10        # registrations per address
 APP_SOCKETS_PER_IP = 20
 APP_SOCKETS_MAX = 3000
 KEEPALIVE_S = 25
+LOOKUP_S = 5                # how long the station has to answer a question about a call sign
 HEARD_MAX = 16
 FREQUENCY_RE = re.compile(r"^\d{2,4}\.\d{1,4}$")
 
 store: Store = None  # type: ignore[assignment]
-
-
-class AssignedCallSigns:
-    """The call signs that may be registered, with the first name of the holder. Read from a file
-    (one per line: call sign, tab, first name) and read again when the file changes."""
-
-    def __init__(self, path: str) -> None:
-        self.path, self.mtime, self.names = path, 0.0, {}
-
-    def _read(self) -> None:
-        try:
-            mtime = os.stat(self.path).st_mtime
-            if mtime != self.mtime:
-                names = {}
-                with open(self.path, encoding="utf-8") as f:
-                    for line in f:
-                        call, _, name = line.strip().partition("\t")
-                        if call:
-                            names[call.upper()] = name.strip()[:40]
-                self.names, self.mtime = names, mtime
-                log.info("register of call signs: %d entries", len(names))
-        except OSError:
-            self.names, self.mtime = {}, 0.0
-
-    @property
-    def loaded(self) -> bool:
-        self._read()
-        return bool(self.names)
-
-    def allows(self, call: str) -> bool:
-        self._read()
-        return call in self.names         # without the list nothing can be registered
-
-    def name(self, call: str) -> str:
-        self._read()
-        return self.names.get(call, "")
-
-
-assigned = AssignedCallSigns(os.environ.get("HAMBIRD_HUB_CALLSIGNS", "callsigns.txt"))
 
 
 class Station:
@@ -104,6 +63,24 @@ class Station:
         self.repeater = ""        # call sign of the repeater the station listens on
         self.frequency = ""       # its frequency in MHz, as text
         self.heard: list[dict] = []
+        self.lookups: dict[int, asyncio.Future] = {}      # questions to the station that wait for an answer
+        self.asked = 0
+
+    async def lookup(self, call: str) -> Optional[dict]:
+        """Asks the station whether a call sign is in the register. The hub keeps no register: the
+        answer, with the name to show, comes from the station. None: no station, or no answer in time."""
+        if self.ws is None:
+            return None
+        self.asked += 1
+        number, answer = self.asked, asyncio.get_running_loop().create_future()
+        self.lookups[number] = answer
+        try:
+            await self.ws.send_json({"t": "lookup", "id": number, "call": call})
+            return await asyncio.wait_for(answer, timeout=LOOKUP_S)
+        except Exception:  # noqa: BLE001 - link gone or no answer
+            return None
+        finally:
+            self.lookups.pop(number, None)
 
     @property
     def online(self) -> bool:
@@ -194,22 +171,25 @@ async def register(req: Register, request: Request) -> dict:
     call = req.call.upper().strip()
     if not is_call(call):
         raise HTTPException(400, "not a call sign")
-    if not assigned.loaded:
-        raise HTTPException(503, "the register of call signs is not available")
-    if not assigned.allows(call):
-        raise HTTPException(403, "this call sign is not in the register")
     now, recent = time.time(), register_log[client_ip(request.client)]
     while recent and recent[0] < now - 3600:
         recent.popleft()
     if len(recent) >= REGISTER_PER_HOUR:
         raise HTTPException(429, "too many registrations, try again later")
     recent.append(now)
+    found = await station.lookup(call)       # only the station has the register
+    if not found or not isinstance(found.get("known"), bool):
+        raise HTTPException(503, "the register of call signs is not available")
+    if not found["known"]:
+        raise HTTPException(403, "this call sign is not in the register")
+    name = sent_name(found.get("name"))
     try:
         token = store.register(call, now)
+        store.set_name(call, name)
     except LimitReached as e:
         raise HTTPException(409, str(e))
     await to_station({"t": "subscribers", "calls": store.subscribers()})
-    return {"call": call, "name": assigned.name(call), "token": token, **station.status()}
+    return {"call": call, "name": name, "token": token, **station.status()}
 
 
 @app.post("/api/unregister")
@@ -261,10 +241,6 @@ async def ws_app(ws: WebSocket) -> None:
         # The token comes in the first message, not in the address, so it stays out of proxy logs
         first = json.loads(await asyncio.wait_for(ws.receive_text(), timeout=10))
         call = store.device(str(first.get("token", ""))[:100], time.time())
-        if call and assigned.loaded and not assigned.allows(call):     # no longer in the register
-            store.unregister(str(first.get("token", ""))[:100])
-            await to_station({"t": "subscribers", "calls": store.subscribers()})
-            call = None
         if not call:
             await ws.send_json({"t": "unknown"})      # registration gone: the app registers again
             await ws.close(code=4401)
@@ -272,7 +248,7 @@ async def ws_app(ws: WebSocket) -> None:
         apps[call].add(q)
         device = store.device_id(str(first.get("token", ""))[:100])
         connected[device] += 1
-        await ws.send_json({"t": "hello", "call": call, "name": assigned.name(call), **station.status(),
+        await ws.send_json({"t": "hello", "call": call, "name": store.name(call), **station.status(),
                             "calls": store.calls_for(call), "heard": station.heard})
         while True:
             try:
@@ -320,6 +296,15 @@ def station_message(m: dict) -> None:
         frequency = str(m.get("frequency") or "")
         station.frequency = frequency if FREQUENCY_RE.match(frequency) else ""
         to_apps({"t": "status", **station.status()})
+    elif t == "lookup":                   # the answer to a question of register()
+        waiting = station.lookups.get(m.get("id"))
+        if waiting and not waiting.done():
+            waiting.set_result(m)
+    elif t == "names":                    # the names of the registered call signs, as the apps may show them
+        given = m.get("names") if isinstance(m.get("names"), dict) else {}
+        for c in store.subscribers():
+            if c in given:
+                store.set_name(c, sent_name(given[c]))
     elif t == "heard":
         heard = []
         for h in list(m.get("list") or [])[:HEARD_MAX]:
@@ -327,18 +312,18 @@ def station_message(m: dict) -> None:
             if is_call(c) or (3 <= len(c) <= 9 and c.replace("/", "").isalnum()):
                 cls = str(h.get("cls") or "")       # licence class from the register, as the station knows it
                 heard.append({"call": c, "last": float(h.get("last") or 0), "conf": conf(h.get("conf")),
-                              "cls": cls if cls in ("A", "E", "N") else "", "name": sent_name(h.get("name")) or assigned.name(c)})
+                              "cls": cls if cls in ("A", "E", "N") else "", "name": sent_name(h.get("name"))})
                 store.add_heard(c)
         station.heard = heard
         to_apps({"t": "heard", "heard": heard})
     elif t == "call":
-        # the caller's first name comes from the hub's own list, unless the station sends a name: it does
-        # that only when its operator switched on full names in the dashboard
+        # the caller's name is what the station sends: the first name, or the whole name if its operator
+        # switched that on in the dashboard
         target, source = str(m.get("target", "")).upper(), str(m.get("source", "")).upper()
         if not is_call(target) or not (3 <= len(source) <= 9):
             return
         call = {"ts": float(m.get("ts") or time.time()), "target": target, "source": source,
-                "source_name": "Dashboard" if m.get("test") is True else sent_name(m.get("source_name")) or assigned.name(source), "conf": conf(m.get("conf")),
+                "source_name": "Dashboard" if m.get("test") is True else sent_name(m.get("source_name")), "conf": conf(m.get("conf")),
                 "cls": m.get("cls") if m.get("cls") in ("A", "E", "N") else ""}      # the caller's licence class
         if m.get("test") is True:         # a test from the dashboard: delivered, but neither kept nor counted
             to_apps({"t": "call", **call, "test": True}, target)

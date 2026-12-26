@@ -1,6 +1,8 @@
 """Link from the station to the public HamBird hub (svr.hambird.de). The station connects
 outwards, so nothing has to be opened in its network. It reports its state, the stations
-heard and the calls, and receives the call signs registered through the app."""
+heard and the calls, and receives the call signs registered through the app. The hub keeps no
+register of its own: it asks the station whether a call sign exists, and every name it passes on
+comes from here."""
 from __future__ import annotations
 
 import asyncio
@@ -15,8 +17,11 @@ log = logging.getLogger("hambird.uplink")
 
 
 class Uplink:
-    def __init__(self, url: str, key: str, on_subscribers: Callable[[set], None]) -> None:
-        self.url, self.key, self.on_subscribers = url, key, on_subscribers
+    def __init__(self, url: str, key: str, on_subscribers: Callable[[set], None],
+                 on_lookup: Callable[[str], dict] = lambda call: {}) -> None:
+        self.url, self.key, self.on_subscribers, self.on_lookup = url, key, on_subscribers, on_lookup
+        self._names: dict = {}
+        self._sent_names = None
         self.connected = False
         self.error = ""
         self._status: dict = {}
@@ -29,8 +34,9 @@ class Uplink:
     def configured(self) -> bool:
         return bool(self.url and self.key)
 
-    def report(self, status: dict, heard: list) -> None:
-        self._status, self._heard = status, heard
+    def report(self, status: dict, heard: list, names: dict) -> None:
+        """names: the names of the registered call signs, as the apps may show them."""
+        self._status, self._heard, self._names = status, heard, names
         self._wake.set()
 
     def call(self, call: dict) -> None:
@@ -45,6 +51,9 @@ class Uplink:
             if self._heard != self._sent_heard:
                 self._sent_heard = list(self._heard)
                 await ws.send(json.dumps({"t": "heard", "list": self._sent_heard}))
+            if self._names != self._sent_names:
+                self._sent_names = dict(self._names)
+                await ws.send(json.dumps({"t": "names", "names": self._sent_names}))
             while self._calls:
                 await ws.send(json.dumps({"t": "call", **self._calls[0]}))
                 self._calls.popleft()
@@ -57,13 +66,16 @@ class Uplink:
                 async with websockets.connect(self.url, additional_headers={"Authorization": "Bearer " + self.key},
                                               open_timeout=10, ping_interval=20) as ws:
                     self.connected, self.error = True, ""
-                    self._sent_status = self._sent_heard = None
+                    self._sent_status = self._sent_heard = self._sent_names = None
                     sender = asyncio.create_task(self._send(ws))
                     try:
                         async for raw in ws:
                             m = json.loads(raw)
                             if m.get("t") == "subscribers":
                                 self.on_subscribers({str(c).upper() for c in m.get("calls", [])})
+                            elif m.get("t") == "lookup":      # somebody registers: is this call sign in the register?
+                                await ws.send(json.dumps({"t": "lookup", "id": m.get("id"),
+                                                          **self.on_lookup(str(m.get("call", "")).upper())}))
                     finally:
                         sender.cancel()
             except asyncio.CancelledError:

@@ -6,8 +6,6 @@
 #   --domain NAME        host name of the hub (required)
 #   --site URL           where every other address is sent to (default: https://hambird.de/)
 #   --station-ip ADDR    take the link of the station from this public address only
-#   --callsigns FILE     register of call signs (one per line: call sign, tab, first name);
-#                        without it nothing can be registered
 #   --open               no certificate of the app: any build of the app can use this hub
 #   --no-apache          install the hub only and leave the web server alone
 #
@@ -16,13 +14,12 @@
 # Debian/Ubuntu and RHEL/Rocky/Alma/Fedora. Run it from a checkout of the repository.
 set -euo pipefail
 
-DOMAIN="" SITE="https://hambird.de/" STATION_IP="" CALLSIGNS="" OPEN=0 APACHE=1
+DOMAIN="" SITE="https://hambird.de/" STATION_IP="" OPEN=0 APACHE=1
 while [ $# -gt 0 ]; do
     case "$1" in
         --domain) DOMAIN="$2"; shift 2 ;;
         --site) SITE="$2"; shift 2 ;;
         --station-ip) STATION_IP="$2"; shift 2 ;;
-        --callsigns) CALLSIGNS="$2"; shift 2 ;;
         --open) OPEN=1; shift ;;
         --no-apache) APACHE=0; shift ;;
         -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
@@ -36,7 +33,6 @@ die() { echo "error: $*" >&2; exit 1; }
 [[ "$DOMAIN" =~ ^[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || die "--domain is missing or not a host name"
 [[ "$SITE" =~ ^https?://[A-Za-z0-9./_-]+$ ]] || die "--site is not an address"
 [ -z "$STATION_IP" ] || [[ "$STATION_IP" =~ ^[0-9a-fA-F.:]+$ ]] || die "--station-ip is not an address"
-[ -z "$CALLSIGNS" ] || [ -r "$CALLSIGNS" ] || die "cannot read $CALLSIGNS"
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 [ -f "$SRC/hambird_hub/app.py" ] || die "run this from a checkout: $SRC/hambird_hub is missing"
 
@@ -81,12 +77,6 @@ install -m 644 "$SRC/deploy/hambird-hub.service" /etc/systemd/system/hambird-hub
 systemctl daemon-reload
 systemctl enable -q hambird-hub
 systemctl restart hambird-hub
-if [ -n "$CALLSIGNS" ]; then
-    # the state directory belongs to the dynamic user of the service; it exists once the service ran
-    install -m 644 "$CALLSIGNS" /var/lib/private/hambird-hub/callsigns.txt 2>/dev/null \
-        || install -m 644 "$CALLSIGNS" /var/lib/hambird-hub/callsigns.txt
-    systemctl restart hambird-hub
-fi
 for _ in 1 2 3 4 5 6 7 8 9 10; do
     python3 -c 'import urllib.request as u; u.urlopen("http://127.0.0.1:8470/api/status", timeout=2)' 2>/dev/null && break
     sleep 1
@@ -167,8 +157,7 @@ echo "Hub:          /opt/hambird-hub, service hambird-hub, database in /var/lib/
 echo "Station key:  in /etc/hambird-hub.env (readable by root only)$([ $NEW_KEY = 1 ] && echo ', newly created')."
 echo "              Enter it in the dashboard of the HamBird server under Settings, together with"
 echo "              wss://$DOMAIN/ws/station"
-[ -n "$CALLSIGNS" ] || [ -s /var/lib/hambird-hub/callsigns.txt ] || [ -s /var/lib/private/hambird-hub/callsigns.txt ] || \
-    echo "Call signs:   none yet. Copy the register to /var/lib/hambird-hub/callsigns.txt (or run again with --callsigns), else nobody can register."
+echo "Call signs:   the hub has no register; a call sign can be registered while the station is connected."
 if [ $OPEN = 0 ]; then
     echo "App:          builds need /etc/hambird-hub/app_cert.p12$([ $NEW_CERT = 1 ] && echo ' (newly created)'): copy it to"
     echo "              app/android/app/src/main/res/raw/ and app/ios/HamBird/ before building. Keep app-ca.key here."

@@ -42,6 +42,7 @@ class Store:
             CREATE INDEX IF NOT EXISTS calls_target ON calls (target, ts);
             CREATE TABLE IF NOT EXISTS heard (hash TEXT PRIMARY KEY);
             CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
+            CREATE TABLE IF NOT EXISTS names (call TEXT PRIMARY KEY, name TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS push (device TEXT PRIMARY KEY, apns TEXT NOT NULL, sandbox INTEGER NOT NULL);
         """)
         if "conf" not in [r[1] for r in self.db.execute("PRAGMA table_info(calls)")]:
@@ -72,7 +73,9 @@ class Store:
 
     def unregister(self, token: str) -> bool:
         self.db.execute("DELETE FROM push WHERE device=?", (_hash(token),))
-        return self.db.execute("DELETE FROM devices WHERE token=?", (_hash(token),)).rowcount > 0
+        removed = self.db.execute("DELETE FROM devices WHERE token=?", (_hash(token),)).rowcount > 0
+        self.db.execute("DELETE FROM names WHERE call NOT IN (SELECT call FROM devices)")
+        return removed
 
     def device_id(self, token: str) -> str:
         """What the hub keeps of a token: its hash. Names a device without knowing the token."""
@@ -108,6 +111,14 @@ class Store:
             self.db.execute("UPDATE devices SET seen=? WHERE token=?", (now, _hash(token)))
         return row[0] if row else None
 
+    def set_name(self, call: str, name: str) -> None:
+        """The name the station gave for a registered call sign; the hub has no register to look it up in."""
+        self.db.execute("INSERT INTO names VALUES (?,?) ON CONFLICT(call) DO UPDATE SET name=excluded.name", (call, name))
+
+    def name(self, call: str) -> str:
+        row = self.db.execute("SELECT name FROM names WHERE call=?", (call,)).fetchone()
+        return row[0] if row else ""
+
     def subscribers(self) -> list[str]:
         return [r[0] for r in self.db.execute("SELECT DISTINCT call FROM devices ORDER BY call")]
 
@@ -137,3 +148,4 @@ class Store:
         self.db.execute("DELETE FROM devices WHERE seen<?", (now - DEVICE_IDLE_DAYS * 86400,))
         self.db.execute("DELETE FROM calls WHERE ts<?", (now - CALL_KEEP_HOURS * 3600,))
         self.db.execute("DELETE FROM push WHERE device NOT IN (SELECT token FROM devices)")
+        self.db.execute("DELETE FROM names WHERE call NOT IN (SELECT call FROM devices)")

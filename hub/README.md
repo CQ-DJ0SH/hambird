@@ -11,10 +11,11 @@ with the [app](../app) and gives the website its numbers.
 - **Website:** `GET /api/status` returns whether the station is online and listening, and three counts:
   call signs heard, call signs registered, calls triggered. No call signs.
 
-There are no accounts. A call sign can be registered only if it is in the file `callsigns.txt` (one per
-line: call sign, tab, first name; taken from the register of the German Bundesnetzagentur as tmv71-remote
-caches it). Without that file nothing can be registered. The first name goes to the app with the
-registration; nothing else of the register is kept here. The limits are 10 registrations per hour and
+There are no accounts and the hub holds no register of call signs. When somebody registers, the hub asks
+the station whether the call sign is in its register (that of the German Bundesnetzagentur); while no
+station is connected nothing can be registered. Every name comes from the station too: the first name, or
+the whole name if its operator switched that on in the dashboard. The hub keeps the name of a registered
+call sign and those in the calls of the last 24 hours, nothing else. The limits are 10 registrations per hour and
 address and 5 devices per call sign. Call signs heard are stored as
 salted hashes only, enough to count them. A registration not used for 180 days is removed.
 
@@ -71,7 +72,7 @@ Tests (need `httpx`): `PYTHONPATH=. python -m unittest tests/test_hub.py`
 The installer does all of the following, on Debian/Ubuntu and RHEL-like systems, and can be run again to
 update:
 
-    sudo hub/deploy/install.sh --domain svr.example.org --station-ip 198.51.100.7 --callsigns callsigns.txt
+    sudo hub/deploy/install.sh --domain svr.example.org --station-ip 198.51.100.7
 
 It creates the station key and the certificate of the app if they are missing and says where they are.
 Without a certificate for the name it first sets up port 80 only and names the `certbot` command to run;

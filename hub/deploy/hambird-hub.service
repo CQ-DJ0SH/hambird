@@ -9,7 +9,6 @@ WorkingDirectory=/opt/hambird-hub
 # HAMBIRD_HUB_STATION_KEY=... ; readable by root only
 EnvironmentFile=/etc/hambird-hub.env
 Environment=HAMBIRD_HUB_DB=/var/lib/hambird-hub/hub.db
-Environment=HAMBIRD_HUB_CALLSIGNS=/var/lib/hambird-hub/callsigns.txt
 # Behind the web server on the same machine; no access log, so no addresses are kept
 ExecStart=/opt/hambird-hub/.venv/bin/uvicorn hambird_hub.app:app --host 127.0.0.1 --port 8470 --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-access-log --no-server-header --ws-max-size 8192
 Restart=always

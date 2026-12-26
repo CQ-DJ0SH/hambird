@@ -1,17 +1,17 @@
 import base64
 import json
 import os
+import queue
+import threading
 import tempfile
 import time
 import unittest
 
 os.environ["HAMBIRD_HUB_DB"] = os.path.join(tempfile.mkdtemp(), "hub.db")
 os.environ["HAMBIRD_HUB_STATION_KEY"] = "test-key"
-os.environ["HAMBIRD_HUB_CALLSIGNS"] = os.path.join(tempfile.mkdtemp(), "callsigns.txt")
 
-LISTED = "DJ0SH\tJörg\nDL9OTH\tAnna\nDL1LIM\nDL2MAX\nDL3GONE\tUwe\ndl4list\tKai-Uwe\n"
-with open(os.environ["HAMBIRD_HUB_CALLSIGNS"], "w", encoding="utf-8") as _f:
-    _f.write(LISTED)
+# what the station's register holds; the hub has none and asks the station
+LISTED = {"DJ0SH": "Jörg", "DL9OTH": "Anna", "DL1LIM": "", "DL2MAX": "", "DL3GONE": "Uwe", "DL4LIST": "Kai-Uwe"}
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -34,8 +34,41 @@ class HubTest(unittest.TestCase):
     def setUp(self):
         hub.register_log.clear()
 
+    def post_register(self, call, answer=lambda call: {"known": call in LISTED, "name": LISTED.get(call, "")}):
+        """Registers while a station is connected that answers the hub's question about the call sign."""
+        got = []
+        with self.c.websocket_connect("/ws/station", headers=KEY) as st:
+            st.receive_json()
+            asking = threading.Thread(target=lambda: got.append(self.c.post("/api/register", json={"call": call})))
+            asking.start()
+            while asking.is_alive():
+                if got:
+                    break
+                try:
+                    m = self.inbox(st)
+                except queue.Empty:
+                    continue
+                if m.get("t") == "lookup" and answer:
+                    st.send_json({"t": "lookup", "id": m["id"], **answer(m["call"])})
+            asking.join()
+        return got[0]
+
+    def inbox(self, ws, wait=0.05):
+        """The next message on a test socket, or queue.Empty: receive_json alone would block for good."""
+        if not hasattr(ws, "box"):
+            ws.box = queue.Queue()
+
+            def read():
+                try:
+                    while True:
+                        ws.box.put(ws.receive_json())
+                except Exception:  # noqa: BLE001 - socket closed
+                    pass
+            threading.Thread(target=read, daemon=True).start()
+        return ws.box.get(timeout=wait)
+
     def register(self, call):
-        r = self.c.post("/api/register", json={"call": call})
+        r = self.post_register(call)
         self.assertEqual(r.status_code, 201, r.text)
         return r.json()["token"]
 
@@ -53,12 +86,12 @@ class HubTest(unittest.TestCase):
         for _ in range(hub.REGISTER_PER_HOUR):
             self.register("DL1LIM")[:0]
             hub.store.db.execute("DELETE FROM devices WHERE call='DL1LIM'")
-        self.assertEqual(self.c.post("/api/register", json={"call": "DL1LIM"}).status_code, 429)
+        self.assertEqual(self.post_register("DL1LIM").status_code, 429)
 
     def test_devices_per_call_sign_are_limited(self):
         for _ in range(5):
             self.register("DL2MAX")
-        self.assertEqual(self.c.post("/api/register", json={"call": "DL2MAX"}).status_code, 409)
+        self.assertEqual(self.post_register("DL2MAX").status_code, 409)
 
     def test_station_needs_the_key(self):
         for headers in ({}, {"Authorization": "Bearer wrong"}):
@@ -93,17 +126,16 @@ class HubTest(unittest.TestCase):
                 st.send_json({"t": "heard", "list": [{"call": "DL1ABC", "last": 5.0, "cls": "E"}, {"call": "DJ0SH", "last": 4.0, "cls": "X"}]})
                 heard = a.receive_json()["heard"]
                 self.assertEqual({k: heard[0][k] for k in ("call", "last", "conf", "cls")}, {"call": "DL1ABC", "last": 5.0, "conf": 0.0, "cls": "E"})
-                self.assertEqual(heard[0]["name"], hub.assigned.name("DL1ABC"))      # the first name, from the hub's own list
+                self.assertEqual(heard[0]["name"], "")          # the hub has no register: no name without the station's
                 self.assertEqual(heard[1]["cls"], "")           # only the classes there are
                 b.receive_json()
-                # a station whose operator allows full names sends one, and it is passed on
+                # the name the station sends is passed on, tidied
                 st.send_json({"t": "heard", "list": [{"call": "DL1ABC", "last": 5.0, "cls": "E", "name": "Anna  Full\tName"}]})
                 self.assertEqual(a.receive_json()["heard"][0]["name"], "Anna Full Name")
                 b.receive_json()
-                # without a name from the station the hub puts in the first name from its own list
                 st.send_json({"t": "call", "ts": 6.0, "target": "DJ0SH", "source": "DL1ABC", "conf": 0.87, "cls": "A"})
                 self.assertEqual(a.receive_json(), {"t": "call", "ts": 6.0, "target": "DJ0SH", "source": "DL1ABC",
-                                                    "source_name": hub.assigned.name("DL1ABC"), "conf": 0.87, "cls": "A"})
+                                                    "source_name": "", "conf": 0.87, "cls": "A"})
                 st.send_json({"t": "call", "ts": 6.5, "target": "DJ0SH", "source": "DL1ABC", "source_name": "Anna Full Name", "conf": 0.87, "cls": "A"})
                 self.assertEqual(a.receive_json()["source_name"], "Anna Full Name")
                 st.send_json({"t": "call", "ts": 7.0, "target": "DJ0SH", "source": "TEST", "source_name": "Dashboard", "test": True})
@@ -122,27 +154,29 @@ class HubTest(unittest.TestCase):
             a.send_json({"token": mine})
             self.assertEqual((lambda c: (c["source"], c["conf"]))(a.receive_json()["calls"][0]), ("DL1ABC", 0.87))
 
-    def test_only_call_signs_of_the_register_and_the_first_name_comes_back(self):
-        self.assertEqual(self.c.post("/api/register", json={"call": "DL5NOPE"}).status_code, 403)
-        r = self.c.post("/api/register", json={"call": "dl4list"})
+    def test_the_station_says_which_call_signs_exist_and_gives_the_name(self):
+        self.assertEqual(self.post_register("DL5NOPE").status_code, 403)
+        r = self.post_register("dl4list")
         self.assertEqual((r.status_code, r.json()["call"], r.json()["name"]), (201, "DL4LIST", "Kai-Uwe"))
-        with self.c.websocket_connect("/ws/app") as ws:
+        with self.c.websocket_connect("/ws/app") as ws:          # the name is kept for a registered call sign
             ws.send_json({"token": r.json()["token"]})
             self.assertEqual(ws.receive_json()["name"], "Kai-Uwe")
-        path = os.environ["HAMBIRD_HUB_CALLSIGNS"]
+        with self.c.websocket_connect("/ws/station", headers=KEY) as st:     # the station may change it
+            st.receive_json()
+            st.send_json({"t": "names", "names": {"DL4LIST": "Kai-Uwe Example", "DL5NOPE": "Nobody"}})
+            st.send_json({"t": "status"})
+            self.wait_for(lambda: hub.store.name("DL4LIST") == "Kai-Uwe Example")
+            self.assertEqual(hub.store.name("DL5NOPE"), "")       # only for registered call signs
+        # no station, a station without a register, or one that does not answer: nobody can register
+        self.assertEqual(self.c.post("/api/register", json={"call": "DJ0SH"}).status_code, 503)
+        self.assertEqual(self.post_register("DJ0SH", answer=lambda call: {}).status_code, 503)
+        real, hub.LOOKUP_S = hub.LOOKUP_S, 0.2
         try:
-            with open(path, "w", encoding="utf-8") as f:      # the call sign was given back
-                f.write("DJ0SH\tJörg\n")
-            os.utime(path, (1, 1))
-            with self.c.websocket_connect("/ws/app") as ws:
-                ws.send_json({"token": r.json()["token"]})
-                self.assertEqual(ws.receive_json(), {"t": "unknown"})
-            self.assertNotIn("DL4LIST", hub.store.subscribers())
-            os.remove(path)
-            self.assertEqual(self.c.post("/api/register", json={"call": "DJ0SH"}).status_code, 503)   # no list: nobody
+            self.assertEqual(self.post_register("DJ0SH", answer=None).status_code, 503)
         finally:
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(LISTED)
+            hub.LOOKUP_S = real
+        self.c.post("/api/unregister", json={"token": r.json()["token"]})
+        self.assertEqual(hub.store.name("DL4LIST"), "")           # gone with the registration
 
     def wait_for(self, done):
         for _ in range(100):

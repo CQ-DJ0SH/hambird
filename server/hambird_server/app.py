@@ -84,10 +84,10 @@ local_subscribers: set[str] = set()     # entered in the dashboard, kept on disk
 hub_subscribers: set[str] = set()       # registered through the app, sent by the hub
 REGISTER = Path(os.environ.get("HAMBIRD_CALLSIGNS", "/opt/tmv71-remote/models/rufzeichenliste.txt"))
 classes: dict[str, str] = {}            # call sign -> licence class (A, E or N), from the register
-names: dict[str, str] = {}              # call sign -> holder, from the register; stays on this machine
+names: dict[str, str] = {}              # call sign -> holder, from the register; see shown_name() for what leaves this machine
 names_mtime = 0.0
-# full_names: whether the name from the register goes to the hub and so to the apps; off, the hub puts in
-# the first name from its own list and the full name stays on this machine
+# full_names: whether the whole name from the register goes to the hub and so to the apps; off, only the
+# first name goes and the rest stays on this machine. The hub has no register of its own.
 settings: dict = {"full_names": False, "relays": {}}         # table from the dashboard: frequency in MHz (text) -> call sign of the repeater
 radio = {"frequency": ""}               # frequency the radio receives on, read from tmv71-remote
 FREQUENCY_RE = re.compile(r"^\d{2,4}\.\d{3,4}$")
@@ -196,7 +196,7 @@ def from_hub(calls) -> None:
     publish()
 
 
-uplink = Uplink(conn["hub_ws"], conn["hub_key"], from_hub)
+uplink = Uplink(conn["hub_ws"], conn["hub_key"], from_hub, lambda call: lookup(call))
 history = History()                     # recognitions and calls for the timeline, kept on disk
 clients: set[asyncio.Queue] = set()
 
@@ -244,9 +244,18 @@ def save_subscribers() -> None:
     (DATA / "subscribers.json").write_text(json.dumps(sorted(local_subscribers)))
 
 
-def full_name(call: str, key: str = "name") -> dict:
-    """The name from the register for the hub, only if the dashboard allows it; otherwise nothing is sent."""
-    return {key: names[call]} if settings["full_names"] and names.get(call) else {}
+def shown_name(call: str) -> str:
+    """The name the hub and the apps get for a call sign: the first name, or the whole name from the
+    register if the dashboard allows it."""
+    name = names.get(call, "")
+    return name if settings["full_names"] else name.split(" ")[0]
+
+
+def lookup(call: str) -> dict:
+    """Answer to the hub when somebody registers: whether the call sign is in the register. Without a
+    register nothing is said, and the hub turns the registration down for now."""
+    load_names()
+    return {"known": call in names or call in classes, "name": shown_name(call)} if names else {}
 
 
 def publish() -> None:
@@ -255,7 +264,8 @@ def publish() -> None:
                    "asr_ready": bool(source["asr_ready"]), "repeater": repeater(),
                    "frequency": radio["frequency"]},
                   [{"call": h["call"], "last": h["last"], "conf": round(h["conf"], 2), "cls": classes.get(h["call"], ""),
-                    **full_name(h["call"])} for h in msg["heard"]])
+                    "name": shown_name(h["call"])} for h in msg["heard"]],
+                  {c: shown_name(c) for c in sorted(hub_subscribers)})
     for q in list(clients):
         if q.full():
             q.get_nowait()
@@ -285,11 +295,9 @@ def take(r: Recognition) -> None:
             f.write(json.dumps(asdict(call)) + "\n")
         history.add_call(call.ts, call.target, call.source)
         log.info("call: %s from %s", call.target, call.source)
-        # without the switch in the dashboard no name goes to the hub: the register has the full name, and
-        # the hub adds the first name itself
         uplink.call({"ts": call.ts, "target": call.target, "source": call.source,
                      "conf": round(call.conf, 2), "cls": classes.get(call.source, ""),
-                     **full_name(call.source, "source_name")})
+                     "source_name": shown_name(call.source)})
     publish()
 
 
@@ -454,8 +462,8 @@ async def get_timeline(hours: int = 1) -> dict:
 
 @app.post("/api/privacy")
 async def set_privacy(req: Privacy) -> dict:
-    """Whether the full name from the register is passed on to the hub and the apps. Used at once for the
-    heard list and for the calls from now on; calls already delivered stay as they are."""
+    """Whether the whole name from the register is passed on to the hub and the apps, or the first name
+    only. Used at once for the heard list and for the calls from now on; calls already delivered stay."""
     settings["full_names"] = req.full_names
     (DATA / "settings.json").write_text(json.dumps(settings))
     publish()
