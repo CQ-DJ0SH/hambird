@@ -238,3 +238,48 @@ func groupHeard(_ log: [HeardEntry], dayOf: (Double) -> Int) -> [(day: Int, entr
 func localDay(_ ts: Double, zone: TimeZone = .current) -> Int {
     Int(((ts + Double(zone.secondsFromGMT(for: Date(timeIntervalSince1970: ts)))) / 86_400).rounded(.down))
 }
+
+/// A call sign on one of the two lists of the "Stations" tab, with the first name if it is known. The
+/// lists live on the phone only: "watch" also alerts when the station is merely heard, "silent" never alerts.
+struct Listed: Equatable {
+    var call: String
+    var name = ""
+}
+
+func listedToJson(_ list: [Listed]) -> String { string(list.map { ["call": $0.call, "name": $0.name] as Json }) }
+
+func listedFromJson(_ json: String) -> [Listed] {
+    objects(parse(json)).map { Listed(call: text($0, "call"), name: text($0, "name")) }.filter { !$0.call.isEmpty }
+}
+
+/// The list with this call sign on top; a name already known is kept when none is given.
+func withListed(_ list: [Listed], _ call: String, name: String = "") -> [Listed] {
+    [Listed(call: call, name: name.isEmpty ? list.first { $0.call == call }?.name ?? "" : name)] + list.filter { $0.call != call }
+}
+
+func withoutListed(_ list: [Listed], _ call: String) -> [Listed] { list.filter { $0.call != call } }
+
+/// Fills in the names the stations heard came with, where a list has none yet.
+func fillNames(_ list: [Listed], heard: [Heard]) -> [Listed] {
+    var names: [String: String] = [:]
+    for h in heard where !h.name.isEmpty && names[h.call] == nil { names[h.call] = h.name }
+    return list.map { $0.name.isEmpty ? Listed(call: $0.call, name: names[$0.call] ?? "") : $0 }
+}
+
+let heardAlertFreshS = 120.0       // older hearings were missed while offline: no alarm
+let heardAlertRepeatS = 900.0      // a station that keeps talking is announced once per quarter of an hour
+
+/// The stations heard that are to be announced now: on the watch list, not silent, heard just now and
+/// not announced within the last quarter of an hour. announced: call sign -> the hearing announced last.
+func heardToAnnounce(_ heard: [Heard], watch: Set<String>, silent: Set<String>, announced: [String: Double], now: Double) -> [Heard] {
+    heard.filter { watch.contains($0.call) && !silent.contains($0.call) && now - $0.last < heardAlertFreshS
+        && $0.last - (announced[$0.call] ?? 0) >= heardAlertRepeatS }
+}
+
+func timesToJson(_ times: [String: Double]) -> String {
+    (try? JSONSerialization.data(withJSONObject: times)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+}
+
+func timesFromJson(_ json: String) -> [String: Double] {
+    (parse(json) as? Json)?.compactMapValues { ($0 as? NSNumber)?.doubleValue } ?? [:]
+}

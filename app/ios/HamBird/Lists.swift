@@ -80,6 +80,99 @@ private struct CallSign: View {
     }
 }
 
+/// The bell of a station: orange when it is on the list "notify when heard", crossed out with the word
+/// "silent" when it is on the silent list, faint when it is on neither. A tap moves it one step on.
+private struct Bell: View {
+    @EnvironmentObject private var link: HubLink
+    let call: String
+    let name: String
+
+    var body: some View {
+        let watched = link.watched.contains(call), silent = link.muted.contains(call)
+        Button { link.cycleBell(call, name: name) } label: {
+            HStack(spacing: 4) {
+                Image(systemName: silent ? "bell.slash.fill" : "bell.fill").font(.system(size: 14))
+                    .foregroundStyle(watched ? Theme.accent : Theme.muted.opacity(silent ? 0.9 : 0.4))
+                if silent { Text(L("silent")).font(.system(size: 12)).foregroundStyle(Theme.muted) }
+            }
+            .padding(4).contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)       // in a list row only the bell itself reacts to the tap
+        .accessibilityLabel(L(watched ? "bell_on" : silent ? "bell_silent" : "bell_off"))
+    }
+}
+
+/// One of the two lists of the "Stations" tab: a field to add a call sign, and the entries with their names.
+private struct StationList: View {
+    @EnvironmentObject private var link: HubLink
+    let title: String
+    let text: String
+    let entries: [Listed]
+    let add: (String, String) -> Void
+    let remove: (String) -> Void
+    @State private var input = ""
+
+    private func enter() {
+        guard let call = normaliseCallSign(input) else { return }
+        let name = link.knownName(call)
+        add(call, name)
+        if name.isEmpty { link.fetchName(call) }      // the first name comes from the register, via the hub
+        input = ""
+    }
+
+    var body: some View {
+        Block(title: L(title)) {
+            Text(L(text)).font(.system(size: 14)).foregroundStyle(Theme.muted)
+            HStack(spacing: 10) {
+                TextField(L("station_callsign"), text: $input)
+                    .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                    .textFieldStyle(.roundedBorder).font(.system(size: 18, design: .monospaced))
+                    .submitLabel(.done).onSubmit(enter)
+                    .onChange(of: input) { _, new in input = String(new.uppercased().prefix(9)) }
+                Button(L("station_add"), action: enter).buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+                    .disabled(normaliseCallSign(input) == nil)
+            }
+            if entries.isEmpty { Text(L("station_none")).font(.system(size: 13)).foregroundStyle(Theme.muted) }
+            ForEach(entries, id: \.call) { e in
+                HStack(spacing: 10) {
+                    Avatar(call: e.call)
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) {
+                            Text(shownCall(e.call)).font(.system(size: 19, weight: .bold, design: .monospaced))
+                            Bell(call: e.call, name: e.name)
+                        }
+                        if !e.name.isEmpty { Text(e.name).font(.system(size: 14)).foregroundStyle(Theme.muted).lineLimit(1) }
+                    }
+                    Spacer()
+                    Button { remove(e.call) } label: { Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).padding(8) }
+                        .buttonStyle(.borderless).tint(Theme.muted).accessibilityLabel(L("station_remove", shownCall(e.call)))
+                }
+            }
+        }
+    }
+}
+
+/// The tab with the two lists the user keeps on the phone: stations that also alert when they are merely
+/// heard, and stations that never alert.
+struct StationsView: View {
+    @EnvironmentObject private var link: HubLink
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                StationList(title: "watch_title", text: "watch_text", entries: link.watch,
+                            add: { link.setWatched($0, true, name: $1) }, remove: { link.setWatched($0, false) })
+                StationList(title: "silent_title", text: "silent_text", entries: link.silent,
+                            add: { link.setSilent($0, true, name: $1) }, remove: { link.setSilent($0, false) })
+                Text(L("stations_note")).font(.system(size: 12)).foregroundStyle(Theme.muted).padding(.horizontal, 4)
+            }
+            .padding(16)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .background(Theme.background)
+    }
+}
+
 /// A row of a list as a card; with `edge` it carries a bell in the orange of the pager (a test call).
 private struct Card<Content: View>: View {
     var edge = false
@@ -158,8 +251,10 @@ struct CallsView: View {
                                         } else {
                                             HStack(spacing: 8) {
                                                 CallSign(call: c.source)
-                                                // the bell says that this was a call for you, the one you were notified of
-                                                Image(systemName: "bell.fill").font(.system(size: 14)).foregroundStyle(Theme.accent).accessibilityHidden(true)
+                                                // the bell says that this was a call for you, the one you were notified of;
+                                                // a caller on the silent list did not alert: the crossed-out bell says so
+                                                if link.muted.contains(c.source) { Bell(call: c.source, name: c.sourceName) }
+                                                else { Image(systemName: "bell.fill").font(.system(size: 14)).foregroundStyle(Theme.accent).accessibilityHidden(true) }
                                                 Times(count: group.count)
                                             }
                                             if !c.cls.isEmpty || !c.sourceName.isEmpty {
@@ -205,6 +300,7 @@ struct HeardView: View {
                                         HStack(spacing: 8) {
                                             CallSign(call: entry.call)
                                             Times(count: entry.count)
+                                            if entry.call != link.callSign { Bell(call: entry.call, name: entry.name) }
                                         }
                                         if !entry.cls.isEmpty || !entry.name.isEmpty {
                                             HStack(spacing: 8) {

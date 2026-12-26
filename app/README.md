@@ -24,6 +24,12 @@ Kotlin with Jetpack Compose, Android 8.0 or later. German and English, light and
   one caller on a day are one row with a count. Each row shows how sure the recognition was. Swipe removes
   a row, a button the whole list.
 - **Heard:** the call signs the station recognised, kept the same way: per day, counted, removable.
+- **Stations:** two lists kept on the phone only. Call signs under "Notify when heard" alert as soon as the
+  station hears them on the repeater, at most once per station in a quarter of an hour; call signs under
+  "Silent" never alert, not even when they call you (the call is still listed). When a call sign is added the
+  first name is filled in: from the stations heard, else by asking the hub once. In the list of stations
+  heard every row has a bell: faint (on no list), orange (notify when heard), crossed out with "silent";
+  a tap moves it one step on.
 - **Info:** author, what the app does with data, where the first name comes from, and an update check that
   asks GitHub for the newest release only when its button is tapped. Releases of the app carry a tag `app-v…`.
 - **Language:** English by default, German on a German phone; on Android 13 and later it can be set in the app.
@@ -63,6 +69,8 @@ The interface to the hub is the same for both. What differs:
   notification with a fixed text and no call sign; the app shows who called once it is opened. This can be
   switched off in the app, then calls only arrive while it is open. Push needs an Apple developer account:
   a team for signing the app and a key for the hub, see [the hub](../hub/README.md#push-for-iphones).
+- **Stations:** the two lists work while the app is open. The hub does not know them, so a station heard does
+  not alert a closed app, and the push for a call also arrives when the caller is on the silent list.
 - **Update:** no update check in the app; iOS installs updates itself.
 - **Language:** follows the iPhone; iOS can set a language for the app alone in its settings.
 - **Certificate:** the same `app_cert.p12` as in the Android app, in `ios/HamBird/`. The one for

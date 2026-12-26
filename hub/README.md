@@ -8,6 +8,9 @@ with the [app](../app) and gives the website its numbers.
 - **App:** registers a call sign with `POST /api/register` and receives a token. It keeps `/ws/app` open,
   sends the token as its first message and is told about calls for its call sign, including those of the
   last 24 hours it missed.
+  For the two lists the user keeps on the phone the app can ask for the name that goes with a call sign
+  (`POST /api/name` with its token and `call`): the hub passes the question to the station and keeps nothing.
+  A registered call sign may ask 60 times an hour.
 - **Website:** `GET /api/status` returns whether the station is online and listening, and three counts:
   call signs heard, call signs registered, calls triggered. No call signs.
 

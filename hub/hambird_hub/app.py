@@ -42,6 +42,7 @@ STATION_KEY = os.environ.get("HAMBIRD_HUB_STATION_KEY", "")
 ORIGINS = [o for o in os.environ.get("HAMBIRD_HUB_ORIGINS", "https://hambird.de,https://www.hambird.de").split(",") if o]
 
 REGISTER_PER_HOUR = 10        # registrations per address
+NAMES_PER_HOUR = 60           # names a registered call sign may ask for, for the lists of its app
 APP_SOCKETS_PER_IP = 20
 APP_SOCKETS_MAX = 3000
 KEEPALIVE_S = 25
@@ -213,6 +214,38 @@ async def unregister(req: Token) -> dict:
         await to_station({"t": "subscribers", "calls": store.subscribers()})
         tell_presence()
     return {"removed": removed}
+
+
+class NameOf(BaseModel):
+    token: str = Field(max_length=100)
+    call: str = Field(max_length=16)
+
+
+name_log: dict[str, deque] = defaultdict(deque)       # call sign of the asking app -> times of its questions
+
+
+@app.post("/api/name")
+async def name_of(req: NameOf) -> dict:
+    """A registered app asks for the name that goes with a call sign, for the lists the user keeps on the
+    phone. The answer comes from the station, as for a registration, and is not stored here; the name is the
+    one the station also sends with the stations heard."""
+    now = time.time()
+    owner = store.device(req.token, now)
+    if not owner:
+        raise HTTPException(404, "not registered")
+    call = req.call.upper().strip()
+    if not is_call(call):
+        raise HTTPException(400, "not a call sign")
+    recent = name_log[owner]
+    while recent and recent[0] < now - 3600:
+        recent.popleft()
+    if len(recent) >= NAMES_PER_HOUR:
+        raise HTTPException(429, "too many questions, try again later")
+    recent.append(now)
+    found = await station.lookup(call)
+    if not found or not isinstance(found.get("known"), bool):
+        raise HTTPException(503, "the register of call signs is not available")
+    return {"call": call, "known": found["known"], "name": sent_name(found.get("name")) if found["known"] else ""}
 
 
 # ---- push for iPhones ---------------------------------------------------------------------------

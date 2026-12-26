@@ -134,4 +134,26 @@ class ModelTest {
         assertFalse(isNewer("0.2", "0.2"))
         assertFalse(isNewer("0.1", "0.2"))
     }
+
+    @Test fun listsKeepNamesAndHaveNoDoubles() {
+        var list = withListed(emptyList(), "DO1YM", "Yvonne")
+        list = withListed(list, "DL1ABC")
+        list = withListed(list, "DO1YM")                       // again, without a name: the known one stays
+        assertEquals(listOf(Listed("DO1YM", "Yvonne"), Listed("DL1ABC", "")), list)
+        assertEquals(list, listedFromJson(listedToJson(list)))
+        assertEquals(listOf(Listed("DO1YM", "Yvonne"), Listed("DL1ABC", "Max")), fillNames(list, listOf(Heard("DL1ABC", 1.0, name = "Max"), Heard("DO1YM", 1.0, name = "Other"))))
+        assertEquals(listOf(Listed("DL1ABC", "")), withoutListed(list, "DO1YM"))
+        assertEquals(emptyList<Listed>(), listedFromJson("broken"))
+    }
+
+    @Test fun watchedStationsAreAnnouncedWhenHeardButNotTheSilentOnes() {
+        val heard = listOf(Heard("DO1YM", 1000.0), Heard("DL1ABC", 1000.0), Heard("DK5XYZ", 1000.0), Heard("DG3TUV", 700.0))
+        val watch = setOf("DO1YM", "DL1ABC", "DG3TUV")
+        // DL1ABC is silent, DK5XYZ is not watched, DG3TUV was heard too long ago
+        assertEquals(listOf("DO1YM"), heardToAnnounce(heard, watch, setOf("DL1ABC"), emptyMap(), 1010.0).map { it.call })
+        // announced ten minutes ago: not again; a quarter of an hour ago: again
+        assertEquals(emptyList<Heard>(), heardToAnnounce(heard, watch, setOf("DL1ABC"), mapOf("DO1YM" to 400.0), 1010.0))
+        assertEquals(listOf("DO1YM"), heardToAnnounce(heard, watch, setOf("DL1ABC"), mapOf("DO1YM" to 100.0), 1010.0).map { it.call })
+        assertEquals(mapOf("DO1YM" to 1000.0), timesFromJson(timesToJson(mapOf("DO1YM" to 1000.0))))
+    }
 }

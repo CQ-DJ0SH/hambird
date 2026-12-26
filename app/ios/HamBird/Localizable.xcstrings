@@ -1055,6 +1055,295 @@
         }
       }
     },
+    "tab_stations": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stations"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stationen"
+          }
+        }
+      }
+    },
+    "watch_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notify when heard"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benachrichtigen, wenn gehört"
+          }
+        }
+      }
+    },
+    "watch_text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These stations alert you as soon as they are heard on the repeater, not only when they call you. At most one alert per station in a quarter of an hour. On the iPhone this works while the app is open."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Stationen melden sich, sobald sie auf dem Relais gehört werden, nicht erst bei einem Ruf an dich. Höchstens eine Meldung je Station in einer Viertelstunde. Auf dem iPhone geht das, solange die App geöffnet ist."
+          }
+        }
+      }
+    },
+    "silent_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silent"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stumm"
+          }
+        }
+      }
+    },
+    "silent_text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These stations do not alert you while the app is open, not even when they call you. Their calls are still listed. While the app is closed, a call still arrives through Apple: the server does not know this list."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Stationen lösen bei geöffneter App keine Benachrichtigung aus, auch nicht bei einem Ruf an dich. Ihre Rufe stehen trotzdem in der Liste. Bei geschlossener App kommt ein Ruf weiterhin über Apple an: der Server kennt diese Liste nicht."
+          }
+        }
+      }
+    },
+    "stations_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Both lists stay on this phone. To add the first name, the app asks the HamBird server once for the name that goes with the call sign."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beide Listen bleiben auf diesem Telefon. Für den Vornamen fragt die App den HamBird-Server einmal nach dem Namen zum Rufzeichen."
+          }
+        }
+      }
+    },
+    "station_callsign": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Call sign"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rufzeichen"
+          }
+        }
+      }
+    },
+    "station_add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eintragen"
+          }
+        }
+      }
+    },
+    "station_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No station yet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Station."
+          }
+        }
+      }
+    },
+    "station_remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ entfernen"
+          }
+        }
+      }
+    },
+    "silent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "silent"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stumm"
+          }
+        }
+      }
+    },
+    "bell_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifies when heard. Tap to silence."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benachrichtigt, wenn gehört. Antippen schaltet stumm."
+          }
+        }
+      }
+    },
+    "bell_silent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silent. Tap to remove from the list."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stumm. Antippen nimmt die Station aus der Liste."
+          }
+        }
+      }
+    },
+    "bell_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to be notified when this station is heard."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antippen, um benachrichtigt zu werden, wenn diese Station gehört wird."
+          }
+        }
+      }
+    },
+    "heard_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ heard"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ gehört"
+          }
+        }
+      }
+    },
+    "heard_text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heard via the repeater"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über das Relais gehört"
+          }
+        }
+      }
+    },
+    "heard_text_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heard on %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehört auf %@"
+          }
+        }
+      }
+    },
     "tab_info": {
       "extractionState": "manual",
       "localizations": {

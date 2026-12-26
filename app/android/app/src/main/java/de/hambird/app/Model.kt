@@ -176,3 +176,42 @@ fun isNewer(candidate: String, installed: String): Boolean {
     }
     return false
 }
+
+/** A call sign on one of the two lists of the "Notify" tab, with the first name if it is known. The
+ *  lists live on the phone only: "watch" also alerts when the station is merely heard, "silent" never alerts. */
+data class Listed(val call: String, val name: String = "")
+
+fun listedToJson(list: List<Listed>): String = JSONArray().apply {
+    list.forEach { put(JSONObject().put("call", it.call).put("name", it.name)) }
+}.toString()
+
+fun listedFromJson(json: String): List<Listed> = try {
+    list(JSONArray(json)) { Listed(it.optString("call"), it.optString("name")) }.filter { it.call.isNotEmpty() }
+} catch (e: Exception) { emptyList() }
+
+/** The list with this call sign on top; a name already known is kept when none is given. */
+fun withListed(list: List<Listed>, call: String, name: String = ""): List<Listed> =
+    listOf(Listed(call, name.ifEmpty { list.firstOrNull { it.call == call }?.name ?: "" })) + list.filter { it.call != call }
+
+fun withoutListed(list: List<Listed>, call: String): List<Listed> = list.filter { it.call != call }
+
+/** Fills in the names the stations heard came with, where a list has none yet. */
+fun fillNames(list: List<Listed>, heard: List<Heard>): List<Listed> {
+    val names = heard.filter { it.name.isNotEmpty() }.associate { it.call to it.name }
+    return list.map { if (it.name.isEmpty() && it.call in names) it.copy(name = names.getValue(it.call)) else it }
+}
+
+const val HEARD_ALERT_FRESH_S = 120.0       // older hearings were missed while offline: no alarm
+const val HEARD_ALERT_REPEAT_S = 900.0      // a station that keeps talking is announced once per quarter of an hour
+
+/** The stations heard that are to be announced now: on the watch list, not silent, heard just now and
+ *  not announced within the last quarter of an hour. announced: call sign -> the hearing announced last. */
+fun heardToAnnounce(heard: List<Heard>, watch: Set<String>, silent: Set<String>, announced: Map<String, Double>, now: Double): List<Heard> =
+    heard.filter { it.call in watch && it.call !in silent && now - it.last < HEARD_ALERT_FRESH_S &&
+        it.last - (announced[it.call] ?: 0.0) >= HEARD_ALERT_REPEAT_S }
+
+fun timesToJson(times: Map<String, Double>): String = JSONObject().apply { times.forEach { (k, v) -> put(k, v) } }.toString()
+
+fun timesFromJson(json: String): Map<String, Double> = try {
+    JSONObject(json).let { o -> o.keys().asSequence().associateWith { o.optDouble(it, 0.0) } }
+} catch (e: Exception) { emptyMap() }

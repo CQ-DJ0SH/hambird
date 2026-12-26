@@ -36,10 +36,14 @@ class HubTest(unittest.TestCase):
 
     def post_register(self, call, answer=lambda call: {"known": call in LISTED, "name": LISTED.get(call, "")}):
         """Registers while a station is connected that answers the hub's question about the call sign."""
+        return self.post_asking("/api/register", {"call": call}, answer)
+
+    def post_asking(self, path, body, answer=lambda call: {"known": call in LISTED, "name": LISTED.get(call, "")}):
+        """A request for which the hub asks the station about a call sign; the test plays the station."""
         got = []
         with self.c.websocket_connect("/ws/station", headers=KEY) as st:
             st.receive_json()
-            asking = threading.Thread(target=lambda: got.append(self.c.post("/api/register", json={"call": call})))
+            asking = threading.Thread(target=lambda: got.append(self.c.post(path, json=body)))
             asking.start()
             while asking.is_alive():
                 if got:
@@ -196,6 +200,20 @@ class HubTest(unittest.TestCase):
                 return
             time.sleep(0.02)
         self.fail("nothing happened")
+
+    def test_a_registered_app_can_ask_for_the_name_of_a_call_sign(self):
+        token = self.register("DJ0SH")
+        r = self.post_asking("/api/name", {"token": token, "call": "dl9oth"})
+        self.assertEqual((r.status_code, r.json()), (200, {"call": "DL9OTH", "known": True, "name": "Anna"}))
+        r = self.post_asking("/api/name", {"token": token, "call": "DL5NONE"})
+        self.assertEqual(r.json(), {"call": "DL5NONE", "known": False, "name": ""})
+        self.assertIsNone(hub.store.name("DL9OTH") or None)                       # asked for, not kept
+        self.assertEqual(self.c.post("/api/name", json={"token": "x" * 20, "call": "DL9OTH"}).status_code, 404)
+        self.assertEqual(self.c.post("/api/name", json={"token": token, "call": "not a call"}).status_code, 400)
+        self.assertEqual(self.c.post("/api/name", json={"token": token, "call": "DL9OTH"}).status_code, 503)   # no station
+        hub.name_log["DJ0SH"].extend([time.time()] * hub.NAMES_PER_HOUR)
+        self.assertEqual(self.c.post("/api/name", json={"token": token, "call": "DL9OTH"}).status_code, 429)
+        hub.name_log.clear()
 
     def test_push_reaches_an_iphone_whose_app_is_not_connected(self):
         token = self.register("DL4LIST")

@@ -30,6 +30,15 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         center.add(UNNotificationRequest(identifier: c.source, content: content, trigger: nil))
     }
 
+    /// A station on the watch list was heard. One notification per station; a later hearing replaces it.
+    func heard(_ h: Heard, repeater: String) {
+        let content = UNMutableNotificationContent()
+        content.title = L("heard_title", h.name.isEmpty ? shownCall(h.call) : "\(shownCall(h.call)) (\(h.name))")
+        content.body = repeater.isEmpty ? L("heard_text") : L("heard_text_on", shownCall(repeater))
+        content.sound = .default
+        center.add(UNNotificationRequest(identifier: "heard-" + h.call, content: content, trigger: nil))
+    }
+
     /// Show the banner also while the app is in front: that is when calls arrive.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) {

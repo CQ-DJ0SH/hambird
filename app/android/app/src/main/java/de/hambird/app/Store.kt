@@ -49,5 +49,17 @@ class Store(context: Context) {
         get() = Double.fromBits(p.getLong("heard_cleared_until", 0.0.toBits()))
         set(v) = p.edit().putLong("heard_cleared_until", v.toBits()).apply()
 
+    /** The two lists of the "Notify" tab; they stay when the registration changes. */
+    var watch: List<Listed>
+        get() = listedFromJson(p.getString("watch", "[]") ?: "[]")
+        set(v) = p.edit().putString("watch", listedToJson(v)).apply()
+    var silent: List<Listed>
+        get() = listedFromJson(p.getString("silent", "[]") ?: "[]")
+        set(v) = p.edit().putString("silent", listedToJson(v)).apply()
+    /** For the watched stations the hearing that was announced last, so it is not announced again at once. */
+    var heardAnnounced: Map<String, Double>
+        get() = timesFromJson(p.getString("heard_announced", "{}") ?: "{}")
+        set(v) = p.edit().putString("heard_announced", timesToJson(v)).apply()
+
     val registered get() = token.isNotEmpty() && callSign.isNotEmpty()
 }

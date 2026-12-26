@@ -99,4 +99,27 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(log.first?.cls, "E")
         XCTAssertEqual(heardFromJson(heardToJson(log)).first?.cls, "E")
     }
+
+    func testListsKeepNamesAndHaveNoDoubles() {
+        var list = withListed([], "DO1YM", name: "Yvonne")
+        list = withListed(list, "DL1ABC")
+        list = withListed(list, "DO1YM")                       // again, without a name: the known one stays
+        XCTAssertEqual(list, [Listed(call: "DO1YM", name: "Yvonne"), Listed(call: "DL1ABC")])
+        XCTAssertEqual(listedFromJson(listedToJson(list)), list)
+        XCTAssertEqual(fillNames(list, heard: [Heard(call: "DL1ABC", last: 1, name: "Max"), Heard(call: "DO1YM", last: 1, name: "Other")]),
+                       [Listed(call: "DO1YM", name: "Yvonne"), Listed(call: "DL1ABC", name: "Max")])
+        XCTAssertEqual(withoutListed(list, "DO1YM"), [Listed(call: "DL1ABC")])
+        XCTAssertEqual(listedFromJson("broken"), [])
+    }
+
+    func testWatchedStationsAreAnnouncedWhenHeardButNotTheSilentOnes() {
+        let heard = [Heard(call: "DO1YM", last: 1000), Heard(call: "DL1ABC", last: 1000), Heard(call: "DK5XYZ", last: 1000), Heard(call: "DG3TUV", last: 700)]
+        let watch: Set = ["DO1YM", "DL1ABC", "DG3TUV"]
+        // DL1ABC is silent, DK5XYZ is not watched, DG3TUV was heard too long ago
+        XCTAssertEqual(heardToAnnounce(heard, watch: watch, silent: ["DL1ABC"], announced: [:], now: 1010).map(\.call), ["DO1YM"])
+        // announced ten minutes ago: not again; a quarter of an hour ago: again
+        XCTAssertEqual(heardToAnnounce(heard, watch: watch, silent: ["DL1ABC"], announced: ["DO1YM": 400], now: 1010), [])
+        XCTAssertEqual(heardToAnnounce(heard, watch: watch, silent: ["DL1ABC"], announced: ["DO1YM": 100], now: 1010).map(\.call), ["DO1YM"])
+        XCTAssertEqual(timesFromJson(timesToJson(["DO1YM": 1000])), ["DO1YM": 1000])
+    }
 }

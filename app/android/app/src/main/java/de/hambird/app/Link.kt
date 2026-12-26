@@ -25,6 +25,12 @@ import java.util.concurrent.TimeUnit
 
 enum class LinkState { IDLE, CONNECTING, CONNECTED, OFFLINE }
 
+/** The two lists of the "Notify" tab as the screens show them. */
+data class AlertLists(val watch: List<Listed> = emptyList(), val silent: List<Listed> = emptyList()) {
+    val watched get() = watch.map { it.call }.toSet()
+    val muted get() = silent.map { it.call }.toSet()
+}
+
 data class UiState(val link: LinkState = LinkState.IDLE, val feed: Feed = Feed(), val heardLog: List<HeardEntry> = emptyList())
 
 /** The local day a time falls on, as a number that grows by one each day. */
@@ -65,6 +71,52 @@ object Link {
     private val json = "application/json".toMediaType()
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
+
+    private val _lists = MutableStateFlow(AlertLists())
+    val lists: StateFlow<AlertLists> = _lists
+
+    private fun saveLists(context: Context, next: AlertLists) {
+        val store = Store(context)
+        store.watch = next.watch; store.silent = next.silent
+        _lists.value = next
+    }
+
+    /** Puts a call sign on the watch list ("notify when heard") or takes it off. A call sign is on one
+     *  list at most: going onto one takes it off the other. */
+    fun setWatched(context: Context, call: String, on: Boolean, name: String = "") = _lists.value.let { l ->
+        saveLists(context, if (on) AlertLists(withListed(l.watch, call, name.ifEmpty { l.silent.firstOrNull { it.call == call }?.name ?: "" }), withoutListed(l.silent, call))
+            else l.copy(watch = withoutListed(l.watch, call)))
+    }
+
+    /** Puts a call sign on the silent list (never notify) or takes it off. */
+    fun setSilent(context: Context, call: String, on: Boolean, name: String = "") = _lists.value.let { l ->
+        saveLists(context, if (on) AlertLists(withoutListed(l.watch, call), withListed(l.silent, call, name.ifEmpty { l.watch.firstOrNull { it.call == call }?.name ?: "" }))
+            else l.copy(silent = withoutListed(l.silent, call)))
+    }
+
+    /** The bell in the list of stations heard: no list -> notify when heard -> silent -> no list. */
+    fun cycleBell(context: Context, call: String, name: String) = when (call) {
+        in _lists.value.watched -> setSilent(context, call, true, name)
+        in _lists.value.muted -> setSilent(context, call, false)
+        else -> setWatched(context, call, true, name)
+    }
+
+    /** The name the app already has for a call sign, from the stations heard and the calls. */
+    fun knownName(call: String): String = _state.value.heardLog.firstOrNull { it.call == call && it.name.isNotEmpty() }?.name
+        ?: _state.value.feed.calls.firstOrNull { it.source == call && it.sourceName.isNotEmpty() }?.sourceName ?: ""
+
+    /** Asks the hub for the name that goes with a call sign and writes it into the lists. The hub asks
+     *  the station's register and keeps nothing. No answer: the entry stays without a name for now. */
+    fun fetchName(context: Context, call: String) {
+        val store = Store(context)
+        if (!store.registered) return
+        post(context, store.server, "/api/name", JSONObject().put("token", store.token).put("call", call)) { code, text ->
+            val name = if (code == 200) try { JSONObject(text).optString("name") } catch (e: Exception) { "" } else ""
+            if (name.isEmpty()) return@post
+            val fill = { list: List<Listed> -> list.map { if (it.call == call) it.copy(name = name) else it } }
+            saveLists(context, AlertLists(fill(_lists.value.watch), fill(_lists.value.silent)))
+        }
+    }
 
     private var socket: WebSocket? = null
     private var generation = 0
@@ -163,6 +215,7 @@ object Link {
         appContext = context.applicationContext
         val store = Store(context)
         stop()
+        _lists.value = AlertLists(store.watch, store.silent)
         if (store.registered && _state.value.feed.calls.isEmpty() && _state.value.heardLog.isEmpty())      // shown at once, before the hub answers
             _state.value = _state.value.copy(feed = _state.value.feed.copy(calls = store.calls), heardLog = store.heardLog)
         if (store.registered) open(store, ++generation)
@@ -220,13 +273,27 @@ object Link {
             s.heardLog = heardLog
         }
         _state.value = UiState(LinkState.CONNECTED, feed, heardLog)
+        val context = appContext ?: return
+        val now = System.currentTimeMillis() / 1000.0
+        val lists = _lists.value
+        if (event is Event.Hello || event is Event.HeardList) {
+            // names the stations heard came with fill the gaps in the two lists
+            val named = AlertLists(fillNames(lists.watch, feed.heard), fillNames(lists.silent, feed.heard))
+            if (named != lists) saveLists(context, named)
+            // a watched station was heard: announce it, but not our own voice and not over and over
+            val announced = s.heardAnnounced
+            val due = heardToAnnounce(feed.heard, lists.watched - s.callSign, lists.muted, announced, now)
+            if (due.isNotEmpty()) {
+                s.heardAnnounced = (announced + due.associate { it.call to it.last }).filterKeys { it in lists.watched }
+                if (s.notify) due.forEach { Notifier.heard(context, it, feed.repeater) }
+            }
+        }
         val fresh = newCalls(feed.calls, s.lastSeen)
         if (fresh.isEmpty()) return
         s.lastSeen = fresh.last().ts
-        // Calls older than two minutes were missed while offline: listed in the app, but no alarm
-        val context = appContext ?: return
-        val now = System.currentTimeMillis() / 1000.0
-        if (s.notify) fresh.filter { now - it.ts < 120 }.forEach { Notifier.call(context, it) }
+        // Calls older than two minutes were missed while offline: listed in the app, but no alarm.
+        // A caller on the silent list is listed as well, without an alarm.
+        if (s.notify) fresh.filter { now - it.ts < 120 && it.source !in lists.muted }.forEach { Notifier.call(context, it) }
     }
 
     /** Asks GitHub for the newest release of the app. Runs only when the user asks for it; nothing

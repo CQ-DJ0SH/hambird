@@ -21,6 +21,11 @@ final class HubLink: NSObject, ObservableObject, URLSessionDelegate {
     @Published private(set) var callSign = ""
     @Published private(set) var name = ""
     @Published private(set) var registered = false
+    /// The two lists of the "Stations" tab: notify when heard, and never notify.
+    @Published private(set) var watch: [Listed] = []
+    @Published private(set) var silent: [Listed] = []
+    var watched: Set<String> { Set(watch.map(\.call)) }
+    var muted: Set<String> { Set(silent.map(\.call)) }
 
     private let store = Store()
     private var socket: URLSessionWebSocketTask?
@@ -41,7 +46,49 @@ final class HubLink: NSObject, ObservableObject, URLSessionDelegate {
 
     override init() {
         super.init()
+        watch = store.watch; silent = store.silent
         show()
+    }
+
+    private func saveLists(watch: [Listed], silent: [Listed]) {
+        store.watch = watch; store.silent = silent
+        self.watch = watch; self.silent = silent
+    }
+
+    /// Puts a call sign on the watch list ("notify when heard") or takes it off. A call sign is on one
+    /// list at most: going onto one takes it off the other.
+    func setWatched(_ call: String, _ on: Bool, name: String = "") {
+        if on { saveLists(watch: withListed(watch, call, name: name.isEmpty ? silent.first { $0.call == call }?.name ?? "" : name), silent: withoutListed(silent, call)) }
+        else { saveLists(watch: withoutListed(watch, call), silent: silent) }
+    }
+
+    /// Puts a call sign on the silent list (never notify) or takes it off.
+    func setSilent(_ call: String, _ on: Bool, name: String = "") {
+        if on { saveLists(watch: withoutListed(watch, call), silent: withListed(silent, call, name: name.isEmpty ? watch.first { $0.call == call }?.name ?? "" : name)) }
+        else { saveLists(watch: watch, silent: withoutListed(silent, call)) }
+    }
+
+    /// The bell in the list of stations heard: no list -> notify when heard -> silent -> no list.
+    func cycleBell(_ call: String, name: String) {
+        if watched.contains(call) { setSilent(call, true, name: name) }
+        else if muted.contains(call) { setSilent(call, false) }
+        else { setWatched(call, true, name: name) }
+    }
+
+    /// The name the app already has for a call sign, from the stations heard and the calls.
+    func knownName(_ call: String) -> String {
+        heardLog.first { $0.call == call && !$0.name.isEmpty }?.name ?? feed.calls.first { $0.source == call && !$0.sourceName.isEmpty }?.sourceName ?? ""
+    }
+
+    /// Asks the hub for the name that goes with a call sign and writes it into the lists. The hub asks
+    /// the station's register and keeps nothing. No answer: the entry stays without a name for now.
+    func fetchName(_ call: String) {
+        guard store.registered else { return }
+        post(store.server, "/api/name", ["token": store.token, "call": call]) { [self] code, answer in
+            guard code == 200, let name = answer["name"] as? String, !name.isEmpty else { return }
+            let fill = { (list: [Listed]) in list.map { $0.call == call ? Listed(call: call, name: name) : $0 } }
+            saveLists(watch: fill(watch), silent: fill(silent))
+        }
     }
 
     private func show() {
@@ -250,11 +297,24 @@ final class HubLink: NSObject, ObservableObject, URLSessionDelegate {
         }
         feed = next
         state = .connected
+        if isHello || isHeard {
+            // names the stations heard came with fill the gaps in the two lists
+            let named = (fillNames(watch, heard: next.heard), fillNames(silent, heard: next.heard))
+            if named.0 != watch || named.1 != silent { saveLists(watch: named.0, silent: named.1) }
+            // a watched station was heard: announce it, but not our own voice and not over and over
+            let announced = store.heardAnnounced
+            let due = heardToAnnounce(next.heard, watch: watched.subtracting([store.callSign]), silent: muted, announced: announced, now: now)
+            if !due.isEmpty {
+                store.heardAnnounced = announced.merging(due.map { ($0.call, $0.last) }) { $1 }.filter { watched.contains($0.key) }
+                if store.notify { due.forEach { Notifier.shared.heard($0, repeater: next.repeater) } }
+            }
+        }
         let fresh = newCalls(next.calls, lastSeen: store.lastSeen)
         guard let last = fresh.last else { return }
         store.lastSeen = last.ts
-        // Calls older than two minutes were missed while the app was closed: listed, but no alarm
-        if store.notify { fresh.filter { now - $0.ts < 120 }.forEach(Notifier.shared.call) }
+        // Calls older than two minutes were missed while the app was closed: listed, but no alarm.
+        // A caller on the silent list is listed as well, without an alarm.
+        if store.notify { fresh.filter { now - $0.ts < 120 && !muted.contains($0.source) }.forEach(Notifier.shared.call) }
     }
 
     private func retry(_ gen: Int) {

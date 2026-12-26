@@ -82,4 +82,21 @@
     <string name="info_source">Quelltext</string>
     <string name="info_nato_title">Nur im NATO-Alphabet</string>
     <string name="info_nato_text">Erkannt werden nur Rufzeichen, die im NATO-Alphabet gesprochen werden, zum Beispiel „Delta Juliett Null Sierra Hotel“. Ein nur als Buchstaben gesprochenes Rufzeichen löst keinen Ruf aus.</string>
+    <string name="tab_stations">Stationen</string>
+    <string name="watch_title">Benachrichtigen, wenn gehört</string>
+    <string name="watch_text">Diese Stationen melden sich, sobald sie auf dem Relais gehört werden, nicht erst bei einem Ruf an dich. Höchstens eine Meldung je Station in einer Viertelstunde.</string>
+    <string name="silent_title">Stumm</string>
+    <string name="silent_text">Diese Stationen lösen nie eine Benachrichtigung aus, auch nicht bei einem Ruf an dich. Ihre Rufe stehen trotzdem in der Liste.</string>
+    <string name="stations_note">Beide Listen bleiben auf diesem Telefon. Für den Vornamen fragt die App den HamBird-Server einmal nach dem Namen zum Rufzeichen.</string>
+    <string name="station_callsign">Rufzeichen</string>
+    <string name="station_add">Eintragen</string>
+    <string name="station_none">Noch keine Station.</string>
+    <string name="station_remove">%1$s entfernen</string>
+    <string name="silent">stumm</string>
+    <string name="bell_on">Benachrichtigt, wenn gehört. Antippen schaltet stumm.</string>
+    <string name="bell_silent">Stumm. Antippen nimmt die Station aus der Liste.</string>
+    <string name="bell_off">Antippen, um benachrichtigt zu werden, wenn diese Station gehört wird.</string>
+    <string name="heard_title">%1$s gehört</string>
+    <string name="heard_text">Über das Relais gehört</string>
+    <string name="heard_text_on">Gehört auf %1$s</string>
 </resources>

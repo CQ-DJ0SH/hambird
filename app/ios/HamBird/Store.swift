@@ -63,5 +63,20 @@ struct Store {
         nonmutating set { d.set(newValue, forKey: "heard_cleared_until") }
     }
 
+    /// The two lists of the "Stations" tab; they stay when the registration changes.
+    var watch: [Listed] {
+        get { listedFromJson(string("watch", "[]")) }
+        nonmutating set { d.set(listedToJson(newValue), forKey: "watch") }
+    }
+    var silent: [Listed] {
+        get { listedFromJson(string("silent", "[]")) }
+        nonmutating set { d.set(listedToJson(newValue), forKey: "silent") }
+    }
+    /// For the watched stations the hearing that was announced last, so it is not announced again at once.
+    var heardAnnounced: [String: Double] {
+        get { timesFromJson(string("heard_announced", "{}")) }
+        nonmutating set { d.set(timesToJson(newValue), forKey: "heard_announced") }
+    }
+
     var registered: Bool { !token.isEmpty && !callSign.isEmpty }
 }

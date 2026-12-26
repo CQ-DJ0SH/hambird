@@ -82,4 +82,21 @@
     <string name="info_source">Source code</string>
     <string name="info_nato_title">NATO alphabet only</string>
     <string name="info_nato_text">Only call signs spoken in the NATO alphabet are recognised, for example “Delta Juliett Zero Sierra Hotel”. A call sign spoken as plain letters does not trigger a call.</string>
+    <string name="tab_stations">Stations</string>
+    <string name="watch_title">Notify when heard</string>
+    <string name="watch_text">These stations alert you as soon as they are heard on the repeater, not only when they call you. At most one alert per station in a quarter of an hour.</string>
+    <string name="silent_title">Silent</string>
+    <string name="silent_text">These stations never alert you, not even when they call you. Their calls are still listed.</string>
+    <string name="stations_note">Both lists stay on this phone. To add the first name, the app asks the HamBird server once for the name that goes with the call sign.</string>
+    <string name="station_callsign">Call sign</string>
+    <string name="station_add">Add</string>
+    <string name="station_none">No station yet.</string>
+    <string name="station_remove">Remove %1$s</string>
+    <string name="silent">silent</string>
+    <string name="bell_on">Notifies when heard. Tap to silence.</string>
+    <string name="bell_silent">Silent. Tap to remove from the list.</string>
+    <string name="bell_off">Tap to be notified when this station is heard.</string>
+    <string name="heard_title">%1$s heard</string>
+    <string name="heard_text">Heard via the repeater</string>
+    <string name="heard_text_on">Heard on %1$s</string>
 </resources>

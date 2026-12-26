@@ -35,6 +35,22 @@ object Notifier {
         .setOngoing(true)
         .build()
 
+    /** A station on the watch list was heard. One notification per station; a later hearing replaces it. */
+    fun heard(context: Context, h: Heard, repeater: String) {
+        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val who = if (h.name.isNotEmpty()) "${shownCall(h.call)} (${h.name})" else shownCall(h.call)
+        val n = Notification.Builder(context, CHANNEL_CALLS)
+            .setSmallIcon(R.drawable.ic_chirp)
+            .setContentTitle(context.getString(R.string.heard_title, who))
+            .setContentText(if (repeater.isEmpty()) context.getString(R.string.heard_text) else context.getString(R.string.heard_text_on, shownCall(repeater)))
+            .setWhen((h.last * 1000).toLong())
+            .setShowWhen(true)
+            .setContentIntent(open(context))
+            .setAutoCancel(true)
+            .build()
+        context.getSystemService(NotificationManager::class.java).notify(("heard" + h.call).hashCode(), n)
+    }
+
     fun call(context: Context, c: Call) {
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val who = if (c.sourceName.isNotEmpty()) "${shownCall(c.source)} (${c.sourceName})" else shownCall(c.source)

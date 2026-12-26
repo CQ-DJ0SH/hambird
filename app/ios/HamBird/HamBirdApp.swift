@@ -71,12 +71,13 @@ struct ContentView: View {
             TabView(selection: $tab) {
                 CallsView().tabItem { Label(L("tab_calls"), systemImage: "bell.fill") }.tag(0)
                 HeardView().tabItem { Label(L("tab_heard"), systemImage: "list.bullet") }.tag(1)
-                SettingsView().tabItem { Label(L("tab_settings"), systemImage: "gearshape.fill") }.tag(2)
-                InfoView().tabItem { Label(L("tab_info"), systemImage: "info.circle.fill") }.tag(3)
+                StationsView().tabItem { Label(L("tab_stations"), systemImage: "person.fill") }.tag(2)
+                SettingsView().tabItem { Label(L("tab_settings"), systemImage: "gearshape.fill") }.tag(3)
+                InfoView().tabItem { Label(L("tab_info"), systemImage: "info.circle.fill") }.tag(4)
             }
         }
         .background(Theme.background)
-        .onAppear { if !link.registered { tab = 2 } }
+        .onAppear { if !link.registered { tab = 3 } }
     }
 }
 

@@ -21,10 +21,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -33,6 +37,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -46,11 +51,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
@@ -84,6 +92,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shadow
@@ -95,6 +104,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -140,35 +150,39 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun App() {
     val context = LocalContext.current
     val store = remember { Store(context) }
     val ui by Link.state.collectAsStateWithLifecycle()
-    var tab by rememberSaveable { mutableIntStateOf(if (store.registered) 0 else 2) }
+    var tab by rememberSaveable { mutableIntStateOf(if (store.registered) 0 else 3) }
 
     // Android 13 and later ask for the notification permission at run time
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     LaunchedEffect(Unit) { if (Build.VERSION.SDK_INT >= 33 && store.notify) ask.launch(Manifest.permission.POST_NOTIFICATIONS) }
 
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-        Column(Modifier.background(Header).statusBarsPadding().background(MaterialTheme.colorScheme.background)) {
+        // while the keyboard is open the page ends above it and the tab bar makes room for the page
+        val typing = WindowInsets.isImeVisible
+        Column(Modifier.background(Header).statusBarsPadding().background(MaterialTheme.colorScheme.background).imePadding()) {
             // read again whenever the link changes: registering and removing the registration both do that
             TopBar(ui, if (store.registered) store.callSign else "", store.name)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (tab) {
                     0 -> Calls(ui)
                     1 -> HeardList(ui)
-                    2 -> Settings(store, ui)
+                    2 -> Stations()
+                    3 -> Settings(store, ui)
                     else -> Info()
                 }
             }
             val tabs = listOf(R.string.tab_calls to Icons.Filled.Notifications, R.string.tab_heard to Icons.AutoMirrored.Filled.List,
-                R.string.tab_settings to Icons.Filled.Settings, R.string.tab_info to Icons.Filled.Info)
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                R.string.tab_stations to Icons.Filled.Person, R.string.tab_settings to Icons.Filled.Settings, R.string.tab_info to Icons.Filled.Info)
+            if (!typing) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 tabs.forEachIndexed { i, (title, icon) ->
                     NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = { Icon(icon, null) },
-                        label = { Text(stringResource(title), maxLines = 1, fontSize = 12.sp) },
+                        label = { Text(stringResource(title), maxLines = 1, softWrap = false, fontSize = 11.sp, letterSpacing = 0.sp) },      // five tabs: the longest title must fit
                         colors = NavigationBarItemDefaults.colors(indicatorColor = Accent.copy(alpha = 0.25f),
                             selectedIconColor = MaterialTheme.colorScheme.onSurface, selectedTextColor = MaterialTheme.colorScheme.onSurface,
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant, unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant))
@@ -314,6 +328,7 @@ private fun SwipeRow(onDelete: () -> Unit, content: @Composable () -> Unit) {
 @Composable
 private fun Calls(ui: UiState) {
     val context = LocalContext.current
+    val lists by Link.lists.collectAsStateWithLifecycle()
     val me = Store(context).callSign
     if (ui.link == LinkState.IDLE) return Empty(stringResource(R.string.no_callsign))
     val mine = ui.feed.calls
@@ -338,7 +353,9 @@ private fun Calls(ui: UiState) {
                                 if (c.test) Text(stringResource(R.string.test_title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                                 else CallSignText(c.source, size = 22)
                                 // the bell says that this was a call for you, the one you were notified of
-                                if (!c.test) Icon(Icons.Filled.Notifications, null, tint = Accent, modifier = Modifier.padding(start = 8.dp).size(18.dp))
+                                // a caller on the silent list did not alert: the crossed-out bell says so
+                                if (!c.test && c.source in lists.muted) Bell(c.source, c.sourceName, lists)
+                                else if (!c.test) Icon(Icons.Filled.Notifications, null, tint = Accent, modifier = Modifier.padding(start = 8.dp).size(18.dp))
                                 Times(g.count)
                             }
                             if (c.test) Text(stringResource(R.string.test_note), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
@@ -379,9 +396,92 @@ private fun LicenceClass(cls: String) {
     }
 }
 
+/** The bell of a station: orange when it is on the list "notify when heard", crossed out with the word
+ *  "silent" when it is on the silent list, faint when it is on neither. A tap moves it one step on. */
+@Composable
+private fun Bell(call: String, name: String, lists: AlertLists, showOff: Boolean = true) {
+    val context = LocalContext.current
+    val watched = call in lists.watched
+    val silent = call in lists.muted
+    if (!watched && !silent && !showOff) return
+    val grey = MaterialTheme.colorScheme.onSurfaceVariant
+    val label = stringResource(if (watched) R.string.bell_on else if (silent) R.string.bell_silent else R.string.bell_off)
+    Row(Modifier.padding(start = 6.dp).clip(RoundedCornerShape(50)).clickable { Link.cycleBell(context, call, name) }
+        .semantics { contentDescription = label }.padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.Notifications, null, tint = if (watched) Accent else grey.copy(alpha = if (silent) 0.8f else 0.35f), modifier = Modifier.size(18.dp))
+            if (silent) Box(Modifier.size(width = 22.dp, height = 2.dp).rotate(-45f).background(grey))
+        }
+        if (silent) Text(stringResource(R.string.silent), fontSize = 12.sp, color = grey, modifier = Modifier.padding(start = 4.dp))
+    }
+}
+
+/** One of the two lists of the "Stations" tab: a field to add a call sign, and the entries with their names. */
+@Composable
+private fun StationList(title: Int, text: Int, entries: List<Listed>, lists: AlertLists, add: (String, String) -> Unit, remove: (String) -> Unit) {
+    val context = LocalContext.current
+    var input by rememberSaveable { mutableStateOf("") }
+    val call = normaliseCallSign(input)
+    val enter = {
+        call?.let { c ->
+            val name = Link.knownName(c)
+            add(c, name)
+            if (name.isEmpty()) Link.fetchName(context, c)      // the first name comes from the register, via the hub
+            input = ""
+        }
+        Unit
+    }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(title), fontWeight = FontWeight.SemiBold)
+        Text(stringResource(text), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedTextField(input, { input = it.uppercase().take(9) }, label = { Text(stringResource(R.string.station_callsign)) },
+                singleLine = true, isError = input.isNotEmpty() && call == null,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { enter() }),
+                modifier = Modifier.weight(1f))
+            Button(enter, enabled = call != null, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.station_add)) }
+        }
+        if (entries.isEmpty()) Text(stringResource(R.string.station_none), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f), fontSize = 13.sp)
+        entries.forEach { e ->
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Avatar(e.call)
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CallSignText(e.call, size = 19)
+                        Bell(e.call, e.name, lists)
+                    }
+                    if (e.name.isNotEmpty()) Text(e.name, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                val label = stringResource(R.string.station_remove, shownCall(e.call))
+                Icon(Icons.Filled.Close, label, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clip(CircleShape).clickable { remove(e.call) }.padding(8.dp).size(20.dp))
+            }
+        }
+    }
+}
+
+/** The tab with the two lists the user keeps on the phone: stations that also alert when they are merely
+ *  heard, and stations that never alert. */
+@Composable
+private fun Stations() {
+    val context = LocalContext.current
+    val lists by Link.lists.collectAsStateWithLifecycle()
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        StationList(R.string.watch_title, R.string.watch_text, lists.watch, lists,
+            { call, name -> Link.setWatched(context, call, true, name) }, { Link.setWatched(context, it, false) })
+        StationList(R.string.silent_title, R.string.silent_text, lists.silent, lists,
+            { call, name -> Link.setSilent(context, call, true, name) }, { Link.setSilent(context, it, false) })
+        Text(stringResource(R.string.stations_note), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f), fontSize = 12.sp,
+            modifier = Modifier.padding(horizontal = 4.dp))
+    }
+}
+
 @Composable
 private fun HeardList(ui: UiState) {
     val context = LocalContext.current
+    val lists by Link.lists.collectAsStateWithLifecycle()
     val me = Store(context).callSign
     val days = remember(ui.heardLog) { groupHeard(ui.heardLog, ::localDay) }
     if (days.isEmpty()) return Empty(stringResource(R.string.no_heard))
@@ -398,6 +498,7 @@ private fun HeardList(ui: UiState) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 CallSignText(h.call, accent = h.call == me, size = 22)
                                 Times(h.count)
+                                if (h.call != me) Bell(h.call, h.name, lists)
                             }
                             if (h.cls.isNotEmpty() || h.name.isNotEmpty()) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                                 LicenceClass(h.cls)
