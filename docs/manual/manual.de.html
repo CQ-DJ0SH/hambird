@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>HamBird Handbuch</title>
+<link rel="stylesheet" href="manual.css">
+<style>@page { @bottom-left { content: "HamBird-Handbuch · Version {{version}}"; } }</style>
+</head>
+<body>
+
+<section class="cover">
+    <div class="kicker">Handbuch</div>
+    <img class="logo" src="img/HamBird-logo.png" alt="HamBird">
+    <h1>Der Pager fürs Relais</h1>
+    <p class="sub">Die App für Android und iPhone, und wie man eine eigene Station betreibt.</p>
+    <p class="meta"><b>Version {{version}}</b> · {{date}}<br>hambird.de · github.com/CQ-DJ0SH/hambird<br>73 de DJØSH</p>
+</section>
+
+<section class="toc">
+<h1>Inhalt</h1>
+<ol>
+    <li><a href="#what"><span class="n">1</span><span class="t">Was HamBird ist</span><span class="pg" data-for="what"></span></a></li>
+    <li class="p">Teil I · Die App</li>
+    <li><a href="#get"><span class="n">2</span><span class="t">Die App bekommen</span><span class="pg" data-for="get"></span></a></li>
+    <li><a href="#register"><span class="n">3</span><span class="t">Das Rufzeichen registrieren</span><span class="pg" data-for="register"></span></a></li>
+    <li><a href="#lists"><span class="n">4</span><span class="t">Rufe und gehörte Stationen</span><span class="pg" data-for="lists"></span></a></li>
+    <li><a href="#stations"><span class="n">5</span><span class="t">Stationen: benachrichtigen oder stumm</span><span class="pg" data-for="stations"></span></a></li>
+    <li><a href="#notify"><span class="n">6</span><span class="t">Benachrichtigungen und Akku</span><span class="pg" data-for="notify"></span></a></li>
+    <li><a href="#recognised"><span class="n">7</span><span class="t">Was erkannt wird, und was nicht</span><span class="pg" data-for="recognised"></span></a></li>
+    <li><a href="#privacy"><span class="n">8</span><span class="t">Datenschutz</span><span class="pg" data-for="privacy"></span></a></li>
+    <li><a href="#trouble"><span class="n">9</span><span class="t">Wenn etwas nicht funktioniert</span><span class="pg" data-for="trouble"></span></a></li>
+    <li class="p">Teil II · Eine Station betreiben</li>
+    <li><a href="#parts"><span class="n">10</span><span class="t">Die Teile und ihre Verbindungen</span><span class="pg" data-for="parts"></span></a></li>
+    <li><a href="#server"><span class="n">11</span><span class="t">Den HamBird-Server installieren</span><span class="pg" data-for="server"></span></a></li>
+    <li><a href="#dashboard"><span class="n">12</span><span class="t">Das Dashboard</span><span class="pg" data-for="dashboard"></span></a></li>
+    <li><a href="#settings"><span class="n">13</span><span class="t">Einstellungen der Station</span><span class="pg" data-for="settings"></span></a></li>
+    <li><a href="#hub"><span class="n">14</span><span class="t">Ein eigener Hub</span><span class="pg" data-for="hub"></span></a></li>
+    <li><a href="#security"><span class="n">15</span><span class="t">Sicherheit und Speicherfristen</span><span class="pg" data-for="security"></span></a></li>
+    <li class="p">Ausblick</li>
+    <li><a href="#hardware"><span class="n">16</span><span class="t">Die Pager-Hardware</span><span class="pg" data-for="hardware"></span></a></li>
+</ol>
+</section>
+
+<h1 id="what"><span class="n">1</span>Was HamBird ist</h1>
+<p class="lead">HamBird meldet dir, wenn jemand auf einem Relais dein Rufzeichen ruft. Du musst nicht den ganzen Tag mithören, um den einen Ruf zu erwischen, der dir gilt.</p>
+<p>Eine Station neben einem Funkgerät hört auf einem 70-cm-Relais mit. Sie erkennt die Rufzeichen, die dort gesprochen werden, leitet daraus ab, wer wen ruft, und gibt den Ruf an den Gerufenen weiter. Heute trägt der Gerufene die HamBird-App auf dem Telefon. Geplant ist ein kleiner Pager für den Schlüsselbund mit E-Ink-Display; bis es diese Hardware gibt, steht die App an seiner Stelle.</p>
+
+<div class="flow">
+    <div class="box"><b>Relais</b><span>Jemand spricht dein Rufzeichen im NATO-Alphabet</span></div>
+    <div class="arrow">›</div>
+    <div class="box"><b>Station</b><span>Funkgerät und HamBird-Server erkennen die Rufzeichen</span></div>
+    <div class="arrow">›</div>
+    <div class="box"><b>Hub</b><span>svr.hambird.de weiß, welches Telefon auf welches Rufzeichen wartet</span></div>
+    <div class="arrow">›</div>
+    <div class="box hot"><b>Dein Telefon</b><span>Die App benachrichtigt dich und listet den Ruf</span></div>
+</div>
+
+<h2>Für wen dieses Handbuch ist</h2>
+<ul>
+    <li><strong>Teil I</strong> ist für alle, die die App benutzen: installieren, registrieren, die Listen lesen und dafür sorgen, dass Benachrichtigungen zuverlässig ankommen.</li>
+    <li><strong>Teil II</strong> ist für Betreiber, die eine Station für ein anderes Relais aufbauen wollen, oder die ganze Kette samt eigenem Hub.</li>
+</ul>
+
+<h2>Was du brauchst</h2>
+<table>
+    <tr><th>Für die App</th><th></th></tr>
+    <tr><td>Ein Rufzeichen</td><td>Aus der öffentlichen Rufzeichenliste der Bundesnetzagentur. Andere Rufzeichen können sich nicht registrieren.</td></tr>
+    <tr><td>Ein Telefon</td><td>Android 8.0 oder neuer, oder ein iPhone mit iOS 17 oder neuer.</td></tr>
+    <tr><td>Eine Station</td><td>Die App nützt dort, wo eine HamBird-Station mithört. Derzeit ist das ein Relais in Berlin; die App zeigt, welches und auf welcher Frequenz.</td></tr>
+</table>
+
+<div class="note"><b>Stand des Projekts</b>App, Server und Hub sind in Betrieb. Der Pager und sein Sender sind Entwürfe: Von der Hardware ist noch nichts gebaut. Kapitel 16 beschreibt den Stand.</div>
+
+<section class="part">
+    <div class="num">Teil I</div>
+    <h1>Die App</h1>
+    <p>Installieren, das Rufzeichen einmal registrieren, und die App im Hintergrund auf Rufe warten lassen.</p>
+</section>
+
+<h1 id="get"><span class="n">2</span>Die App bekommen</h1>
+<h2>Android</h2>
+<p>Die Android-App steht nicht im Play Store. Es gibt zwei Wege; beide liefern dieselbe App, mit demselben Schlüssel signiert, sodass die eine die andere aktualisiert.</p>
+<h3>Über F-Droid, mit Updates</h3>
+<ol class="steps">
+    <li>Installiere die F-Droid-App von <code>f-droid.org</code>, falls du sie noch nicht hast.</li>
+    <li>Öffne in F-Droid <strong>Einstellungen → Paketquellen</strong> und füge diese Adresse hinzu:
+        <pre>https://hambird.de/fdroid/repo?fingerprint=E817B194F4B3808E41DA99A7349DB475045C1BE65FEA31FB72DD1E341D40B653</pre></li>
+    <li>Suche nach <strong>HamBird</strong> und installiere die App. F-Droid bietet neue Versionen von da an selbst an.</li>
+</ol>
+<h3>Als Datei</h3>
+<ol class="steps">
+    <li>Lade die APK von <code>hambird.de/hambird-app.apk</code>; der Link führt zur neuesten Version auf GitHub.</li>
+    <li>Öffne die Datei. Android fragt einmal, ob dein Browser Apps installieren darf; erlaube es für diese Installation.</li>
+    <li>Für ein späteres Update öffne in der App <strong>Info → Auf Update prüfen</strong>. Sie fragt erst bei GitHub nach, wenn du auf den Knopf tippst.</li>
+</ol>
+<div class="note"><b>Welcher Weg?</b>F-Droid ist bequemer, weil Updates von selbst kommen. Die Fassung aus F-Droid hat keinen eigenen Update-Knopf, denn diese Aufgabe übernimmt F-Droid.</div>
+
+<h2>iPhone</h2>
+<p>Die iPhone-App hat dieselben Listen und Einstellungen wie die Android-App. Derzeit liegt sie bei Apple zur Prüfung und wird privat über Apple Business verteilt; im öffentlichen App Store steht sie nicht. Kapitel 6 beschreibt, wo sie sich anders verhält als unter Android.</p>
+
+<h2>Selbst bauen</h2>
+<p>Der Quelltext beider Apps liegt im Ordner <code>app</code> des Repositorys, die Anleitung in dessen README. Eine selbst gebaute App funktioniert mit <code>svr.hambird.de</code>, weil das Zertifikat der App zum Repository gehört.</p>
+
+<h1 id="register"><span class="n">3</span>Das Rufzeichen registrieren</h1>
+<div class="side">
+    <div class="text">
+        <p class="lead">Ein Konto oder Passwort gibt es nicht. Du trägst dein Rufzeichen einmal ein; der Server prüft es gegen die Rufzeichenliste und gibt dem Telefon ein Token.</p>
+        <ol class="steps">
+            <li>Öffne die App und gehe zu <strong>Einstellungen</strong>.</li>
+            <li>Trage unter <strong>Eigenes Rufzeichen</strong> dein Rufzeichen ein. Das Feld <strong>Server</strong> ist mit <code>svr.hambird.de</code> vorbelegt; ändere es nur für einen eigenen Hub.</li>
+            <li>Tippe auf <strong>Rufzeichen registrieren</strong>. Android fragt, ob die App Benachrichtigungen zeigen darf: erlaube es.</li>
+            <li>Die App zeigt <strong>Registriert für</strong> mit deinem Rufzeichen und dem Vornamen aus der Liste. Ab jetzt wartet sie auf Rufe.</li>
+        </ol>
+        <h2>Der Kopf der App</h2>
+        <p>Dein Rufzeichen und dein Vorname stehen auf jeder Seite oben. Darunter sagt die App, was die Station tut: <strong>Station hört auf</strong> einem Relais mit Frequenz, <strong>Station offline</strong> oder <strong>App nicht verbunden</strong>. Eine dünne Linie unter der Titelzeile ist grün, solange die App mit dem Server verbunden ist, und sonst rot.</p>
+        <h2>Die Registrierung löschen</h2>
+        <p><strong>Registrierung löschen</strong> in den Einstellungen entfernt dein Rufzeichen für dieses Telefon auf dem Server. Für ein Rufzeichen lassen sich bis zu fünf Telefone registrieren.</p>
+    </div>
+    <figure class="phone"><img src="img/android-info.png" alt="Die Infoseite der App"><figcaption>Die Infoseite mit dem Hinweis zum NATO-Alphabet</figcaption></figure>
+</div>
+<div class="note"><b>Wenn das Registrieren scheitert</b>„Steht nicht in der Rufzeichenliste“ heißt: Das Rufzeichen fehlt in der Liste der Bundesnetzagentur, die die Station verwendet. Solange keine Station mit dem Server verbunden ist, kann sich niemand registrieren; versuche es später noch einmal.</div>
+
+<h1 id="lists"><span class="n">4</span>Rufe und gehörte Stationen</h1>
+<p class="lead">Zwei Listen zeigen, was auf dem Relais geschah: die Rufe, die dir galten, und jedes Rufzeichen, das die Station erkannt hat.</p>
+<div class="phones">
+    <figure><img src="img/android-calls.png" alt="Die Liste der Rufe"><figcaption>Rufe: wer dich gerufen hat, nach Tagen</figcaption></figure>
+    <figure><img src="img/android-heard.png" alt="Die Liste der gehörten Stationen"><figcaption>Gehört: jedes erkannte Rufzeichen</figcaption></figure>
+    <figure><img src="img/ios-calls.png" alt="Die Liste der Rufe auf einem iPhone"><figcaption>Dieselbe Liste auf einem iPhone</figcaption></figure>
+</div>
+<h2>So liest du eine Zeile</h2>
+<table class="wrap">
+    <tr><th>Teil der Zeile</th><th>Was er sagt</th></tr>
+    <tr><td>Farbiges Feld</td><td>Die ersten Buchstaben des Rufzeichens, in einer Farbe, die für diese Station gleich bleibt.</td></tr>
+    <tr><td>Rufzeichen und Klasse</td><td>Das Rufzeichen, darunter die Lizenzklasse aus der Rufzeichenliste.</td></tr>
+    <tr><td>Name</td><td>Der Vorname aus der Rufzeichenliste. Der Betreiber der Station kann einstellen, dass der ganze Name weitergegeben wird.</td></tr>
+    <tr><td>Glocke</td><td>Bei <strong>Rufe</strong> markiert sie einen Ruf, der dich benachrichtigt hat. Bei <strong>Gehört</strong> ist sie ein Schalter, siehe Kapitel 5.</td></tr>
+    <tr><td>Anzahl (×2, ×3 …)</td><td>Dieselbe Station am selben Tag ist eine Zeile. Die Anzahl sagt, wie oft, und die Zeile rückt nach oben.</td></tr>
+    <tr><td>Uhrzeit und Prozent</td><td>Wann sie zuletzt gehört wurde, und wie sicher die Erkennung war.</td></tr>
+</table>
+<h2>Tage und Löschen</h2>
+<ul>
+    <li>Beide Listen sind nach Tagen getrennt, mit dem Wochentag als Überschrift. Sie liegen auf dem Telefon und bleiben nach einem Neustart erhalten.</li>
+    <li>Wische eine Zeile zur Seite, um sie zu löschen. <strong>Liste löschen</strong> am Ende einer Liste entfernt nach einer Rückfrage alles. Gelöschte Einträge kommen nicht wieder.</li>
+</ul>
+
+<h1 id="stations"><span class="n">5</span>Stationen: benachrichtigen oder stumm</h1>
+<div class="side">
+    <div class="text">
+        <p class="lead">Normalerweise meldet sich die App nur, wenn dich jemand ruft. Die Seite <strong>Stationen</strong> ändert das für einzelne Rufzeichen.</p>
+        <h2>Benachrichtigen, wenn gehört</h2>
+        <p>Eine Station auf dieser Liste meldet sich, sobald sie auf dem Relais gehört wird, ob sie dich ruft oder nicht: praktisch für einen Funkfreund, den du nicht verpassen willst. Es gibt höchstens eine Meldung je Station in einer Viertelstunde.</p>
+        <h2>Stumm</h2>
+        <p>Eine Station auf dieser Liste löst nie eine Benachrichtigung aus, auch nicht bei einem Ruf an dich. Ihre Rufe stehen trotzdem in der Liste.</p>
+        <h2>Eine Station eintragen</h2>
+        <ol class="steps">
+            <li>Trage das Rufzeichen unter der gewünschten Liste ein und tippe auf <strong>Eintragen</strong>.</li>
+            <li>Die App ergänzt den Vornamen: aus den gehörten Stationen, oder sie fragt den Server einmal danach.</li>
+        </ol>
+        <h2>Die Glocke in der Liste Gehört</h2>
+        <p>Jede Zeile in <strong>Gehört</strong> hat eine Glocke. Eine blasse Glocke heißt aus, eine orange „benachrichtigen, wenn gehört“; ein Tippen schaltet um. Eine Station auf der Stumm-Liste zeigt eine durchgestrichene Glocke.</p>
+        <p>Beide Listen bleiben auf deinem Telefon. Der Server kennt sie nicht.</p>
+    </div>
+    <figure class="phone"><img src="img/android-stations.png" alt="Die Seite Stationen"><figcaption>Die beiden Listen auf der Seite Stationen</figcaption></figure>
+</div>
+
+<h1 id="notify"><span class="n">6</span>Benachrichtigungen und Akku</h1>
+<p class="lead">Ein Pager nützt nur, wenn die Meldung ankommt, während das Telefon in der Tasche steckt. Unter Android braucht das eine Einstellung; auf dem iPhone läuft es anders.</p>
+<h2>Android</h2>
+<p>Die App nutzt keinen Push-Dienst und keine Google-Dienste. Stattdessen hält ein kleiner Dienst eine direkte Verbindung zum HamBird-Server offen, solange die App im Hintergrund ist. Android zeigt dafür eine dauerhafte Benachrichtigung, <strong>Wartet auf Rufe für</strong> dein Rufzeichen.</p>
+<p>War das Telefon offline, übergibt der Server beim nächsten Verbinden die Rufe der letzten 24 Stunden. Rufe, die älter als zwei Minuten sind, erscheinen ohne Alarm in der Liste.</p>
+<table class="wrap">
+    <tr><th>Einstellung in der App</th><th>Was sie bewirkt</th></tr>
+    <tr><td>Bei einem Ruf benachrichtigen, auch im Hintergrund</td><td>Schaltet die Hintergrundverbindung und die Meldungen ein oder aus. Aus heißt: Rufe erscheinen nur, solange die App geöffnet ist.</td></tr>
+    <tr><td>Akku-Optimierung</td><td>Zeigt, ob Android die App im Hintergrund anhalten darf. Tippe auf <strong>Von der Akku-Optimierung ausnehmen</strong>; sonst trennen manche Telefone die Verbindung, sobald der Bildschirm aus ist.</td></tr>
+    <tr><td>Nach einem Neustart des Telefons starten</td><td>Stellt die Verbindung wieder her, nachdem das Telefon neu gestartet und entsperrt wurde, ohne die App zu öffnen. Voreingestellt an.</td></tr>
+    <tr><td>Sprache</td><td>System, Englisch oder Deutsch (ab Android 13).</td></tr>
+</table>
+<div class="note"><b>Wenn Meldungen nach einiger Zeit ausbleiben</b>Viele Hersteller haben eigene Akkusparer. Suche in den Akku-Einstellungen des Telefons für HamBird einen Eintrag wie „nicht eingeschränkt“.</div>
+<h2>iPhone</h2>
+<p>iOS lässt eine App im Hintergrund keine Verbindung offen halten. Die iPhone-App arbeitet deshalb auf zwei Wegen:</p>
+<ul>
+    <li><strong>Solange die App geöffnet ist,</strong> kommen Rufe über ihre eigene Verbindung, wie unter Android.</li>
+    <li><strong>Solange sie geschlossen ist,</strong> kann der Server Apple bitten, eine Mitteilung zu schicken. Sie trägt einen festen Text und kein Rufzeichen; wer gerufen hat, zeigt die App, sobald du sie öffnest. Der Schalter <strong>Auch wenn die App geschlossen ist</strong> schaltet das ein oder aus.</li>
+    <li>Die Listen unter <strong>Stationen</strong> wirken auf dem iPhone nur bei geöffneter App.</li>
+    <li>Eine Update-Prüfung gibt es nicht, weil iOS Updates selbst einspielt.</li>
+</ul>
+<div class="warn"><b>Push ist auf svr.hambird.de noch nicht aktiv</b>Für Mitteilungen über Apple braucht der Server einen Schlüssel von Apple, und der ist derzeit nicht eingerichtet. Bis dahin sagt die App das, und Rufe kommen auf einem iPhone nur an, solange die App geöffnet ist.</div>
+
+<h1 id="recognised"><span class="n">7</span>Was erkannt wird, und was nicht</h1>
+<p class="lead">HamBird hört Sprache, kein Datensignal. Wer die Regeln kennt, versteht, warum ein Ruf ankommt oder ausbleibt.</p>
+<h2>Nur das NATO-Alphabet</h2>
+<p>Ein Rufzeichen wird erkannt, wenn es im NATO-Alphabet buchstabiert wird, zum Beispiel „Delta Juliett Null Sierra Hotel“. Ein nur als Buchstaben gesprochenes Rufzeichen („D J null S H“) wird nicht erkannt und löst nichts aus.</p>
+<h2>Nur Rufzeichen aus der Rufzeichenliste</h2>
+<p>Was die Erkennung hört, wird gegen die Rufzeichenliste der Bundesnetzagentur geprüft. Was kein zugeteiltes Rufzeichen ist, wird verworfen. So werden aus verhörten Wörtern keine Rufe.</p>
+<h2>Wie ein Ruf entsteht</h2>
+<p>Niemand sagt auf dem Relais „das ist ein HamBird-Ruf“. Die Station schließt darauf:</p>
+<ul>
+    <li>Zwei verschiedene Rufzeichen innerhalb von 20 Sekunden sind ein Ruf, wenn mindestens eines davon in der App registriert ist.</li>
+    <li>Ist eines der beiden registriert, gilt es als gerufen. Sind es beide, gilt das zuerst gesprochene.</li>
+    <li>Dasselbe Paar wird fünf Minuten lang nicht noch einmal gemeldet.</li>
+</ul>
+<div class="note"><b>Das ist eine Faustregel</b>Auch ein gewöhnlicher Durchgang, der dich und eine andere Station nennt, zählt als Ruf. Und ein Ruf entgeht der Station, wenn der Rufende nicht beide Rufzeichen buchstabiert, wenn das Signal schwach ist oder wenn die Erkennung nicht sicher genug war. Die Prozentzahl in jeder Zeile zeigt, wie sicher sie war.</div>
+<h2>Das Funkgerät muss mithören</h2>
+<p>Die Station hört nur, was ihr Funkgerät empfängt. Meldet die App <strong>Station offline</strong> oder dass die Station gerade nicht mithört, kann kein Ruf ankommen, was immer auf dem Relais geschieht.</p>
+
+<h1 id="privacy"><span class="n">8</span>Datenschutz</h1>
+<p class="lead">Die App ist so gebaut, dass sie möglichst wenig über dich braucht.</p>
+<table class="wrap">
+    <tr><th>Wo</th><th>Was dort liegt</th></tr>
+    <tr><td>Auf deinem Telefon</td><td>Dein Rufzeichen, die Listen der Rufe und der gehörten Stationen, die beiden Listen unter Stationen. Alles lässt sich in der App löschen.</td></tr>
+    <tr><td>Auf svr.hambird.de</td><td>Dein Rufzeichen mit dem Namen aus der Rufzeichenliste, ein Token je Telefon und die Rufe an dich aus den letzten 24 Stunden. Eine Registrierung, die 180 Tage nicht benutzt wird, wird entfernt.</td></tr>
+    <tr><td>Bei der Station</td><td>Was auf dem Relais erkannt wurde und die daraus abgeleiteten Rufe, 7 Tage lang, sofern der Betreiber nichts anderes eingestellt hat.</td></tr>
+    <tr><td>Bei Apple (iPhone, nur mit Push)</td><td>Dass und wann ein iPhone benachrichtigt wurde. Nicht, wer wen gerufen hat.</td></tr>
+</table>
+<ul>
+    <li>Keine Werbung, keine Analyse, kein Konto, keine Google-Dienste.</li>
+    <li>Die Spracherkennung läuft auf dem Rechner der Station mit dem Offline-Modell Vosk. Kein Ton geht an einen Sprachdienst, und kein KI-Dienst ist beteiligt.</li>
+    <li>Der Server führt kein Zugriffsprotokoll.</li>
+    <li>Der Name neben einem Rufzeichen stammt aus der öffentlichen Rufzeichenliste der Bundesnetzagentur. Voreingestellt wird nur der Vorname weitergegeben.</li>
+</ul>
+<div class="note"><b>Auf dem Relais spricht man öffentlich</b>Amateurfunk ist offen: Jeder darf mithören. HamBird notiert, welche Rufzeichen gesprochen wurden, wie ein Zuhörer mit einem Notizblock. Ton wird weder aufgezeichnet noch gespeichert.</div>
+
+<h1 id="trouble"><span class="n">9</span>Wenn etwas nicht funktioniert</h1>
+<table class="wrap">
+    <tr><th>Was du siehst</th><th>Was zu tun ist</th></tr>
+    <tr><td>App nicht verbunden, rote Linie</td><td>Das Telefon erreicht den Server nicht. Prüfe das Netz. Die App verbindet sich von selbst wieder.</td></tr>
+    <tr><td>Station offline</td><td>Die Station ist nicht mit dem Server verbunden. Am Telefon ist nichts zu tun; Rufe können erst wieder ankommen, wenn sie zurück ist.</td></tr>
+    <tr><td>„Steht nicht in der Rufzeichenliste“</td><td>Prüfe die Schreibweise. Ein neu zugeteiltes Rufzeichen erscheint erst, wenn der Betreiber der Station eine neuere Liste geladen hat.</td></tr>
+    <tr><td>„Zu viele Geräte“</td><td>Für das Rufzeichen sind schon fünf Telefone registriert. Lösche die Registrierung auf einem davon.</td></tr>
+    <tr><td>„Der Server nimmt diese Fassung nicht an“</td><td>Installiere die aktuelle App. Das Zertifikat in der App wurde ersetzt.</td></tr>
+    <tr><td>Keine Meldung bei dunklem Bildschirm (Android)</td><td>Nimm die App von der Akku-Optimierung aus (Kapitel 6) und prüfe den Akkusparer des Herstellers.</td></tr>
+    <tr><td>Keine Meldung nach einem Neustart (Android)</td><td>Entsperre das Telefon einmal. Prüfe, ob <strong>Nach einem Neustart starten</strong> und der Schalter für Benachrichtigungen an sind.</td></tr>
+    <tr><td>Ein Ruf wurde nicht gemeldet</td><td>Siehe Kapitel 7: Beide Rufzeichen müssen innerhalb von 20 Sekunden im NATO-Alphabet buchstabiert werden.</td></tr>
+    <tr><td>Ein Ruf steht ohne Meldung in der Liste</td><td>Er ist älter als zwei Minuten, oder der Rufende steht auf deiner Stumm-Liste.</td></tr>
+</table>
+<p>Ein Test ohne Relais: Der Betreiber einer Station kann aus dem Dashboard einen <strong>Testruf</strong> an ein registriertes Rufzeichen schicken. Die App meldet ihn als Test.</p>
+<p>Fehler und Fragen: <code>github.com/CQ-DJ0SH/hambird/issues</code></p>
+
+<section class="part">
+    <div class="num">Teil II</div>
+    <h1>Eine Station betreiben</h1>
+    <p>Für Betreiber: ein HamBird-Server neben einem Funkgerät, sein Dashboard, und ein eigener Hub für die ganze Kette.</p>
+</section>
+
+<h1 id="parts"><span class="n">10</span>Die Teile und ihre Verbindungen</h1>
+<p class="lead">HamBird besteht aus drei Programmen. Nur eines ist aus dem Internet erreichbar, und die Station verbindet sich nach außen: Im Heimnetz muss nichts geöffnet werden.</p>
+<div class="flow">
+    <div class="box"><b>Erkennung</b><span>tmv71-remote, oder die eigene Erkennung des Servers an einem Toneingang</span></div>
+    <div class="arrow">›</div>
+    <div class="box"><b>HamBird-Server</b><span>Neben dem Funkgerät, Port 8460, mit dem Dashboard</span></div>
+    <div class="arrow">›</div>
+    <div class="box"><b>Hub</b><span>Öffentlicher Server; die Station verbindet sich nach außen zu ihm</span></div>
+    <div class="arrow">›</div>
+    <div class="box hot"><b>Apps</b><span>Registrieren sich und warten auf Rufe; brauchen das App-Zertifikat</span></div>
+</div>
+<table class="wrap">
+    <tr><th>Teil</th><th>Wo es läuft</th><th>Was es tut</th></tr>
+    <tr><td>Erkennung</td><td>Rechner am Funkgerät</td><td>Macht aus buchstabierten Rufzeichen Text. Entweder das eigenständige Programm tmv71-remote, das auch ein Kenwood TM-V71 steuert, oder die in den HamBird-Server eingebaute Erkennung für jeden Empfänger.</td></tr>
+    <tr><td>HamBird-Server</td><td>Rechner am Funkgerät, nur im lokalen Netz</td><td>Sammelt die Erkennungen, leitet Rufe ab, führt die Listen und zeigt das Dashboard. Meldet an einen Hub, wenn einer eingetragen ist.</td></tr>
+    <tr><td>Hub</td><td>Ein Server im Internet</td><td>Nimmt die Registrierungen der Apps an, gibt Rufe an sie weiter und liefert einer Website ihre Zahlen. <code>svr.hambird.de</code> ist der Hub des Projekts.</td></tr>
+</table>
+<h2>Zwei Wege mitzumachen</h2>
+<ul>
+    <li><strong>Eine Station für ein anderes Relais:</strong> Du betreibst den HamBird-Server und brauchst einen Stationsschlüssel für einen Hub. Der Hub entscheidet, welche Stationen er annimmt. <code>svr.hambird.de</code> bedient derzeit eine Station; frage nach, bevor du damit planst.</li>
+    <li><strong>Die ganze Kette:</strong> Du betreibst auch einen eigenen Hub (Kapitel 14) und baust die App mit eigenem Zertifikat und eigenem Namen.</li>
+</ul>
+<div class="note"><b>Der Server sendet nichts</b>Der HamBird-Server hört nur zu. Zu jedem Ruf zeigt er das Frame, das ein HamBird-Sender ausstrahlen würde, aber einen Sender gibt es noch nicht.</div>
+
+<h1 id="server"><span class="n">11</span>Den HamBird-Server installieren</h1>
+<p class="lead">Der Server läuft auf dem Rechner neben dem Funkgerät. Ein Raspberry Pi 3 oder besser genügt; die eigene Erkennung braucht etwa 300 MB Arbeitsspeicher.</p>
+<h2>Neben tmv71-remote</h2>
+<p>Erkennt tmv71-remote auf dem Rechner bereits Rufzeichen, liest der HamBird-Server nur dessen Ergebnisse und ändert dort nichts. Aus einem Checkout des Repositorys:</p>
+<pre>sudo server/deploy/install.sh</pre>
+<p>Der Installer legt den Server nach <code>/opt/hambird-server</code>, richtet den Dienst <code>hambird-server</code> ein und hält die Daten in <code>/var/lib/hambird-server</code>. Ein erneuter Aufruf aktualisiert die Installation. <code>--help</code> nennt die Optionen.</p>
+<h2>Ohne tmv71-remote</h2>
+<p>Bei jedem anderen Empfänger verbindest du dessen Lautsprecher- oder Line-Ausgang mit einem Toneingang des Rechners. Der Server erkennt die Rufzeichen dann selbst:</p>
+<pre>sudo server/deploy/install.sh --audio plughw:1,0 --frequency 439.425 --callsigns callsigns.txt</pre>
+<table class="wrap opts">
+    <tr><th>Option</th><th>Bedeutung</th></tr>
+    <tr><td><code>--audio</code></td><td>Der Toneingang. <code>arecord -L</code> listet die Geräte.</td></tr>
+    <tr><td><code>--frequency</code></td><td>Die Frequenz, auf der der Empfänger steht, denn es gibt kein Funkgerät, das man fragen könnte. Die Relaistabelle benennt daraus das Relais.</td></tr>
+    <tr><td><code>--callsigns</code></td><td>Eine Rufzeichenliste: Rufzeichen, Tabulator, Name je Zeile. Mit ihr zählen nur diese Rufzeichen, und die Namen sind bekannt. Das Dashboard kann auch die Liste der Bundesnetzagentur laden (Kapitel 13).</td></tr>
+    <tr><td><code>--region us</code></td><td>Das englische Sprachmodell mit amerikanischen Buchstabierwörtern und Rufzeichen.</td></tr>
+</table>
+<p>Der Installer holt das kleine deutsche Sprachmodell (etwa 50 MB). Stelle den Eingangspegel so ein, dass Sprache deutlich über dem Rauschen liegt: Unter der Rauschsperre von −45 dB geht nichts an die Erkennung.</p>
+<div class="note"><b>Was der eigenen Erkennung fehlt</b>Die De-Emphasis für Diskriminator-Audio (nimm den Lautsprecherausgang), die Sprechererkennung und die Steuerung des Funkgeräts.</div>
+<h2>Das Dashboard öffnen</h2>
+<p>In einem Browser im selben Netz: <code>http://&lt;Adresse des Rechners&gt;:8460/</code></p>
+<p>Um alles ohne Funkgerät auszuprobieren, starte den Server mit <code>HAMBIRD_SIMULATE=1</code>: Das Dashboard hat dann ein Feld, das Test-Erkennungen einspeist. Das README des Servers zeigt den Start von Hand.</p>
+
+<h1 id="dashboard"><span class="n">12</span>Das Dashboard</h1>
+<p class="lead">Das Dashboard ist der Leitstand der Station.</p>
+<figure class="wide shot"><img src="img/dashboard.png" alt="Das Dashboard"><figcaption>Das Dashboard im dunklen Thema, mit erfundenen Stationen</figcaption></figure>
+<table class="wrap">
+    <tr><th>Bereich</th><th>Was er zeigt</th></tr>
+    <tr><td>Titelzeile</td><td>Den Zustand der Station und das Relais, auf dem sie mithört, das Schild „on air“, den Umschalter zwischen hellem und dunklem Thema und das Zahnrad für die Einstellungen.</td></tr>
+    <tr><td>Zeitleiste</td><td>Erkennungen und Rufe über die Zeit, wann die Rauschsperre offen war und wie laut der Ton. Zeiträume von Stunden bis zu einem Jahr.</td></tr>
+    <tr><td>Rufe</td><td>Die abgeleiteten Rufe mit Rufendem, Gerufenem und dem Frame, das ein Sender ausstrahlen würde.</td></tr>
+    <tr><td>Zuletzt gehört</td><td>Die gehörten Stationen. Die 16 zuletzt gehörten sind das, was ein HamBird-Broadcast-Frame tragen würde.</td></tr>
+    <tr><td>Erkennungen</td><td>Jedes erkannte Rufzeichen mit Uhrzeit und Sicherheit.</td></tr>
+    <tr><td>Teilnehmer</td><td>Die in der App registrierten Rufzeichen, mit Suche, dem Namen und einem Punkt, der zeigt, ob eine App verbunden, nur per Push erreichbar oder offline ist. Unter dem Mauszeiger steht, wann sie zuletzt online war und zuletzt gerufen wurde.</td></tr>
+</table>
+<h2>Was du dort tun kannst</h2>
+<ul>
+    <li><strong>Testruf:</strong> schickt einen Testruf an einen Teilnehmer. Die App meldet ihn als Test, nicht als Ruf auf dem Relais.</li>
+    <li><strong>Einen Teilnehmer löschen:</strong> entfernt die Registrierung auch auf dem Hub. Die App muss sich neu registrieren.</li>
+    <li><strong>Eine Liste leeren:</strong> Rufe, gehörte Stationen und Erkennungen haben je einen Knopf, der sie nach einer Rückfrage leert. Die Zahlen der Zeitleiste bleiben.</li>
+</ul>
+
+<h1 id="settings"><span class="n">13</span>Einstellungen der Station</h1>
+<p class="lead">Das Zahnrad in der Titelzeile öffnet die Einstellungen. Sie haben fünf Reiter.</p>
+<h2>Verbindungen</h2>
+<ul>
+    <li>Die Adresse von tmv71-remote, oder Toneingang und Frequenz für die eigene Erkennung. Die Quelle der Erkennung lässt sich hier umschalten.</li>
+    <li>Die Adresse des Hubs und der <strong>Stationsschlüssel</strong>. Der Schlüssel lässt sich setzen und löschen, wird aber nie wieder in einem Browser angezeigt.</li>
+    <li><strong>Liste von der Bundesnetzagentur laden:</strong> holt die Rufzeichenliste als PDF, liest sie (etwa fünf Minuten auf einem Raspberry Pi 4) und behält Rufzeichen, Lizenzklasse und Name. Das PDF mit den Adressen wird danach gelöscht. Der Server holt die Liste nur auf diesen Knopfdruck, nie von selbst.</li>
+</ul>
+<p>Änderungen werden auf dem Rechner gespeichert, und der Server verbindet sich sofort neu.</p>
+<h2>Relais</h2>
+<p>Eine Tabelle, die einer Frequenz den Namen ihres Relais gibt. App und Website zeigen diesen Namen. Die Berliner Relais sind eingetragen; ergänze deine eigenen.</p>
+<h2>Datenschutz</h2>
+<ul>
+    <li><strong>Wie lange Erkennungen und Rufe bleiben:</strong> voreingestellt 7 Tage, einstellbar von 1 bis 365. Eine kürzere Frist löscht sofort, was älter ist.</li>
+    <li><strong>Ganzer Name:</strong> voreingestellt aus, sodass nur Vornamen an Hub und Apps gehen. Eingeschaltet wird der ganze Name aus der Rufzeichenliste weitergegeben.</li>
+</ul>
+<h2>Hardware und Info</h2>
+<p><strong>Hardware</strong> zeigt den Rechner: Last, Temperatur, Arbeitsspeicher und Datenträger. <strong>Info</strong> zeigt die Version des Servers und wo der Quelltext liegt.</p>
+
+<h1 id="hub"><span class="n">14</span>Ein eigener Hub</h1>
+<p class="lead">Der Hub ist der einzige Teil, der im Internet steht. Er ist klein: ein Python-Dienst hinter Apache mit einer Datenbankdatei.</p>
+<h2>Installieren</h2>
+<p>Auf einem Server mit Debian, Ubuntu oder einem RHEL-artigen System, aus einem Checkout des Repositorys:</p>
+<pre>sudo hub/deploy/install.sh --domain svr.example.org --station-ip 198.51.100.7</pre>
+<ul>
+    <li>Der Installer erzeugt den Stationsschlüssel und das Zertifikat der App, wenn sie fehlen, und sagt, wo sie liegen.</li>
+    <li>Ohne TLS-Zertifikat für den Namen richtet er zuerst nur Port 80 ein und nennt den <code>certbot</code>-Befehl. Ein zweiter Aufruf des Installers schreibt dann den TLS-VirtualHost.</li>
+    <li><code>--station-ip</code> beschränkt den Zugang der Station auf die Adresse deiner Station.</li>
+</ul>
+<p>Der Hub läuft danach als Dienst <code>hambird-hub</code> aus <code>/opt/hambird-hub</code>; der Stationsschlüssel steht in <code>/etc/hambird-hub.env</code>, nur für root lesbar. Trage denselben Schlüssel und <code>wss://&lt;deine Domain&gt;/ws/station</code> im Dashboard deiner Station ein.</p>
+<h2>Das Zertifikat der App</h2>
+<p>Der Hub verlangt von jeder App ein Client-Zertifikat, damit Scanner und andere Programme abgewiesen werden, bevor sie ihn erreichen. Alle Installationen einer App teilen sich ein Zertifikat; es beweist nicht, wer ein Nutzer ist.</p>
+<div class="warn"><b>Eine eigene App braucht ein eigenes Zertifikat</b>Die <code>app_cert.p12</code> im Repository gehört zur HamBird-App und zu <code>svr.hambird.de</code>. Für einen eigenen Hub erzeugst du eine eigene Zertifizierungsstelle und ein eigenes Zertifikat, wie es das README des Hubs beschreibt, und baust deine App damit. Der Schlüssel der Zertifizierungsstelle bleibt auf deinem Server und gehört nie in ein Repository.</div>
+<h2>Optional</h2>
+<table class="wrap">
+    <tr><th>Funktion</th><th>Was sie braucht</th></tr>
+    <tr><td>Push für iPhones</td><td>Ein Apple-Entwicklerkonto und einen Schlüssel für den Apple Push Notification service, gesetzt als <code>HAMBIRD_HUB_APNS_KEY</code>, <code>_KEY_ID</code> und <code>_TEAM_ID</code>.</td></tr>
+    <tr><td>Ein Rufzeichen für App-Prüfungen</td><td><code>HAMBIRD_HUB_REVIEW_CALL</code> nennt ein Rufzeichen, das ohne Rufzeichenliste eingelassen wird und erfundene Daten sieht, getrennt von allem Echten. Nimm eines, das niemandem zugeteilt ist.</td></tr>
+    <tr><td>Zahlen für eine Website</td><td><code>GET /api/status</code> liefert, ob die Station mithört, und drei Zähler. Keine Rufzeichen.</td></tr>
+</table>
+
+<h1 id="security"><span class="n">15</span>Sicherheit und Speicherfristen</h1>
+<div class="warn"><b>Das Dashboard bleibt im lokalen Netz</b>Der HamBird-Server hat keine Anmeldung. Wer Port 8460 erreicht, kann die Teilnehmer und die Adressen ändern, zu denen sich der Server verbindet. Leite diesen Port nicht ins Internet weiter.</div>
+<h2>Was den Hub schützt</h2>
+<ul>
+    <li>Die Station weist sich mit dem Stationsschlüssel aus, und ihr Zugang lässt sich auf eine Adresse beschränken.</li>
+    <li>Apps brauchen das Client-Zertifikat. Registrierungen sind auf 10 je Stunde und Adresse und auf 5 Telefone je Rufzeichen begrenzt.</li>
+    <li>Registrieren kann sich nur ein Rufzeichen, das die Station in ihrer Rufzeichenliste findet.</li>
+    <li>Weder der Hub noch sein VirtualHost schreiben ein Zugriffsprotokoll.</li>
+</ul>
+<h2>Was wo gespeichert wird</h2>
+<table class="wrap">
+    <tr><th>Ort</th><th>Inhalt</th><th>Wie lange</th></tr>
+    <tr><td>Station</td><td>Erkennungen und Rufe mit Rufzeichen und Namen</td><td>7 Tage, einstellbar</td></tr>
+    <tr><td>Station</td><td>Zeitleiste: Zahlen je Stunde, Rauschsperre und Tonpegel</td><td>Ein Jahr; keine Rufzeichen</td></tr>
+    <tr><td>Hub</td><td>Registrierte Rufzeichen mit Name und Geräte-Token</td><td>Bis zum Löschen, oder 180 Tage ungenutzt</td></tr>
+    <tr><td>Hub</td><td>Rufe, die auf die Apps warten</td><td>24 Stunden</td></tr>
+    <tr><td>Hub</td><td>Gehörte Rufzeichen, als gesalzene Hashes zum Zählen</td><td>Kein Rufzeichen daraus lesbar</td></tr>
+</table>
+<h2>Schlüssel, die du sicher verwahrst</h2>
+<ul>
+    <li>Der <strong>Stationsschlüssel</strong>: Wer ihn hat, kann sich als deine Station melden.</li>
+    <li>Der <strong>Schlüssel der Zertifizierungsstelle der App</strong>: Wer ihn hat, kann Zertifikate ausstellen, die der Hub annimmt.</li>
+    <li>Für Android der <strong>Schlüssel, der die APK signiert</strong>: Ohne ihn lässt sich kein Update über die schon installierte App einspielen.</li>
+</ul>
+
+<h1 id="hardware"><span class="n">16</span>Die Pager-Hardware</h1>
+<p class="lead">Die App ist ein Platzhalter. Das Ziel ist ein Empfänger in der Größe eines Schlüsselanhängers, der monatelang mit einer Knopfzelle läuft.</p>
+<div class="warn"><b>Entwurf</b>Von der Hardware ist nichts gebaut. Die Schaltpläne sind nicht layoutet und nicht an einer Platine geprüft, und die Firmware ist nie auf einem Gerät gelaufen: Sie kompiliert, und ihre Logik ist am Rechner getestet. Bauteilwerte und Protokoll sind Vorschläge zur Diskussion.</div>
+<table class="wrap">
+    <tr><th>Teil</th><th>Entwurf</th></tr>
+    <tr><td>Empfänger</td><td>STM32WLE5CC, ein Mikrocontroller mit Sub-GHz-Funk, nur Empfang; vierfarbiges E-Ink-Display mit 1,54 Zoll, Piezo, LED, eine Taste, CR2032-Zelle, Chip-Antenne.</td></tr>
+    <tr><td>Sender</td><td>Raspberry Pi mit einem SX1268-Funkmodul, einem Endstufenmodul, Tiefpass und Bandpass.</td></tr>
+    <tr><td>Funkschnittstelle</td><td>434,900 MHz, Chirp Spread Spectrum wie bei LoRa (SF9, 125 kHz). Eine Bake je Minute als Zeitzeichen; Rufe und Rundsendungen kündigt die Bake an. Kein Rückkanal.</td></tr>
+    <tr><td>Firmware</td><td>Funk, E-Ink, Bootloader und Firmware-Update über Funk, als PlatformIO-Projekt.</td></tr>
+</table>
+<figure class="wide small"><img src="img/hambird-empfaenger-schaltplan.svg" alt="Schaltplan des Empfängers"><figcaption>Der Schaltplan des Empfängers, als Entwurf. Schaltpläne, KiCad-Projekte und Stücklisten liegen im Ordner <code>hardware</code> des Repositorys.</figcaption></figure>
+
+<section class="back">
+    <img src="img/HamBird-logo.png" alt="">
+    <h2>Offene Quellen</h2>
+    <p>App, Server, Hub und Firmware stehen unter der MIT-Lizenz, die Hardware unter CERN-OHL-P v2. Beide erlauben Nachbau, Änderung und Weitergabe, auch kommerziell, solange Urheber- und Lizenzhinweis erhalten bleiben. Name und Logo HamBird und das Zertifikat der App für svr.hambird.de gehören nicht dazu.</p>
+    <p>Quelltext und Fehlermeldungen: <a href="https://github.com/CQ-DJ0SH/hambird">github.com/CQ-DJ0SH/hambird</a><br>Homepage: <a href="https://hambird.de">hambird.de</a></p>
+    <p>Dieses Handbuch beschreibt Version {{version}} der App. Es ist aus dem Quelltext und der Dokumentation des Projekts entstanden; wo etwas nicht an echten Geräten erprobt ist, steht es im Text.</p>
+    <p class="sign">73 de DJØSH</p>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HamBird Manual</title>
+<link rel="stylesheet" href="manual.css">
+<style>@page { @bottom-left { content: "HamBird manual · version {{version}}"; } }</style>
+</head>
+<body>
+
+<section class="cover">
+    <div class="kicker">Manual</div>
+    <img class="logo" src="img/HamBird-logo.png" alt="HamBird">
+    <h1>The pager for the repeater</h1>
+    <p class="sub">The app for Android and iPhone, and how to run a station of your own.</p>
+    <p class="meta"><b>Version {{version}}</b> · {{date}}<br>hambird.de · github.com/CQ-DJ0SH/hambird<br>73 de DJØSH</p>
+</section>
+
+<section class="toc">
+<h1>Contents</h1>
+<ol>
+    <li><a href="#what"><span class="n">1</span><span class="t">What HamBird is</span><span class="pg" data-for="what"></span></a></li>
+    <li class="p">Part I · The app</li>
+    <li><a href="#get"><span class="n">2</span><span class="t">Getting the app</span><span class="pg" data-for="get"></span></a></li>
+    <li><a href="#register"><span class="n">3</span><span class="t">Registering your call sign</span><span class="pg" data-for="register"></span></a></li>
+    <li><a href="#lists"><span class="n">4</span><span class="t">Calls and stations heard</span><span class="pg" data-for="lists"></span></a></li>
+    <li><a href="#stations"><span class="n">5</span><span class="t">Stations: notify or keep silent</span><span class="pg" data-for="stations"></span></a></li>
+    <li><a href="#notify"><span class="n">6</span><span class="t">Notifications and battery</span><span class="pg" data-for="notify"></span></a></li>
+    <li><a href="#recognised"><span class="n">7</span><span class="t">What is recognised, and what is not</span><span class="pg" data-for="recognised"></span></a></li>
+    <li><a href="#privacy"><span class="n">8</span><span class="t">Privacy</span><span class="pg" data-for="privacy"></span></a></li>
+    <li><a href="#trouble"><span class="n">9</span><span class="t">When something does not work</span><span class="pg" data-for="trouble"></span></a></li>
+    <li class="p">Part II · Running a station</li>
+    <li><a href="#parts"><span class="n">10</span><span class="t">The parts and how they connect</span><span class="pg" data-for="parts"></span></a></li>
+    <li><a href="#server"><span class="n">11</span><span class="t">Installing the HamBird server</span><span class="pg" data-for="server"></span></a></li>
+    <li><a href="#dashboard"><span class="n">12</span><span class="t">The dashboard</span><span class="pg" data-for="dashboard"></span></a></li>
+    <li><a href="#settings"><span class="n">13</span><span class="t">Settings of the station</span><span class="pg" data-for="settings"></span></a></li>
+    <li><a href="#hub"><span class="n">14</span><span class="t">A hub of your own</span><span class="pg" data-for="hub"></span></a></li>
+    <li><a href="#security"><span class="n">15</span><span class="t">Security and what is kept</span><span class="pg" data-for="security"></span></a></li>
+    <li class="p">Outlook</li>
+    <li><a href="#hardware"><span class="n">16</span><span class="t">The pager hardware</span><span class="pg" data-for="hardware"></span></a></li>
+</ol>
+</section>
+
+<h1 id="what"><span class="n">1</span>What HamBird is</h1>
+<p class="lead">HamBird tells you when somebody calls your call sign on a repeater, so you do not have to listen all day to catch the one call that is meant for you.</p>
+<p>A station next to a radio listens on a 70 cm repeater. It recognises the call signs that are spoken there, works out who is calling whom, and passes a call on to the person it is meant for. Today that person carries the HamBird app on a phone. The plan is a small pager for the key ring with an e-ink display; until that hardware exists, the app stands in for it.</p>
+
+<div class="flow">
+    <div class="box"><b>Repeater</b><span>Somebody speaks your call sign in the NATO alphabet</span></div>
+    <div class="arrow">›</div>
+    <div class="box"><b>Station</b><span>Radio and HamBird server recognise the call signs</span></div>
+    <div class="arrow">›</div>
+    <div class="box"><b>Hub</b><span>svr.hambird.de knows which phones wait for which call sign</span></div>
+    <div class="arrow">›</div>
+    <div class="box hot"><b>Your phone</b><span>The app notifies you and lists the call</span></div>
+</div>
+
+<h2>Who this manual is for</h2>
+<ul>
+    <li><strong>Part I</strong> is for everybody who uses the app: installing it, registering, reading the lists, and getting notifications to arrive reliably.</li>
+    <li><strong>Part II</strong> is for operators who want to run a station for another repeater, or the whole chain including a hub of their own.</li>
+</ul>
+
+<h2>What you need</h2>
+<table>
+    <tr><th>To use the app</th><th></th></tr>
+    <tr><td>A call sign</td><td>From the public register of the German Bundesnetzagentur. Other call signs cannot register.</td></tr>
+    <tr><td>A phone</td><td>Android 8.0 or later, or an iPhone with iOS 17 or later.</td></tr>
+    <tr><td>A station in range</td><td>The app is useful where a HamBird station listens. At the time of writing that is one repeater in Berlin; the app shows which one and on which frequency.</td></tr>
+</table>
+
+<div class="note"><b>State of the project</b>The app, the server and the hub are in use. The pager and its transmitter are drafts: nothing of the hardware has been built yet. Chapter 16 says where it stands.</div>
+
+<section class="part">
+    <div class="num">Part I</div>
+    <h1>The app</h1>
+    <p>Install it, register your call sign once, and let it wait for calls in the background.</p>
+</section>
+
+<h1 id="get"><span class="n">2</span>Getting the app</h1>
+<h2>Android</h2>
+<p>The Android app is not in the Play Store. There are two ways to get it; both deliver the same app, signed with the same key, so either one updates the other.</p>
+<h3>From F-Droid, with updates</h3>
+<ol class="steps">
+    <li>Install the F-Droid app from <code>f-droid.org</code> if you do not have it.</li>
+    <li>In F-Droid open <strong>Settings → Repositories</strong> and add this address:
+        <pre>https://hambird.de/fdroid/repo?fingerprint=E817B194F4B3808E41DA99A7349DB475045C1BE65FEA31FB72DD1E341D40B653</pre></li>
+    <li>Search for <strong>HamBird</strong> and install it. F-Droid offers new versions from then on.</li>
+</ol>
+<h3>As a file</h3>
+<ol class="steps">
+    <li>Download the APK from <code>hambird.de/hambird-app.apk</code>; the link leads to the newest release on GitHub.</li>
+    <li>Open the file. Android asks once whether your browser may install apps; allow it for this installation.</li>
+    <li>To update later, open <strong>Info → Check for an update</strong> in the app. It asks GitHub only when you tap the button.</li>
+</ol>
+<div class="note"><b>Which one?</b>F-Droid is the more comfortable way because updates arrive by themselves. The build from F-Droid has no update button of its own, since F-Droid does that job.</div>
+
+<h2>iPhone</h2>
+<p>The iPhone app has the same lists and settings as the Android app. At the time of writing it has been handed to Apple for review and is distributed privately through Apple Business; it is not in the public App Store. Chapter 6 describes where it behaves differently from Android.</p>
+
+<h2>Building it yourself</h2>
+<p>The source of both apps is in the folder <code>app</code> of the repository, with instructions in its README. A build from source works with <code>svr.hambird.de</code> because the certificate of the app is part of the repository.</p>
+
+<h1 id="register"><span class="n">3</span>Registering your call sign</h1>
+<div class="side">
+    <div class="text">
+        <p class="lead">There is no account and no password. You enter your call sign once; the server checks it against the register and gives the phone a token.</p>
+        <ol class="steps">
+            <li>Open the app and go to <strong>Settings</strong>.</li>
+            <li>Enter your call sign under <strong>Your call sign</strong>. The field <strong>Server</strong> is preset to <code>svr.hambird.de</code>; change it only for a hub of your own.</li>
+            <li>Tap <strong>Register call sign</strong>. Android asks whether the app may show notifications: allow it.</li>
+            <li>The app shows <strong>Registered for</strong> with your call sign and the first name from the register. From now on it waits for calls.</li>
+        </ol>
+        <h2>The top of the screen</h2>
+        <p>Your call sign and first name stay at the top on every page. Below them the app says what the station does: <strong>Station listening on</strong> a repeater and frequency, <strong>Station offline</strong>, or <strong>App not connected</strong>. A thin line under the title bar is green while the app is connected to the server and red while it is not.</p>
+        <h2>Removing the registration</h2>
+        <p><strong>Remove registration</strong> in the settings deletes your call sign for this phone on the server. Up to five phones can be registered for one call sign.</p>
+    </div>
+    <figure class="phone"><img src="img/android-info.png" alt="The info page of the app"><figcaption>The info page with the hint about the NATO alphabet</figcaption></figure>
+</div>
+<div class="note"><b>If registering fails</b>“Not in the register” means the call sign is not in the list of the Bundesnetzagentur the station uses. While no station is connected to the server nobody can register; try again later.</div>
+
+<h1 id="lists"><span class="n">4</span>Calls and stations heard</h1>
+<p class="lead">Two lists show what happened on the repeater: calls that were meant for you, and every call sign the station recognised.</p>
+<div class="phones">
+    <figure><img src="img/android-calls.png" alt="The list of calls"><figcaption>Calls: who called you, by day</figcaption></figure>
+    <figure><img src="img/android-heard.png" alt="The list of stations heard"><figcaption>Heard: every call sign recognised</figcaption></figure>
+    <figure><img src="img/ios-calls.png" alt="The list of calls on an iPhone"><figcaption>The same list on an iPhone</figcaption></figure>
+</div>
+<h2>How to read a row</h2>
+<table class="wrap">
+    <tr><th>Part of the row</th><th>What it tells you</th></tr>
+    <tr><td>Coloured field</td><td>The first letters of the call sign, in a colour that stays the same for that station.</td></tr>
+    <tr><td>Call sign and class</td><td>The call sign, with the licence class from the register below it.</td></tr>
+    <tr><td>Name</td><td>The first name from the register. The operator of the station can choose to pass on the whole name.</td></tr>
+    <tr><td>Bell</td><td>In <strong>Calls</strong> it marks a call that alerted you. In <strong>Heard</strong> it is a switch, see chapter 5.</td></tr>
+    <tr><td>Count (×2, ×3 …)</td><td>The same station on the same day is one row. The count says how often, and the row moves to the top.</td></tr>
+    <tr><td>Time and per cent</td><td>When it was last heard, and how sure the recognition was.</td></tr>
+</table>
+<h2>Days and deleting</h2>
+<ul>
+    <li>Both lists are split by day, with the weekday as a heading. They are kept on the phone and survive a restart.</li>
+    <li>Swipe a row sideways to remove it. <strong>Clear list</strong> at the end of a list removes everything in it after asking. Deleted entries do not come back.</li>
+</ul>
+
+<h1 id="stations"><span class="n">5</span>Stations: notify or keep silent</h1>
+<div class="side">
+    <div class="text">
+        <p class="lead">Normally the app alerts you only when somebody calls you. The page <strong>Stations</strong> changes that for single call signs.</p>
+        <h2>Notify when heard</h2>
+        <p>A station on this list alerts you as soon as it is heard on the repeater, whether or not it calls you: useful for a friend you do not want to miss. There is at most one alert per station in a quarter of an hour.</p>
+        <h2>Silent</h2>
+        <p>A station on this list never alerts you, not even when it calls you. Its calls are still listed.</p>
+        <h2>Adding a station</h2>
+        <ol class="steps">
+            <li>Enter the call sign under the list you want and tap <strong>Add</strong>.</li>
+            <li>The app fills in the first name: from the stations it has heard, or by asking the server once.</li>
+        </ol>
+        <h2>The bell in the list Heard</h2>
+        <p>Every row in <strong>Heard</strong> has a bell. A faint bell means off, an orange bell means “notify when heard”; a tap switches between the two. A station on the silent list shows a crossed-out bell.</p>
+        <p>Both lists stay on your phone. The server does not know them.</p>
+    </div>
+    <figure class="phone"><img src="img/android-stations.png" alt="The page Stations"><figcaption>The two lists on the page Stations</figcaption></figure>
+</div>
+
+<h1 id="notify"><span class="n">6</span>Notifications and battery</h1>
+<p class="lead">A pager is only useful if the alert arrives while the phone is in your pocket. On Android that needs one setting; on an iPhone it works differently.</p>
+<h2>Android</h2>
+<p>The app uses no push service and no Google services. Instead a small service keeps a direct connection to the HamBird server open while the app is in the background. Android shows a permanent notification for it, <strong>Waiting for calls for</strong> your call sign.</p>
+<p>If the phone was offline, the server hands over the calls of the last 24 hours when the app connects again. Calls older than two minutes are listed without an alarm.</p>
+<table class="wrap">
+    <tr><th>Setting in the app</th><th>What it does</th></tr>
+    <tr><td>Notify on a call, also in the background</td><td>Turns the background connection and the alerts on or off. Off means calls appear only while the app is open.</td></tr>
+    <tr><td>Battery optimisation</td><td>Shows whether Android may stop the app in the background. Tap <strong>Exempt from battery optimisation</strong>; otherwise some phones cut the connection once the screen is off.</td></tr>
+    <tr><td>Start after a restart of the phone</td><td>Brings the connection back after the phone has restarted and been unlocked, without opening the app. On by default.</td></tr>
+    <tr><td>Language</td><td>System, English or German (Android 13 and later).</td></tr>
+</table>
+<div class="note"><b>If alerts stop after a while</b>Many manufacturers add battery savers of their own. Look in the phone's battery settings for an entry such as “unrestricted” for HamBird.</div>
+<h2>iPhone</h2>
+<p>iOS does not let an app keep a connection open in the background. So the iPhone app works in two ways:</p>
+<ul>
+    <li><strong>While the app is open</strong> calls arrive over its own connection, as on Android.</li>
+    <li><strong>While it is closed</strong> the server can ask Apple to send a push notification. It carries a fixed text and no call sign; the app shows who called once you open it. The switch <strong>Also when the app is closed</strong> turns this on or off.</li>
+    <li>The lists under <strong>Stations</strong> work on an iPhone only while the app is open.</li>
+    <li>There is no update check because iOS installs updates itself.</li>
+</ul>
+<div class="warn"><b>Push is not active on svr.hambird.de yet</b>The server needs a key from Apple to send push notifications, and that key is not set up at the time of writing. Until then the app says so, and calls arrive on an iPhone only while the app is open.</div>
+
+<h1 id="recognised"><span class="n">7</span>What is recognised, and what is not</h1>
+<p class="lead">HamBird listens to speech, not to a data signal. Knowing its rules explains why a call arrives or does not.</p>
+<h2>Only the NATO alphabet</h2>
+<p>A call sign is recognised when it is spelled in the NATO alphabet, for example “Delta Juliett Zero Sierra Hotel”. A call sign spoken as plain letters (“D J zero S H”) is not recognised and triggers nothing.</p>
+<h2>Only call signs from the register</h2>
+<p>What the recognition hears is checked against the register of the Bundesnetzagentur. A reading that is not an assigned call sign is dropped. This keeps misheard words from becoming calls.</p>
+<h2>How a call is worked out</h2>
+<p>Nobody on the repeater says “this is a HamBird call”. The station infers it:</p>
+<ul>
+    <li>Two different call signs spoken within 20 seconds are a call if at least one of them is registered in the app.</li>
+    <li>If one of the two is registered, that one is being called. If both are, the one spoken first is.</li>
+    <li>The same pair is not reported again for five minutes.</li>
+</ul>
+<div class="note"><b>This is a rule of thumb</b>An ordinary over that names you and another station also counts as a call. And a call is missed if the caller does not spell both call signs, if the signal is weak, or if the recognition was not sure enough. The percentage in each row shows how sure it was.</div>
+<h2>The radio has to be listening</h2>
+<p>The station can only hear what its radio receives. When the app says <strong>Station offline</strong> or that the station is not listening, no call can arrive, whatever happens on the repeater.</p>
+
+<h1 id="privacy"><span class="n">8</span>Privacy</h1>
+<p class="lead">The app was built to need as little about you as possible.</p>
+<table class="wrap">
+    <tr><th>Where</th><th>What is kept</th></tr>
+    <tr><td>On your phone</td><td>Your call sign, the lists of calls and stations heard, the two lists under Stations. You can delete all of it in the app.</td></tr>
+    <tr><td>On svr.hambird.de</td><td>Your call sign with the name from the register, a token for each of your phones, and the calls for you of the last 24 hours. A registration that is not used for 180 days is removed.</td></tr>
+    <tr><td>At the station</td><td>What was recognised on the repeater and the calls derived from it, for 7 days unless its operator set another time.</td></tr>
+    <tr><td>At Apple (iPhone, only with push)</td><td>That and when an iPhone was notified. Not who called whom.</td></tr>
+</table>
+<ul>
+    <li>No advertising, no analytics, no account, no Google services.</li>
+    <li>The speech recognition runs on the station's own machine with the offline model Vosk. No audio goes to a speech service and no AI service is involved.</li>
+    <li>The server keeps no access log.</li>
+    <li>The name beside a call sign comes from the public register of the Bundesnetzagentur. By default only the first name is passed on.</li>
+</ul>
+<div class="note"><b>Speaking on a repeater is public</b>Amateur radio is open by law: anybody may listen. HamBird writes down which call signs were spoken, as a listener with a notebook would. It does not record or store audio.</div>
+
+<h1 id="trouble"><span class="n">9</span>When something does not work</h1>
+<table class="wrap">
+    <tr><th>What you see</th><th>What to do</th></tr>
+    <tr><td>App not connected, red line</td><td>The phone does not reach the server. Check the network. The app connects again by itself.</td></tr>
+    <tr><td>Station offline</td><td>The station is not connected to the server. Nothing to do on the phone; calls cannot arrive until it is back.</td></tr>
+    <tr><td>“Not in the register” when registering</td><td>Check the spelling. A newly assigned call sign appears only after the operator of the station has loaded a newer list.</td></tr>
+    <tr><td>“Too many devices”</td><td>Five phones are registered for the call sign already. Remove the registration on one of them.</td></tr>
+    <tr><td>“The server does not accept this version”</td><td>Install the current app. The certificate inside the app was replaced.</td></tr>
+    <tr><td>No alert with the screen off (Android)</td><td>Exempt the app from battery optimisation (chapter 6) and check the manufacturer's battery saver.</td></tr>
+    <tr><td>No alert after a restart (Android)</td><td>Unlock the phone once. Check that <strong>Start after a restart</strong> and the notification switch are on.</td></tr>
+    <tr><td>A call was not reported</td><td>See chapter 7: both call signs have to be spelled in the NATO alphabet within 20 seconds.</td></tr>
+    <tr><td>A call listed without an alert</td><td>It is older than two minutes, or the caller is on your silent list.</td></tr>
+</table>
+<p>A test without a repeater: the operator of a station can send a <strong>test call</strong> to a registered call sign from the dashboard. The app reports it as a test.</p>
+<p>Bugs and questions: <code>github.com/CQ-DJ0SH/hambird/issues</code></p>
+
+<section class="part">
+    <div class="num">Part II</div>
+    <h1>Running a station</h1>
+    <p>For operators: a HamBird server next to a radio, its dashboard, and a hub of your own if you want the whole chain.</p>
+</section>
+
+<h1 id="parts"><span class="n">10</span>The parts and how they connect</h1>
+<p class="lead">HamBird is three programs. Only one of them is reachable from the internet, and the station connects outwards, so nothing has to be opened in your home network.</p>
+<div class="flow">
+    <div class="box"><b>Recognition</b><span>tmv71-remote, or the server's own recognition from a sound input</span></div>
+    <div class="arrow">›</div>
+    <div class="box"><b>HamBird server</b><span>Next to the radio, port 8460, with the dashboard</span></div>
+    <div class="arrow">›</div>
+    <div class="box"><b>Hub</b><span>Public server; the station connects to it outwards</span></div>
+    <div class="arrow">›</div>
+    <div class="box hot"><b>Apps</b><span>Register and wait for calls; need the app certificate</span></div>
+</div>
+<table class="wrap">
+    <tr><th>Part</th><th>Where it runs</th><th>What it does</th></tr>
+    <tr><td>Recognition</td><td>Machine at the radio</td><td>Turns spelled call signs into text. Either the separate program tmv71-remote, which also controls a Kenwood TM-V71, or the recognition built into the HamBird server for any receiver.</td></tr>
+    <tr><td>HamBird server</td><td>Machine at the radio, local network only</td><td>Collects the recognitions, works out calls, keeps the lists and shows the dashboard. Reports to a hub if one is set.</td></tr>
+    <tr><td>Hub</td><td>A server on the internet</td><td>Takes registrations from the apps, passes calls on to them and gives a website its numbers. <code>svr.hambird.de</code> is the hub of the project.</td></tr>
+</table>
+<h2>Two ways to take part</h2>
+<ul>
+    <li><strong>A station for another repeater:</strong> you run the HamBird server and need a station key for a hub. The hub decides which stations it accepts. <code>svr.hambird.de</code> currently serves one station; ask before you plan with it.</li>
+    <li><strong>The whole chain:</strong> you run a hub of your own as well (chapter 14) and build the app with your own certificate and name.</li>
+</ul>
+<div class="note"><b>The server transmits nothing</b>The HamBird server only listens. For every call it shows the frame a HamBird transmitter would send, but no transmitter exists yet.</div>
+
+<h1 id="server"><span class="n">11</span>Installing the HamBird server</h1>
+<p class="lead">The server runs on the machine next to the radio. A Raspberry Pi 3 or better is enough; the stand-alone recognition needs about 300 MB of memory.</p>
+<h2>Next to tmv71-remote</h2>
+<p>If tmv71-remote already recognises call signs on the machine, the HamBird server only reads its results and changes nothing there. From a checkout of the repository:</p>
+<pre>sudo server/deploy/install.sh</pre>
+<p>The installer puts the server into <code>/opt/hambird-server</code>, sets up the service <code>hambird-server</code> and keeps the data in <code>/var/lib/hambird-server</code>. Running it again updates the installation. <code>--help</code> lists its options.</p>
+<h2>Without tmv71-remote</h2>
+<p>For any other receiver, connect its speaker or line output to a sound input of the machine. The server then recognises the call signs itself:</p>
+<pre>sudo server/deploy/install.sh --audio plughw:1,0 --frequency 439.425 --callsigns callsigns.txt</pre>
+<table class="wrap opts">
+    <tr><th>Option</th><th>Meaning</th></tr>
+    <tr><td><code>--audio</code></td><td>The sound input. <code>arecord -L</code> lists the devices.</td></tr>
+    <tr><td><code>--frequency</code></td><td>The frequency the receiver is on, since there is no radio to ask. The table of repeaters names the repeater from it.</td></tr>
+    <tr><td><code>--callsigns</code></td><td>A register: call sign, tab, name per line. With it only these call signs count and names are known. The dashboard can also load the list of the Bundesnetzagentur (chapter 13).</td></tr>
+    <tr><td><code>--region us</code></td><td>The English speech model with American spelling words and call signs.</td></tr>
+</table>
+<p>The installer fetches the small German speech model (about 50 MB). Set the input level so that speech is clearly above the noise: below the squelch level of −45 dB nothing is passed to the recognition.</p>
+<div class="note"><b>What the stand-alone recognition leaves out</b>De-emphasis for discriminator audio (use the speaker output), speaker recognition, and control of the radio.</div>
+<h2>Opening the dashboard</h2>
+<p>In a browser on the same network: <code>http://&lt;address of the machine&gt;:8460/</code></p>
+<p>To try everything without a radio, start the server with <code>HAMBIRD_SIMULATE=1</code>: the dashboard then has a field that feeds test recognitions. The README of the server shows how to start it by hand.</p>
+
+<h1 id="dashboard"><span class="n">12</span>The dashboard</h1>
+<p class="lead">The dashboard is the station's control room. Its labels are in German; this chapter names them as they appear.</p>
+<figure class="wide shot"><img src="img/dashboard.png" alt="The dashboard"><figcaption>The dashboard in the dark theme, with made-up stations</figcaption></figure>
+<table class="wrap">
+    <tr><th>Area</th><th>What it shows</th></tr>
+    <tr><td>Title bar</td><td>The state of the station and the repeater it listens to, the “on air” sign, the switch between light and dark theme and the gear for the settings.</td></tr>
+    <tr><td>Zeitleiste (timeline)</td><td>Recognitions and calls over time, when the squelch was open and how loud the audio was. Ranges from hours to a year.</td></tr>
+    <tr><td>Rufe (calls)</td><td>The calls that were worked out, with caller, target and the frame a transmitter would send.</td></tr>
+    <tr><td>Zuletzt gehört (heard last)</td><td>The stations heard. The 16 heard last are what a HamBird broadcast frame would carry.</td></tr>
+    <tr><td>Erkennungen (recognitions)</td><td>Every recognised call sign with time and confidence.</td></tr>
+    <tr><td>Teilnehmer (subscribers)</td><td>The call signs registered in the app, with search, the name, and a dot that shows whether an app is connected, reachable by push only, or offline. Hovering shows when it was last online and last called.</td></tr>
+</table>
+<h2>Things you can do</h2>
+<ul>
+    <li><strong>Testruf:</strong> sends a test call to a subscriber. The app reports it as a test, not as a call on the repeater.</li>
+    <li><strong>Delete a subscriber:</strong> removes the registration at the hub as well. The app has to register again.</li>
+    <li><strong>Clear a list:</strong> calls, stations heard and recognitions each have a button that empties them after asking. The counts in the timeline stay.</li>
+</ul>
+
+<h1 id="settings"><span class="n">13</span>Settings of the station</h1>
+<p class="lead">The gear in the title bar opens the settings. They have five tabs.</p>
+<h2>Verbindungen (connections)</h2>
+<ul>
+    <li>The address of tmv71-remote, or the sound input and frequency for the stand-alone recognition. The source of the recognition can be switched here.</li>
+    <li>The address of the hub and the <strong>station key</strong>. The key can be set and cleared, but it is never shown again in a browser.</li>
+    <li><strong>Liste von der Bundesnetzagentur laden:</strong> fetches the register as a PDF, reads it (about five minutes on a Raspberry Pi 4) and keeps call sign, licence class and name. The PDF with the addresses is deleted afterwards. The server fetches the list only when this button is pressed, never by itself.</li>
+</ul>
+<p>Changes are saved on the machine and the server connects anew at once.</p>
+<h2>Relais (repeaters)</h2>
+<p>A table that gives a frequency the name of its repeater. The app and the website show that name. The repeaters of Berlin are entered; add your own.</p>
+<h2>Datenschutz (privacy)</h2>
+<ul>
+    <li><strong>How long recognitions and calls are kept:</strong> 7 days by default, adjustable from 1 to 365. A shorter time deletes at once what is older.</li>
+    <li><strong>Whole name:</strong> off by default, so that only first names go to the hub and the apps. Switched on, the whole name from the register is passed on.</li>
+</ul>
+<h2>Hardware and Info</h2>
+<p><strong>Hardware</strong> shows the machine: load, temperature, memory and disk. <strong>Info</strong> shows the version of the server and where its source is.</p>
+
+<h1 id="hub"><span class="n">14</span>A hub of your own</h1>
+<p class="lead">The hub is the only part that faces the internet. It is small: a Python service behind Apache, with a database file.</p>
+<h2>Installing</h2>
+<p>On a server with Debian, Ubuntu or a RHEL-like system, from a checkout of the repository:</p>
+<pre>sudo hub/deploy/install.sh --domain svr.example.org --station-ip 198.51.100.7</pre>
+<ul>
+    <li>The installer creates the station key and the certificate of the app if they are missing and says where they are.</li>
+    <li>Without a TLS certificate for the name it first sets up port 80 and names the <code>certbot</code> command to run. Running the installer once more writes the TLS virtual host.</li>
+    <li><code>--station-ip</code> limits the station's entrance to your station's address.</li>
+</ul>
+<p>The hub then runs as the service <code>hambird-hub</code> from <code>/opt/hambird-hub</code>; the station key is in <code>/etc/hambird-hub.env</code>, readable by root only. Enter the same key and <code>wss://&lt;your domain&gt;/ws/station</code> in the dashboard of your station.</p>
+<h2>The certificate of the app</h2>
+<p>The hub asks every app for a client certificate, so that scanners and other programs are turned away before they reach it. All installations of an app share one certificate; it is no proof of who a user is.</p>
+<div class="warn"><b>Your own app needs its own certificate</b>The <code>app_cert.p12</code> in the repository belongs to the HamBird app and to <code>svr.hambird.de</code>. For a hub of your own, create your own authority and certificate as the hub's README describes, and build your app with it. The key of the authority stays on your server and never belongs in a repository.</div>
+<h2>Optional</h2>
+<table class="wrap">
+    <tr><th>Feature</th><th>What it needs</th></tr>
+    <tr><td>Push for iPhones</td><td>An Apple developer account and a key for the Apple Push Notification service, set as <code>HAMBIRD_HUB_APNS_KEY</code>, <code>_KEY_ID</code> and <code>_TEAM_ID</code>.</td></tr>
+    <tr><td>A call sign for app reviews</td><td><code>HAMBIRD_HUB_REVIEW_CALL</code> names a call sign that is let in without the register and shown made-up data, kept apart from everything real. Pick one that is assigned to nobody.</td></tr>
+    <tr><td>Numbers for a website</td><td><code>GET /api/status</code> returns whether the station listens and three counts. No call signs.</td></tr>
+</table>
+
+<h1 id="security"><span class="n">15</span>Security and what is kept</h1>
+<div class="warn"><b>Keep the dashboard in your local network</b>The HamBird server has no login. Anybody who reaches port 8460 can edit the subscribers and the addresses the server connects to. Do not forward this port to the internet.</div>
+<h2>What protects the hub</h2>
+<ul>
+    <li>The station identifies itself with the station key, and its entrance can be limited to one address.</li>
+    <li>Apps need the client certificate. Registrations are limited to 10 per hour and address, and to 5 phones per call sign.</li>
+    <li>Only call signs the station finds in its register can register.</li>
+    <li>Neither the hub nor its virtual host writes an access log.</li>
+</ul>
+<h2>What is stored where</h2>
+<table class="wrap">
+    <tr><th>Place</th><th>Content</th><th>For how long</th></tr>
+    <tr><td>Station</td><td>Recognitions and calls with call signs and names</td><td>7 days, adjustable</td></tr>
+    <tr><td>Station</td><td>Timeline: numbers per hour, squelch and audio level</td><td>One year; no call signs</td></tr>
+    <tr><td>Hub</td><td>Registered call signs with name and device tokens</td><td>Until removed, or 180 days unused</td></tr>
+    <tr><td>Hub</td><td>Calls waiting for the apps</td><td>24 hours</td></tr>
+    <tr><td>Hub</td><td>Call signs heard, as salted hashes for counting</td><td>No call sign can be read from them</td></tr>
+</table>
+<h2>Keys to keep safe</h2>
+<ul>
+    <li>The <strong>station key</strong>: whoever has it can report as your station.</li>
+    <li>The <strong>key of the app's certificate authority</strong>: whoever has it can issue certificates the hub accepts.</li>
+    <li>For Android, the <strong>key that signs the APK</strong>: without it no update installs over the app people already have.</li>
+</ul>
+
+<h1 id="hardware"><span class="n">16</span>The pager hardware</h1>
+<p class="lead">The app is a stand-in. The goal is a receiver the size of a key fob that runs for months on one coin cell.</p>
+<div class="warn"><b>Draft</b>Nothing of the hardware has been built. The schematics have not been laid out or checked on a board, and the firmware has never run on a device: it compiles, and its logic is tested on the computer. Component values and the protocol are proposals for discussion.</div>
+<table class="wrap">
+    <tr><th>Part</th><th>Design</th></tr>
+    <tr><td>Receiver</td><td>STM32WLE5CC, a microcontroller with a sub-GHz radio, receive only; 1.54-inch four-colour e-ink display, piezo, LED, one button, CR2032 cell, chip antenna.</td></tr>
+    <tr><td>Transmitter</td><td>Raspberry Pi with an SX1268 radio module, a power amplifier module, low-pass and band-pass filter.</td></tr>
+    <tr><td>Air interface</td><td>434.900 MHz, chirp spread spectrum as known from LoRa (SF9, 125 kHz). One beacon per minute as a time signal; calls and broadcasts are announced by the beacon. No return channel.</td></tr>
+    <tr><td>Firmware</td><td>Radio, e-ink, bootloader and firmware update over the air, as a PlatformIO project.</td></tr>
+</table>
+<figure class="wide small"><img src="img/hambird-receiver-schematic.svg" alt="Schematic of the receiver"><figcaption>The schematic of the receiver, as a draft. Schematics, KiCad projects and bills of materials are in the folder <code>hardware</code> of the repository.</figcaption></figure>
+
+<section class="back">
+    <img src="img/HamBird-logo.png" alt="">
+    <h2>Open source</h2>
+    <p>App, server, hub and firmware are under the MIT License, the hardware under CERN-OHL-P v2. Both allow rebuilding, changing and passing on, also commercially, as long as the copyright and licence notices stay. The name and logo HamBird and the certificate of the app for svr.hambird.de are not part of these licences.</p>
+    <p>Source and issues: <a href="https://github.com/CQ-DJ0SH/hambird">github.com/CQ-DJ0SH/hambird</a><br>Homepage: <a href="https://hambird.de/en/">hambird.de/en</a></p>
+    <p>This manual describes version {{version}} of the app. It was written from the source and the project's documentation; where something has not been tried on real devices, the text says so.</p>
+    <p class="sign">73 de DJØSH</p>
+</section>
+
+</body>
+</html>

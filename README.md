@@ -31,6 +31,12 @@ e-ink display and is meant to run for months on one CR2032 cell.
 | [server](server) | HamBird server with dashboard: follows the call sign recognition of [tmv71-remote](https://github.com/CQ-DJ0SH/tmv71-remote) and derives calls and the list of stations heard |
 | [hub](hub) | Public side on svr.hambird.de: the station reports to it, the app registers there, the website reads status and counts |
 | [app](app) | Apps for Android and iPhone: register a call sign at the hub and notify of calls |
+| [docs/manual](docs/manual) | The manual as PDF, with its source |
+
+## Manual
+
+The manual explains the app for its users and how to run a station of your own:
+[English (PDF)](docs/manual/hambird-manual-en.pdf) · [Deutsch (PDF)](docs/manual/hambird-handbuch-de.pdf)
 
 ## App
 
