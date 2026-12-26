@@ -128,7 +128,8 @@ def presence() -> dict:
 
 
 def tell_presence() -> None:
-    asyncio.get_running_loop().create_task(to_station({"t": "presence", "apps": presence()}))
+    # seen: when an app of the call sign was last connected, for the dashboard
+    asyncio.get_running_loop().create_task(to_station({"t": "presence", "apps": presence(), "seen": store.last_seen()}))
 
 
 async def housekeeping() -> None:
@@ -266,9 +267,20 @@ async def ws_app(ws: WebSocket) -> None:
         connected[device] += 1
         await ws.send_json({"t": "hello", "call": call, "name": store.name(call), **station.status(),
                             "calls": store.calls_for(call), "heard": station.heard})
+        # the app sends nothing more; reading notices at once when it goes away, so that the station's
+        # dashboard does not show it as connected until the next keep-alive
+        gone = asyncio.create_task(ws.receive())
         while True:
             try:
-                msg = await asyncio.wait_for(q.get(), timeout=KEEPALIVE_S)
+                waiting = asyncio.create_task(q.get())
+                await asyncio.wait({waiting, gone}, timeout=KEEPALIVE_S, return_when=asyncio.FIRST_COMPLETED)
+                if gone.done():
+                    waiting.cancel()
+                    return
+                if not waiting.done():
+                    waiting.cancel()
+                    raise asyncio.TimeoutError
+                msg = waiting.result()
                 await ws.send_json(msg)
                 if msg.get("t") == "unknown":     # the registration was deleted meanwhile
                     await ws.close(code=4401)
@@ -278,10 +290,13 @@ async def ws_app(ws: WebSocket) -> None:
     except (WebSocketDisconnect, RuntimeError, asyncio.TimeoutError, ValueError, AttributeError):
         pass
     finally:
+        if "gone" in locals():
+            gone.cancel()
         sockets_per_ip[ip] -= 1
         if sockets_per_ip[ip] <= 0:
             del sockets_per_ip[ip]
         if device:
+            store.touch(device, time.time())      # connected until now
             connected[device] -= 1
             if connected[device] <= 0:
                 del connected[device]
@@ -379,7 +394,7 @@ async def ws_station(ws: WebSocket) -> None:
     log.info("station connected")
     try:
         await ws.send_json({"t": "subscribers", "calls": store.subscribers()})
-        await ws.send_json({"t": "presence", "apps": presence()})
+        await ws.send_json({"t": "presence", "apps": presence(), "seen": store.last_seen()})
         while True:
             try:
                 station_message(json.loads(await ws.receive_text()))

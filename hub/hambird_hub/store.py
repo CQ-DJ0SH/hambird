@@ -128,6 +128,14 @@ class Store:
         row = self.db.execute("SELECT name FROM names WHERE call=?", (call,)).fetchone()
         return row[0] if row else ""
 
+    def last_seen(self) -> dict[str, float]:
+        """For every registered call sign when one of its apps was last connected."""
+        return {call: seen for call, seen in self.db.execute("SELECT call, MAX(seen) FROM devices GROUP BY call") if seen}
+
+    def touch(self, device: str, now: float) -> None:
+        """An app of this device (its id, the hash of the token) was connected until now."""
+        self.db.execute("UPDATE devices SET seen=? WHERE token=?", (now, device))
+
     def subscribers(self) -> list[str]:
         return [r[0] for r in self.db.execute("SELECT DISTINCT call FROM devices ORDER BY call")]
 

@@ -417,6 +417,12 @@ showMode();
 // Subscribers as a list that stays usable with thousands of entries: search, and only the first rows are drawn
 const SUBS_SHOWN = 200;
 let subsKey = "", subsNote = "", testNote = false;
+// Date and time of a moment, with "heute" or "gestern" where that is shorter to read
+function lastSeen(ts) {
+  const d = new Date(ts * 1000), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((day(new Date()) - day(d)) / 86400000), time = d.toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"}) + " Uhr";
+  return (days === 0 ? "heute" : days === 1 ? "gestern" : d.toLocaleDateString("de-DE", {day: "2-digit", month: "2-digit", year: "numeric"})) + ", " + time;
+}
 const REACH = {online: "App verbunden", push: "App nicht verbunden, per Push erreichbar", offline: "App nicht verbunden"};
 // Removing a subscriber. One registered through the app is deleted on the hub too, so that is asked first.
 async function removeSubscriber(call, viaApp) {
@@ -436,13 +442,17 @@ function subscribers(s) {
   subsNote = hits.length > SUBS_SHOWN ? "Die ersten " + SUBS_SHOWN + " von " + hits.length + " – Suche eingrenzen, um weitere zu sehen." : "";
   if (!testNote) $("#sub-more").textContent = subsNote;
   const shown = hits.slice(0, SUBS_SHOWN);
-  const reach = (s.hub && s.hub.presence) || {};
-  const key = JSON.stringify([shown, shown.map(c => names[c] || ""), shown.map(c => local.has(c)), shown.map(c => reach[c] || "")]);
+  const reach = (s.hub && s.hub.presence) || {}, seen = (s.hub && s.hub.seen) || {};
+  const called = s.last_called || {};
+  const key = JSON.stringify([shown, shown.map(c => names[c] || ""), shown.map(c => local.has(c)), shown.map(c => reach[c] || ""), shown.map(c => seen[c] || 0), shown.map(c => called[c] ? called[c].ts : 0), new Date().toDateString()]);
   if (key === subsKey) return;                       // nothing changed: keep the rows, and with them the scroll position
   subsKey = key;
   $("#subs tbody").replaceChildren(...shown.map(c => {
     const tr = el("tr"), call = el("td"), act = el("td", "num");
     // can the app of this subscriber be reached right now? Only the hub knows, and only for registrations through the app
+    // hovering over the row says when the app was last connected and when the subscriber was last called
+    tr.title = (!reach[c] ? "" : (reach[c] === "online" ? "App jetzt online" : seen[c] ? "Zuletzt online: " + lastSeen(seen[c]) : "App war noch nie verbunden") + "\n")
+      + (called[c] ? "Zuletzt gerufen: " + lastSeen(called[c].ts) + " von " + called[c].source : "Noch nicht gerufen");
     if (reach[c]) { const d = el("span", "reach " + reach[c]); d.title = REACH[reach[c]]; d.setAttribute("role", "img"); d.setAttribute("aria-label", REACH[reach[c]]); call.append(d); }
     call.append(el("span", "call sub", c));
     const viaApp = !local.has(c) || (s.hub.subscribers || []).includes(c);

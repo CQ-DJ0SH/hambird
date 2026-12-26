@@ -292,7 +292,9 @@ class HubTest(unittest.TestCase):
                     a.send_json({"token": token})
                     a.receive_json()
                     self.assertEqual(self.next_of(st, "presence")["apps"]["DL9OTH"], "online")
-                self.assertEqual(self.next_of(st, "presence")["apps"]["DL9OTH"], "offline")
+                gone = self.next_of(st, "presence")
+                self.assertEqual(gone["apps"]["DL9OTH"], "offline")
+                self.assertAlmostEqual(gone["seen"]["DL9OTH"], time.time(), delta=5)      # last connected: just now
                 self.c.post("/api/push", json={"token": token, "apns": "cd" * 32})      # an iPhone: Apple can wake it
                 self.assertEqual(self.next_of(st, "presence")["apps"]["DL9OTH"], "push")
                 self.c.post("/api/unregister", json={"token": token})

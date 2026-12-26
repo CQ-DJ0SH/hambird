@@ -259,6 +259,17 @@ def lookup(call: str) -> dict:
     return {"known": call in names or call in classes, "name": shown_name(call)} if names else {}
 
 
+def last_called() -> dict:
+    """For every subscriber the last call for it, from the calls kept on disk: when and by whom."""
+    found: dict = {}
+    for ts, target, source in reversed(history.calls):
+        if target in state.subscribers and target not in found:
+            found[target] = {"ts": ts, "source": source}
+            if len(found) == len(state.subscribers):
+                break
+    return found
+
+
 def publish() -> None:
     msg = snapshot()
     uplink.report({"connected": source["connected"], "asr_enabled": bool(source["asr_enabled"]),
@@ -278,9 +289,10 @@ def snapshot() -> dict:
             "sender": state.sender, "repeater": repeater(), "frequency": radio["frequency"], "relays": settings["relays"],
             "privacy": {"full_names": settings["full_names"]}, **state.snapshot(),
             "local_subscribers": sorted(local_subscribers),
+            "last_called": last_called(),
             "subscriber_names": {c: names[c] for c in state.subscribers if c in names},
             "hub": {"configured": uplink.configured, "connected": uplink.connected, "error": uplink.error,
-                    "subscribers": sorted(hub_subscribers), "presence": uplink.presence},
+                    "subscribers": sorted(hub_subscribers), "presence": uplink.presence, "seen": uplink.seen},
             # the station key is never handed out, only whether one is set
             "connection": {"tmv71_ws": conn["tmv71_ws"], "hub_ws": conn["hub_ws"], "hub_key_set": bool(conn["hub_key"]),
                            "source": conn["source"], "audio_device": conn["audio_device"],
