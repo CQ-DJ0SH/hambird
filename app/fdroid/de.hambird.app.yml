@@ -1,0 +1,27 @@
+Categories:
+  - Connectivity
+License: MIT
+AuthorName: DJ0SH
+WebSite: https://hambird.de/en/
+SourceCode: https://github.com/CQ-DJ0SH/hambird
+IssueTracker: https://github.com/CQ-DJ0SH/hambird/issues
+
+AutoName: HamBird
+
+RepoType: git
+Repo: https://github.com/CQ-DJ0SH/hambird.git
+
+Builds:
+  - versionName: 1.2.9
+    versionCode: 33
+    commit: 5ef1fc03cabcacc09e70aa653144c3a2d3585302
+    subdir: app/android/app
+    gradle:
+      - yes
+    gradleprops:
+      - fdroid=true
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^app-v[0-9.]+$
+CurrentVersion: 1.2.9
+CurrentVersionCode: 33
