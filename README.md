@@ -38,6 +38,11 @@ Without the hardware a phone stands in for the pager: the [app](app) registers y
 tells you when it is called on the repeater. The Android app is on the [releases page](https://github.com/CQ-DJ0SH/hambird/releases);
 the iPhone app is prepared as an Xcode project.
 
+> **Your own app needs its own certificate.** The `app_cert.p12` in this repository belongs to the HamBird app
+> and to `svr.hambird.de`. If you publish an app of your own from this code, or run a hub of your own, do not
+> ship this file: make your own authority and certificate as described in [the hub's README](hub/README.md#the-certificate-of-the-app)
+> and put your `app_cert.p12` in its place.
+
 | Android: calls | Android: heard | Android: info | iPhone: calls | iPhone: info |
 |---|---|---|---|---|
 | <img src="app/screenshots/android-calls.png" width="160" alt="Android app: calls for the own call sign, by day"> | <img src="app/screenshots/android-heard.png" width="160" alt="Android app: call signs heard, with counts"> | <img src="app/screenshots/android-info.png" width="160" alt="Android app: info page"> | <img src="app/screenshots/ios-calls.png" width="160" alt="iPhone app: calls for the own call sign, by day"> | <img src="app/screenshots/ios-info.png" width="160" alt="iPhone app: info page"> |

@@ -40,8 +40,14 @@ clients away, but anyone who takes the app apart can read it, so it is no proof 
 The `app_cert.p12` for `svr.hambird.de` is in this repository, so that a build from source can use that hub.
 It holds the certificate of the app and its key, with the password above; every released app carries the
 same file, so nothing is given away that was not public already. The key of the authority (`app-ca.key`)
-stays on the server and never belongs in a repository: whoever has it can issue certificates. A hub of your
-own needs its own pair. A build without the file works with hubs that do not ask for a certificate. When
+stays on the server and never belongs in a repository: whoever has it can issue certificates.
+
+**An app of your own needs a certificate of its own.** Do not ship the `app_cert.p12` of this repository in
+an app you publish yourself, and do not use it for a hub of your own: run the commands above, give your hub
+your `app-ca.pem` and build your app with your `app_cert.p12`. Then your hub admits only your app, and a
+change of the HamBird certificate does not lock your users out.
+
+A build without the file works with hubs that do not ask for a certificate. When
 the certificate is replaced, every installed app has to be updated.
 
 ## Push for iPhones

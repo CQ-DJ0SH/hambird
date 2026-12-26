@@ -7,6 +7,11 @@ A phone app that stands in for the pager without the hardware: it registers your
 |---|---|---|---|---|
 | <img src="screenshots/android-calls.png" width="160" alt="Android app: calls for the own call sign, by day"> | <img src="screenshots/android-heard.png" width="160" alt="Android app: call signs heard, with counts"> | <img src="screenshots/android-info.png" width="160" alt="Android app: info page"> | <img src="screenshots/ios-calls.png" width="160" alt="iPhone app: calls for the own call sign, by day"> | <img src="screenshots/ios-info.png" width="160" alt="iPhone app: info page"> |
 
+> **Your own app needs its own certificate.** The `app_cert.p12` in this repository belongs to the HamBird app
+> and to `svr.hambird.de`. If you publish an app of your own from this code, or run a hub of your own, do not
+> ship this file: make your own authority and certificate as described in [the hub's README](../hub/README.md#the-certificate-of-the-app)
+> and put your `app_cert.p12` in its place.
+
 ## Android ([android](android))
 
 Kotlin with Jetpack Compose, Android 8.0 or later. German and English, light and dark theme following the system.
@@ -62,7 +67,7 @@ The interface to the hub is the same for both. What differs:
 - **Language:** follows the iPhone; iOS can set a language for the app alone in its settings.
 - **Certificate:** the same `app_cert.p12` as in the Android app, in `ios/HamBird/`. The one for
   `svr.hambird.de` is in the repository; see [the hub](../hub/README.md) for what it is and is not.
-  It is not in the repository. Without it the app builds, but `svr.hambird.de` turns it away.
+  Without the file the app builds, but `svr.hambird.de` turns it away.
 
 ### Building
 
