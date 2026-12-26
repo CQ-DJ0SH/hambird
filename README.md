@@ -52,6 +52,15 @@ The schematics are regenerated with `python3 schematic_receiver.py` and `python3
 
 ## License
 
-Hardware: [CERN-OHL-P v2](hardware/LICENSE). Firmware: [MIT License](firmware/LICENSE).
+| Part | License |
+|---|---|
+| [hardware](hardware) | [CERN-OHL-P v2](hardware/LICENSE) |
+| [firmware](firmware) | [MIT License](firmware/LICENSE) |
+| [server](server) | [MIT License](server/LICENSE) |
+| [hub](hub) | [MIT License](hub/LICENSE) |
+| [app](app) | [MIT License](app/LICENSE) |
+
+The HamBird name and logo and the certificate of the app for `svr.hambird.de` are not part of these licenses:
+an app or hub of your own needs its own name and its [own certificate](hub/README.md#the-certificate-of-the-app).
 
 73 de DJ0SH

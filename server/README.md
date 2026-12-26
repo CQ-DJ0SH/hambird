@@ -96,3 +96,7 @@ With `HAMBIRD_HUB_WS=wss://svr.hambird.de/ws/station` and `HAMBIRD_HUB_KEY` set,
 state, the stations heard and the calls to the [HamBird hub](../hub), and takes the call signs registered
 through the app as subscribers. The connection goes outwards;
 nothing has to be opened in the local network.
+
+## License
+
+[MIT License](LICENSE).

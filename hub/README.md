@@ -96,3 +96,7 @@ running it once more then writes the TLS virtual host. `--help` lists the option
 dynamic user with its database in `/var/lib/hambird-hub`; the station key is in `/etc/hambird-hub.env`.
 [deploy/svr.hambird.de.conf](deploy/svr.hambird.de.conf) is the virtual host; `certbot --apache -d svr.hambird.de`
 adds TLS. Neither the hub nor the virtual host keeps an access log.
+
+## License
+
+[MIT License](LICENSE).

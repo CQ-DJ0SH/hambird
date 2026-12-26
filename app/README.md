@@ -82,3 +82,7 @@ The app, for the simulator:
     xcodebuild -project HamBird.xcodeproj -scheme HamBird -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
 
 For an iPhone open `ios/HamBird.xcodeproj` in Xcode and choose your team under Signing.
+
+## License
+
+[MIT License](LICENSE).
