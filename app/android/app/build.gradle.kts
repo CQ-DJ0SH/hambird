@@ -12,8 +12,11 @@ android {
         applicationId = "de.hambird.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 32
-        versionName = "1.2.8"
+        versionCode = 33
+        versionName = "1.2.9"
+        // F-Droid delivers the updates itself and signs with its own key, so an APK from GitHub would not
+        // install over its build: -Pfdroid leaves the update check out of the info page
+        buildConfigField("boolean", "UPDATE_CHECK", (!project.hasProperty("fdroid")).toString())
     }
     buildTypes {
         release {
@@ -29,6 +32,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

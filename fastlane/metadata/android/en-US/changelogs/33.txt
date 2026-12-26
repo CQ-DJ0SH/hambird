@@ -1,0 +1,1 @@
+First version for F-Droid. Updates come from F-Droid, so the update check on the info page is left out of this build.

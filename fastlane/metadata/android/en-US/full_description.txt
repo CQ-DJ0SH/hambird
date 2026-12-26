@@ -1,0 +1,21 @@
+HamBird is a pager for radio amateurs. A station listens on a 70 cm repeater, recognises call signs that are spoken in the NATO alphabet and tells the app when somebody calls yours. The app stands in for the HamBird pager hardware until that is built.
+
+<b>What the app does</b>
+
+* Notifies with vibration when your call sign is called on the repeater.
+* Lists the calls for you and the call signs the station heard, by day, with a count for repeats and with how sure the recognition was.
+* Alerts for chosen stations as soon as they are heard, and keeps others silent.
+* Shows whether the station is listening, and on which repeater and frequency.
+* English and German, light and dark theme.
+
+<b>Privacy</b>
+
+No advertising, no analytics, no account, no Google services. Notifications do not go through a push service: a foreground service keeps a direct connection to the HamBird server. Calls and call signs heard are kept on the phone and can be deleted there. The server holds only your call sign and a token for the phone.
+
+<b>Who can use it</b>
+
+Registration needs a call sign from the register of the German Bundesnetzagentur. The station currently listens on a repeater in Berlin.
+
+<b>Open source</b>
+
+The app, the server it connects to, the speech recognition (Vosk, offline) and the pager hardware are open source: https://github.com/CQ-DJ0SH/hambird

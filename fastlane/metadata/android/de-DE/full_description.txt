@@ -1,0 +1,21 @@
+HamBird ist ein Pager für Funkamateure. Eine Station hört auf einem 70-cm-Relais mit, erkennt Rufzeichen, die im NATO-Alphabet gesprochen werden, und meldet der App, wenn jemand deines ruft. Die App ersetzt den HamBird-Pager, bis die Hardware fertig ist.
+
+<b>Was die App kann</b>
+
+* Benachrichtigt mit Vibration, wenn dein Rufzeichen auf dem Relais gerufen wird.
+* Listet die Rufe an dich und die gehörten Rufzeichen nach Tagen, mit Zähler für Wiederholungen und mit der Sicherheit der Erkennung.
+* Meldet ausgewählte Stationen, sobald sie gehört werden, und hält andere stumm.
+* Zeigt, ob die Station mithört, und auf welchem Relais und welcher Frequenz.
+* Deutsch und Englisch, helles und dunkles Design.
+
+<b>Datenschutz</b>
+
+Keine Werbung, keine Analyse, kein Konto, keine Google-Dienste. Benachrichtigungen laufen nicht über einen Push-Dienst: Ein Vordergrunddienst hält eine direkte Verbindung zum HamBird-Server. Rufe und gehörte Rufzeichen liegen auf dem Telefon und lassen sich dort löschen. Der Server kennt nur dein Rufzeichen und ein Token für das Telefon.
+
+<b>Wer sie nutzen kann</b>
+
+Zur Registrierung braucht es ein Rufzeichen aus der Liste der Bundesnetzagentur. Die Station hört derzeit auf einem Relais in Berlin mit.
+
+<b>Quelloffen</b>
+
+Die App, der Server, mit dem sie sich verbindet, die Spracherkennung (Vosk, offline) und die Pager-Hardware sind quelloffen: https://github.com/CQ-DJ0SH/hambird

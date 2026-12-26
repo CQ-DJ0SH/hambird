@@ -51,6 +51,15 @@ JDK 17 and the Android SDK (platform 35). Put the SDK path into `android/local.p
 
 The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
 
+### F-Droid
+
+The texts, the icon and the screenshots for F-Droid are in [`fastlane/metadata/android`](../fastlane/metadata/android)
+at the root of the repository, the build recipe for `fdroiddata` in [`fdroid/de.hambird.app.yml`](fdroid/de.hambird.app.yml).
+F-Droid builds with `-Pfdroid`, which leaves the update check out of the info page: F-Droid delivers the
+updates itself and signs with its own key, so an APK from GitHub would not install over its build.
+
+    ./gradlew -Pfdroid assembleRelease
+
 ## iPhone ([ios](ios))
 
 Swift with SwiftUI, iOS 17 or later, German and English, light and dark. Prepared: it builds and runs in the

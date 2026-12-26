@@ -703,7 +703,8 @@ private fun Info() {
         }
         InfoCard(stringResource(R.string.info_privacy_title), stringResource(R.string.info_privacy_text))
         InfoCard(stringResource(R.string.info_register_title), stringResource(R.string.info_register_text))
-        InfoCard(stringResource(R.string.info_update_title), stringResource(R.string.info_update_text)) {
+        // not in a build for F-Droid, which brings the updates itself
+        if (BuildConfig.UPDATE_CHECK) InfoCard(stringResource(R.string.info_update_title), stringResource(R.string.info_update_text)) {
             val found = release
             if (checked && !checking) Text(when {
                 found == null -> stringResource(R.string.update_failed)
