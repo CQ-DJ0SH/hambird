@@ -33,6 +33,8 @@
     <string name="error_too_many">Zu viele Versuche. Bitte später noch einmal.</string>
     <string name="error_network">Der Server ist nicht erreichbar.</string>
     <string name="error_not_listed">Dieses Rufzeichen steht nicht in der Rufzeichenliste der Bundesnetzagentur.</string>
+    <string name="autostart">Nach einem Neustart des Telefons starten</string>
+    <string name="autostart_note">Die Verbindung kommt im Hintergrund zurück, sobald das Telefon entsperrt ist, ohne die App zu öffnen.</string>
     <string name="battery_title">Akku-Optimierung</string>
     <string name="battery_exempt">Ausgenommen: die Verbindung bleibt im Hintergrund bestehen</string>
     <string name="battery_optimised">Aktiv: Android kann die Verbindung im Hintergrund trennen</string>

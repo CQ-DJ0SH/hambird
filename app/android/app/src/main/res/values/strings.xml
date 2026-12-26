@@ -33,6 +33,8 @@
     <string name="error_too_many">Too many attempts. Please try again later.</string>
     <string name="error_network">The server cannot be reached.</string>
     <string name="error_not_listed">This call sign is not in the register of the German Bundesnetzagentur.</string>
+    <string name="autostart">Start after a restart of the phone</string>
+    <string name="autostart_note">The connection comes back in the background once the phone is unlocked, without opening the app.</string>
     <string name="battery_title">Battery optimisation</string>
     <string name="battery_exempt">Exempt: the connection stays up in the background</string>
     <string name="battery_optimised">Active: Android may cut the connection in the background</string>

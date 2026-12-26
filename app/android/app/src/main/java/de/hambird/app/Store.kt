@@ -23,6 +23,10 @@ class Store(context: Context) {
     var notify: Boolean
         get() = p.getBoolean("notify", true)
         set(v) = p.edit().putBoolean("notify", v).apply()
+    /** Start the background link by itself after the phone has restarted. */
+    var autostart: Boolean
+        get() = p.getBoolean("autostart", true)
+        set(v) = p.edit().putBoolean("autostart", v).apply()
     /** Time stamp of the newest call already announced, so a reconnect does not announce it again. */
     var lastSeen: Double
         get() = Double.fromBits(p.getLong("last_seen", 0.0.toBits()))

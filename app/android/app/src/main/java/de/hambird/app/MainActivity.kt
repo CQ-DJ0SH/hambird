@@ -566,6 +566,7 @@ private fun Settings(store: Store, ui: UiState) {
     var callSign by remember { mutableStateOf(store.callSign) }
     var server by remember { mutableStateOf(store.server.removePrefix("https://")) }
     var notify by remember { mutableStateOf(store.notify) }
+    var autostart by remember { mutableStateOf(store.autostart) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<RegisterError?>(null) }
     // The hub can drop a registration; the link then falls back to IDLE
@@ -623,6 +624,14 @@ private fun Settings(store: Store, ui: UiState) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.notify), Modifier.weight(1f).padding(end = 12.dp))
                 Switch(notify, { notify = it; store.notify = it; LinkService.sync(context) })
+            }
+            // without notifications there is no background link, so nothing to start after a restart
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text(stringResource(R.string.autostart), color = if (notify) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.autostart_note), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                }
+                Switch(autostart && notify, { autostart = it; store.autostart = it }, enabled = notify)
             }
         }
         Language()

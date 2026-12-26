@@ -37,6 +37,9 @@ Kotlin with Jetpack Compose, Android 8.0 or later. German and English, light and
   background and notifies with vibration when a call arrives. No Google services are involved. Calls older
   than two minutes (missed while offline) are listed without an alarm. Exempt the app from battery
   optimisation, otherwise some phones stop the service.
+- **Start after a restart:** once the phone has restarted and is unlocked, the service starts by itself, so
+  calls arrive without the app being opened first. A switch in the settings turns this off; it has no effect
+  while notifications are off or no call sign is registered.
 
 ### Building
 
