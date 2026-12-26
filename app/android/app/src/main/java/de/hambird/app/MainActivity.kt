@@ -565,8 +565,9 @@ private fun Info() {
     var release by remember { mutableStateOf<Release?>(null) }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(64.dp).clip(RoundedCornerShape(14.dp)).background(Paper), contentAlignment = Alignment.Center) {
-                Image(painterResource(R.drawable.logo_bird), null, Modifier.size(52.dp))
+            // as the app icon: the bird in light grey on anthracite
+            Box(Modifier.size(64.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF262A30)), contentAlignment = Alignment.Center) {
+                Image(painterResource(R.drawable.logo_bird), null, Modifier.size(46.dp), colorFilter = ColorFilter.tint(Color(0xFFC8CBCE)))
             }
             Column(Modifier.padding(start = 14.dp)) {
                 Text("HamBird", fontSize = 22.sp, fontWeight = FontWeight.Bold)
