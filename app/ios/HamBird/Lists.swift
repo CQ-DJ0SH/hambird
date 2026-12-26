@@ -300,8 +300,9 @@ struct HeardView: View {
                                     VStack(alignment: .leading, spacing: 3) {
                                         HStack(spacing: 8) {
                                             CallSign(call: entry.call)
-                                            Times(count: entry.count)
+                                            // as in the calls list: the bell next to the call sign, the count after it
                                             if entry.call != link.callSign { Bell(call: entry.call, name: entry.name) }
+                                            Times(count: entry.count)
                                         }
                                         if !entry.cls.isEmpty || !entry.name.isEmpty {
                                             HStack(spacing: 8) {

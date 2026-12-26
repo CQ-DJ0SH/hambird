@@ -498,8 +498,9 @@ private fun HeardList(ui: UiState) {
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 CallSignText(h.call, accent = h.call == me, size = 22)
-                                Times(h.count)
+                                // as in the calls list: the bell next to the call sign, the count after it
                                 if (h.call != me) Bell(h.call, h.name, lists)
+                                Times(h.count)
                             }
                             if (h.cls.isNotEmpty() || h.name.isNotEmpty()) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                                 LicenceClass(h.cls)
