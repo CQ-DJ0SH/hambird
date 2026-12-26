@@ -45,6 +45,7 @@ from pydantic import BaseModel
 
 from . import SOURCE, __version__, protocol, system
 from . import register as register_list
+from .channel import Channel
 from .history import KEEP_DAYS, KEEP_MAX, RANGES, History
 from .logic import Call, Recognition, State, from_message
 from .spelling import correct
@@ -199,6 +200,9 @@ def from_hub(calls) -> None:
 uplink = Uplink(conn["hub_ws"], conn["hub_key"], from_hub, lambda call: lookup(call))
 uplink.on_presence = lambda: publish()
 history = History()                     # recognitions and calls for the timeline, kept on disk
+channel = Channel()                     # carrier and audio level over time, for the timeline
+POLL_S = 2                              # how often tmv71-remote is asked for carrier and level
+CHANNEL_SAVE_S = 300
 clients: set[asyncio.Queue] = set()
 
 
@@ -230,6 +234,7 @@ def load() -> None:
         pass
     try:
         # what was recognised before the restart: back into the list, without raising calls again
+        channel.load(DATA, time.time())
         for r in history.load(DATA)[-state.feed.maxlen:]:
             state.feed.appendleft(Recognition(ts=float(r["ts"]), call=str(r["call"]), conf=float(r.get("conf", 0)),
                                               valid=bool(r.get("valid", True)), name=str(r.get("name", "")),
@@ -351,18 +356,30 @@ async def follow() -> None:
         await asyncio.sleep(5)
 
 
-def radio_frequency(ctx) -> str:
-    """Asks tmv71-remote which frequency reaches the audio input. Reads only; empty if it cannot be read."""
+def radio_state(ctx) -> dict:
+    """Asks tmv71-remote about the band whose audio reaches the recognition: its frequency, whether the
+    squelch is open (the carrier) and the audio level. Reads only; what cannot be read stays empty or None."""
     import urllib.request
-    url = conn["tmv71_ws"].replace("ws", "http", 1).split("/ws/")[0] + "/api/status"
-    with urllib.request.urlopen(url, timeout=5, context=ctx if url.startswith("https:") else None) as r:
+    base = conn["tmv71_ws"].replace("ws", "http", 1).split("/ws/")[0]
+    tls = ctx if base.startswith("https:") else None
+    found = {"frequency": "", "busy": None, "level": None}
+    with urllib.request.urlopen(base + "/api/status", timeout=5, context=tls) as r:
         status = json.loads(r.read())
     if not status.get("connected"):
-        return ""
+        return found
     for band in status.get("bands") or []:
         if band.get("band") == status.get("audio_band"):
-            return mhz(int(band.get("rx_freq") or 0))
-    return ""
+            found["frequency"] = mhz(int(band.get("rx_freq") or 0))
+            # while the station itself transmits there is no carrier to hear
+            found["busy"] = bool(band.get("squelch_open")) and not status.get("transmitting")
+    try:
+        with urllib.request.urlopen(base + "/api/audio/status", timeout=5, context=tls) as r:
+            audio_status = json.loads(r.read())
+        if audio_status.get("connected") and isinstance(audio_status.get("rx_db"), (int, float)):
+            found["level"] = float(audio_status["rx_db"])
+    except Exception:  # noqa: BLE001 - an older tmv71-remote or no sound card: no level
+        pass
+    return found
 
 
 def set_frequency() -> str:
@@ -373,18 +390,31 @@ async def watch_radio() -> None:
     ctx = ssl.create_default_context()
     ctx.check_hostname = False              # self-signed, as in follow()
     ctx.verify_mode = ssl.CERT_NONE
+    last = saved = time.time()
     while True:
+        now = time.time()
         try:
-            # with the sound input there is no radio to ask: the frequency is the one that was set
-            frequency = set_frequency() if audio() else await asyncio.to_thread(radio_frequency, ctx)
+            if audio():
+                # with the sound input there is no radio to ask: the frequency is the one that was set,
+                # carrier and level come from the listener
+                frequency = set_frequency()
+            else:
+                seen = await asyncio.to_thread(radio_state, ctx)
+                frequency = seen["frequency"]
+                channel.sample(now, seen["busy"], seen["level"], min(now - last, 5 * POLL_S))
         except asyncio.CancelledError:
             raise
-        except Exception:  # noqa: BLE001 - not reachable or not understood: no frequency
+        except Exception:  # noqa: BLE001 - not reachable or not understood: no frequency, nothing observed
             frequency = ""
+            channel.busy = channel.level = None
+        last = now
         if frequency != radio["frequency"]:
             radio["frequency"] = frequency
             publish()
-        await asyncio.sleep(10)
+        if now - saved >= CHANNEL_SAVE_S:
+            saved = now
+            await asyncio.to_thread(channel.save, now)
+        await asyncio.sleep(POLL_S)
 
 
 def listener():
@@ -394,7 +424,8 @@ def listener():
     command = os.environ.get("HAMBIRD_AUDIO_CMD") or f"arecord -q -D {conn['audio_device']} -f S16_LE -r 16000 -c 1 -t raw"
     return Listener(command, VOSK_MODEL,
                     os.environ.get("HAMBIRD_ASR_REGION", "de"), None if squelch.lower() == "off" else float(squelch),
-                    heard_over, source, is_listed=lambda call: call in names)
+                    heard_over, source, is_listed=lambda call: call in names,
+                    on_level=lambda db, loud: channel.sample(time.time(), loud, db, .2))
 
 
 links: dict[str, asyncio.Task] = {}
@@ -421,6 +452,7 @@ async def lifespan(_: FastAPI):
     yield
     for task in [radio_task, *links.values()]:
         task.cancel()
+    channel.save(time.time())
 
 
 app = FastAPI(title="HamBird server", lifespan=lifespan)
@@ -472,10 +504,14 @@ async def add_subscriber(req: CallSign) -> dict:
 
 @app.get("/api/timeline")
 async def get_timeline(hours: int = 1) -> dict:
-    """Calls and recognitions of the last hours: single marks up to a day, counts per interval beyond."""
+    """Calls and recognitions of the last hours: single marks up to a day, counts per interval beyond.
+    With them, per bin, how long the carrier was there and the peak of the audio level."""
     if hours not in RANGES:
         raise HTTPException(400, "hours: one of " + ", ".join(str(h) for h in RANGES))
-    return history.timeline(hours, time.time())
+    found = history.timeline(hours, time.time())
+    found["channel"] = channel.bins(found["from"], hours, RANGES[hours])
+    found["channel"].update(now_busy=channel.busy, now_level=channel.level)
+    return found
 
 
 @app.post("/api/privacy")

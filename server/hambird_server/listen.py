@@ -38,9 +38,10 @@ class Listener:
     `squelch_db` (None: always) and hands every utterance's call signs to `on_over`."""
 
     def __init__(self, command: str, model_dir: str, region: str, squelch_db: float | None,
-                 on_over: Callable[[list], None], status: dict, is_listed=None) -> None:
+                 on_over: Callable[[list], None], status: dict, is_listed=None, on_level=None) -> None:
         self.command, self.model_dir, self.region = command, model_dir, spelling.region(region)
         self.squelch_db, self.on_over, self.status, self.is_listed = squelch_db, on_over, status, is_listed
+        self.on_level = on_level        # told the level of every block and whether it opened the squelch
         self._rec = None
 
     def _load(self) -> None:
@@ -72,7 +73,10 @@ class Listener:
                 hang, open_ = 0, False
                 while True:
                     pcm = await proc.stdout.readexactly(CHUNK)
-                    loud = self.squelch_db is None or level_db(pcm) > self.squelch_db
+                    db = level_db(pcm)
+                    loud = self.squelch_db is None or db > self.squelch_db
+                    if self.on_level:
+                        self.on_level(db, None if self.squelch_db is None else loud)
                     hang = HANG_CHUNKS if loud else max(hang - 1, 0)
                     calls = []
                     if loud or hang:

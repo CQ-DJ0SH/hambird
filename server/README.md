@@ -27,6 +27,10 @@ the link to a running tmv71-remote was checked, but no real call has been observ
   shorter one deletes at once what is older. The timeline has its own store, `timeline.json`: only the number
   of recognitions and calls in each hour, for a year, so its long ranges outlive the lists without keeping
   who was heard.
+- **Carrier and audio level:** the timeline also shows when the squelch was open and how loud the audio was.
+  The server asks tmv71-remote every 2 s (`/api/status`, `/api/audio/status`, reading only); with the sound
+  input it takes both from the level it listens to. Only numbers are kept (`channel.json`): per 10 s for a day,
+  per hour for a year.
 - **Clearing a list:** the lists of calls, stations heard and recognitions each have a button that empties
   them after asking. Calls and recognitions are deleted on disk as well; the counts per hour of the timeline stay; calls the hub
   already holds for the apps stay there until it drops them after 24 hours.

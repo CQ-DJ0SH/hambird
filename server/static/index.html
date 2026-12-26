@@ -66,9 +66,13 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #timeline h2 .ranges { margin-left: auto; display: inline-flex; gap: .3rem; }
 #timeline h2 button { border: 1px solid var(--rule); background: var(--panel-2); color: var(--muted); border-radius: 999px; padding: .12rem .7rem; font-size: .78rem; letter-spacing: 0; text-transform: none; font-weight: 500; }
 #timeline h2 button[aria-pressed="true"] { background: var(--btn); border-color: var(--btn); color: #fff; }
-.tl { position: relative; height: 92px; margin-top: .5rem; }
+.tl { position: relative; height: 160px; margin-top: .5rem; }
 .tl .lane { position: absolute; left: 0; right: 0; height: 30px; border-radius: 6px; background: var(--panel-2); }
-.tl .lane.l-calls { top: 0; } .tl .lane.l-feed { top: 38px; }
+.tl .lane.l-calls { top: 0; } .tl .lane.l-feed { top: 38px; } .tl .lane.l-busy { top: 76px; height: 18px; } .tl .lane.l-level { top: 102px; height: 34px; overflow: hidden; }
+.tl .lane.l-level svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tl .lane.l-level path { fill: var(--slate); opacity: .55; }
+.tl .marks i.busy.share { top: 93px; transform: translateY(-100%); border-radius: 1px 1px 0 0; min-width: 1px; }
+.tl .marks i.busy { top: 79px; height: 12px; margin-left: 0; width: auto; border-radius: 2px; background: var(--ok, #3a9a5c); min-width: 2px; }
 .tl .lane > span { position: absolute; left: .55rem; top: 50%; transform: translateY(-50%); font-size: .72rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; pointer-events: none; opacity: .75; }
 .tl .grid, .tl .marks { position: absolute; inset: 0 0 24px 0; }
 .tl .grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--rule); }
@@ -86,6 +90,7 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 .tl-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin-top: .35rem; font-size: .8rem; color: var(--muted); }
 .tl-legend i { display: inline-block; width: 4px; height: 12px; border-radius: 2px; margin-right: .4rem; vertical-align: -1px; background: var(--slate); }
 .tl:not(.bins) ~ .tl-legend .only-bins, .tl.bins ~ .tl-legend .only-marks { display: none; }
+.tl-legend i.b { width: 9px; height: 9px; vertical-align: 0; background: var(--ok, #3a9a5c); } .tl-legend i.l { width: 9px; height: 9px; vertical-align: 0; opacity: .55; }
 .tl-legend i.a { background: var(--accent); } .tl-legend i.w { width: 7px; background: var(--accent); }
 #calls { grid-column: span 7; border-top: 3px solid var(--accent); }
 #heard { grid-column: span 5; }
@@ -244,11 +249,11 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
   <section id="timeline">
     <h2>Zeitleiste <span class="ranges" role="group" aria-label="Zeitraum">
       <button type="button" data-h="1">1 h</button><button type="button" data-h="6">6 h</button><button type="button" data-h="24">24 h</button><button type="button" data-h="168">7 Tage</button><button type="button" data-h="720">30 Tage</button><button type="button" data-h="8760">12 Monate</button></span></h2>
-    <div class="tl" role="img" aria-label="Rufe und Erkennungen im gewählten Zeitraum">
-      <div class="lane l-calls"><span>Rufe</span></div><div class="lane l-feed"><span>Erkennungen</span></div>
+    <div class="tl" role="img" aria-label="Rufe, Erkennungen, Träger und Audiopegel im gewählten Zeitraum">
+      <div class="lane l-calls"><span>Rufe</span></div><div class="lane l-feed"><span>Erkennungen</span></div><div class="lane l-busy"><span>Träger</span></div><div class="lane l-level"><span>Pegel</span></div>
       <div class="grid"></div><div class="marks"></div>
     </div>
-    <div class="tl-legend"><span><i class="w"></i>Ruf ausgelöst</span><span class="only-marks"><i class="a"></i>Teilnehmer erkannt</span><span class="only-bins"><i></i>Erkennungen je Intervall</span><span class="only-marks"><i></i>anderes Rufzeichen erkannt</span><span id="tl-count"></span></div>
+    <div class="tl-legend"><span><i class="w"></i>Ruf ausgelöst</span><span class="only-marks"><i class="a"></i>Teilnehmer erkannt</span><span class="only-bins"><i></i>Erkennungen je Intervall</span><span class="only-marks"><i></i>anderes Rufzeichen erkannt</span><span><i class="b"></i>Träger (Rauschsperre offen)</span><span><i class="l"></i>Audiopegel, Spitze, −60 bis 0 dB</span><span id="tl-count"></span></div>
   </section>
 
   <section id="calls">
@@ -535,7 +540,9 @@ async function loadTimeline() {
   tlBusy = false; if (tlData && tlData.hours !== tlHours) return loadTimeline();
   drawTimeline();
 }
-setInterval(loadTimeline, 60000);
+// carrier and level move on without a recognition: the short ranges are fetched again every 15 s
+let tlTick = 0;
+setInterval(() => { if (tlHours <= 6 || ++tlTick % 4 === 0) loadTimeline(); }, 15000);
 function drawTimeline() {
   const d = tlData; if (!d || !state) return;
   const span = d.to - d.from, pos = ts => ((ts - d.from) / span * 100).toFixed(2) + "%", subs = new Set(state.subscribers);
@@ -570,6 +577,30 @@ function drawTimeline() {
     for (const c of d.calls) { const m = el("i", "call"); m.style.left = pos(c.ts); m.title = clock(c.ts) + " · Ruf für " + c.target + " von " + c.source; marks.push(m); }
     recs = d.total; calls = d.calls.length;
   }
+  // carrier: one piece per run of bins in which the squelch was open, the stronger the longer it was
+  const ch = d.channel, lane = $("#timeline .l-level"); let svg = lane.querySelector("svg");
+  if (ch) {
+    const n = ch.busy.length, at = i => (i / n * 100).toFixed(3) + "%", t0 = i => d.from + i * ch.step;
+    const label = (i, j) => ch.step >= 86400 ? dm(t0(i)) : (ch.step >= 3600 ? dm(t0(i)) + " " + hm(t0(i)) : clock(t0(i))) + "–" + (ch.step >= 3600 ? hm(t0(j)) : clock(t0(j)));
+    for (let i = 0; i < n; i++) { if (!ch.busy[i]) continue;
+      if (ch.step >= 3600) {       // long ranges: one bar per interval, as high as the share of time with carrier
+        const m = el("i", "busy share"), secs = Math.round(ch.busy[i] * ch.step); m.style.left = at(i); m.style.width = (100 / n).toFixed(3) + "%";
+        m.style.height = Math.max(2, Math.round(Math.sqrt(ch.busy[i]) * 16)) + "px";
+        m.title = label(i, i + 1) + " · Träger " + (secs >= 90 ? Math.round(secs / 60) + " min" : secs + " s") + " (" + Math.round(ch.busy[i] * 100) + " %)"; marks.push(m); continue; }
+      let j = i, sum = 0; while (j < n && ch.busy[j]) sum += ch.busy[j++];
+      const m = el("i", "busy"), secs = Math.round(sum * ch.step); m.style.left = at(i); m.style.width = ((j - i) / n * 100).toFixed(3) + "%";
+      m.style.opacity = (.25 + .75 * Math.sqrt(sum / (j - i))).toFixed(2);
+      m.title = label(i, j) + " · Träger " + (secs >= 90 ? Math.round(secs / 60) + " min" : secs + " s"); marks.push(m); i = j; }
+    // audio level: the peak of every bin as an area, from −60 dB at the bottom to 0 dB at the top
+    const y = db => (100 - Math.max(0, Math.min(1, (db + 60) / 60)) * 100).toFixed(1); let path = "";
+    for (let i = 0; i < n; i++) { if (ch.level[i] === null) continue;
+      let j = i; path += "M" + i + " 100"; while (j < n && ch.level[j] !== null) { path += "L" + j + " " + y(ch.level[j]) + "L" + (j + 1) + " " + y(ch.level[j]); j++; }
+      path += "L" + j + " 100Z"; i = j; }
+    if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("preserveAspectRatio", "none"); svg.append(document.createElementNS("http://www.w3.org/2000/svg", "path")); lane.prepend(svg); }
+    svg.setAttribute("viewBox", "0 0 " + n + " 100"); svg.firstChild.setAttribute("d", path);
+    lane.title = ch.now_level === null || ch.now_level === undefined ? "Kein Audiopegel bekannt" : "Audiopegel jetzt: " + Math.round(ch.now_level) + " dB";
+    $("#timeline .l-busy").title = ch.now_busy === null || ch.now_busy === undefined ? "Träger: nicht bekannt" : ch.now_busy ? "Träger: jetzt da" : "Träger: jetzt keiner";
+  } else if (svg) svg.firstChild.setAttribute("d", "");
   $("#timeline .marks").replaceChildren(...marks);
   $("#timeline .tl").classList.toggle("bins", !!d.rec_bins);
   $("#tl-count").textContent = calls + (calls === 1 ? " Ruf, " : " Rufe, ") + recs + (recs === 1 ? " Erkennung" : " Erkennungen") + " in " + TL_NAMES[d.hours];
