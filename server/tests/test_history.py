@@ -72,6 +72,44 @@ class HistoryTest(unittest.TestCase):
         again.load(self.data, NOW)
         self.assertEqual(sum(again.timeline(7 * 24, NOW)["rec_bins"]), 3)
 
+    def test_calls_are_kept_for_a_week_and_counted_for_a_year(self):
+        calls = [{"ts": NOW - 400 * 86400, "target": "DJ0SH", "source": "DL0OLD"},
+                 {"ts": NOW - 20 * 86400, "target": "DJ0SH", "source": "DL1MID"},
+                 {"ts": NOW - 86400, "target": "DJ0SH", "source": "DL2NEW"}]
+        (self.data / "calls.jsonl").write_text("".join(json.dumps(c) + "\n" for c in calls))
+        h = History()
+        h.load(self.data, NOW)
+        self.assertEqual([c[2] for c in h.calls], ["DL2NEW"])
+        self.assertEqual((self.data / "calls.jsonl").read_text().count("\n"), 1)
+        self.assertEqual(sum(h.timeline(365 * 24, NOW)["call_bins"]), 2)       # the one of last month still counts
+        self.assertEqual(sum(h.timeline(7 * 24, NOW)["call_bins"]), 1)
+        again = History()
+        again.load(self.data, NOW)                                             # and after the file was cut
+        self.assertEqual(sum(again.timeline(365 * 24, NOW)["call_bins"]), 2)
+        self.assertNotIn("DL1MID", (self.data / "timeline.json").read_text())
+
+    def test_a_running_server_drops_old_calls(self):
+        h = History()
+        h.load(self.data, NOW)
+        (self.data / "calls.jsonl").write_text(json.dumps({"ts": NOW, "target": "DJ0SH", "source": "DO1YM"}) + "\n")
+        h.add_call(NOW, "DJ0SH", "DO1YM")
+        h.add_recognition({"ts": NOW + (KEEP_DAYS + 1) * 86400, "call": "DL2NEW"})
+        self.assertEqual(h.calls, [])
+        self.assertEqual((self.data / "calls.jsonl").read_text(), "")
+        self.assertEqual(sum(h.timeline(30 * 24, NOW + (KEEP_DAYS + 1) * 86400)["call_bins"]), 1)
+
+    def test_the_time_kept_can_be_set(self):
+        h = History()
+        h.keep_days = 30
+        lines = [{"ts": NOW - 40 * 86400, "call": "DL0OLD"}, {"ts": NOW - 20 * 86400, "call": "DL1MID"}, {"ts": NOW - 3600, "call": "DL2NEW"}]
+        (self.data / "recognitions.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines))
+        self.assertEqual([r["call"] for r in h.load(self.data, NOW)], ["DL1MID", "DL2NEW"])
+        h.keep_days = 1                              # shortened in the dashboard: older entries go at once
+        h.prune(NOW)
+        self.assertEqual([r[1] for r in h.recs], ["DL2NEW"])
+        self.assertEqual((self.data / "recognitions.jsonl").read_text().count("\n"), 1)
+        self.assertEqual(sum(h.timeline(365 * 24, NOW)["rec_bins"]), 2)      # the counts are not touched
+
     def test_old_entries_are_dropped_from_the_file(self):
         lines = [{"ts": NOW - (KEEP_DAYS + 5) * 86400, "call": "DL0OLD"}, {"ts": NOW - 86400, "call": "DL1NEW"}]
         (self.data / "recognitions.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines) + "broken line\n")

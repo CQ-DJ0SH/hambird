@@ -122,6 +122,12 @@ class State:
             raise ValueError(which)
         self._previous = None
 
+    def forget_before(self, ts: float) -> None:
+        """Drops recognitions and calls older than ts from the lists shown; both are newest first."""
+        for kept in (self.feed, self.calls):
+            while kept and kept[-1].ts < ts:
+                kept.pop()
+
     def heard_list(self) -> list[Heard]:
         """The stations heard last, newest first: what a broadcast frame carries."""
         out = sorted(self.heard.values(), key=lambda h: h.last, reverse=True)[:protocol.LIST_MAX]

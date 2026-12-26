@@ -123,9 +123,11 @@ dl.facts dd.bad { color: var(--bad); font-weight: 600; }
 #conn .row label { display: flex; align-items: center; gap: .35rem; }
 #privacy .check { display: flex; align-items: center; gap: .5rem; font-weight: 600; margin: .8rem 0 .4rem; }
 #privacy .check input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
-#privacy .hint, #privacy-note { color: var(--muted); font-size: .85rem; }
-#privacy-note { min-height: 1.2em; }
-#privacy-note.bad { color: var(--bad); }
+#privacy .hint, #privacy-note, #keep-note { color: var(--muted); font-size: .85rem; }
+#privacy-note, #keep-note { min-height: 1.2em; }
+#privacy-note.bad, #keep-note.bad { color: var(--bad); }
+#privacy .keep { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; font-weight: 600; margin: 1rem 0 .4rem; }
+#privacy .keep input { flex: none; width: 5.2rem; }
 #conn .row input { width: auto; }
 #conn-note { font-size: .85rem; color: var(--muted); }
 #conn-note.bad { color: var(--bad); }
@@ -246,8 +248,8 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
   </section>
 
   <section id="calls">
-    <h2>Rufe <small id="n-calls"></small><button type="button" class="clear" data-list="calls" data-ask="Alle Rufe löschen? Sie verschwinden auch aus der Zeitleiste und aus „Zuletzt gerufen“. Rufe, die schon an die Apps gegangen sind, bleiben dort.">Löschen</button></h2>
-    <p>Zwei Rufzeichen innerhalb von 20 s, eines davon ein Teilnehmer. Die Zuordnung ist eine Schätzung, kein sicherer Ruf.</p>
+    <h2>Rufe <small id="n-calls"></small><button type="button" class="clear" data-list="calls" data-ask="Alle Rufe löschen? Sie verschwinden aus „Zuletzt gerufen“ und als einzelne Marken aus der Zeitleiste; die Anzahlen je Stunde bleiben. Rufe, die schon an die Apps gegangen sind, bleiben dort.">Löschen</button></h2>
+    <p>Zwei Rufzeichen innerhalb von 20 s, eines davon ein Teilnehmer. Die Zuordnung ist eine Schätzung, kein sicherer Ruf. Aufbewahrt für <span class="keep-days">7 Tage</span>.</p>
     <div class="scroll"><div class="calllist"></div>
     <div class="empty">Noch kein Ruf erkannt.</div></div>
   </section>
@@ -262,7 +264,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
 
   <section id="feed">
     <h2>Erkennungen <small id="n-feed"></small><button type="button" class="clear" data-list="recognitions" data-ask="Alle Erkennungen löschen? Sie lassen sich nicht wiederherstellen. In der Zeitleiste verschwinden die einzelnen Marken; die Anzahlen je Stunde für 7 Tage, 30 Tage und 12 Monate bleiben.">Löschen</button></h2>
-    <p>Alles, was die Rufzeichen-Erkennung meldet, für 7 Tage. Durchgestrichen: nicht in der Rufzeichenliste.</p>
+    <p>Alles, was die Rufzeichen-Erkennung meldet, für <span class="keep-days">7 Tage</span>. Durchgestrichen: nicht in der Rufzeichenliste.</p>
     <input id="feed-search" class="filter" type="search" placeholder="Suchen: Rufzeichen, Name oder Ort" aria-label="Erkennungen durchsuchen" autocomplete="off">
     <div class="scroll"><table><thead><tr><th>Zeit</th><th>Rufzeichen</th><th>Name</th><th>Ort</th><th class="num">Sicherheit</th></tr></thead><tbody></tbody></table>
     <div class="empty">Noch keine Erkennung.</div></div>
@@ -324,6 +326,9 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
     <label class="check"><input type="checkbox" id="privacy-names"> <span>Auch den Nachnamen zur App übertragen</span></label>
     <p class="hint">Eingeschaltet geht der volle Name aus der Rufzeichenliste an den Server in der DMZ und von dort an die Apps der Teilnehmer: bei „Gehört“, bei Rufen und beim eigenen Rufzeichen. Das gilt ab dem Umschalten; bereits zugestellte Rufe bleiben, wie sie sind.</p>
     <div id="privacy-note" role="status"></div>
+    <label class="keep" for="privacy-keep"><span>Erkennungen und Rufe aufbewahren für</span> <input type="number" id="privacy-keep" min="1" max="365" step="1" inputmode="numeric"> <span>Tage</span></label>
+    <p class="hint">Gilt für die Listen „Erkennungen“ und „Rufe“ auf diesem Rechner, mit Rufzeichen und Namen; 1 bis 365 Tage. Eine kürzere Frist löscht Älteres sofort. Die Zeitleiste behält davon unabhängig nur die Anzahl je Stunde, für ein Jahr.</p>
+    <div id="keep-note" role="status"></div>
     <p class="hint">Die Spracherkennung läuft offline mit Vosk auf diesem Rechner bzw. in tmv71-remote: ohne Cloud und ohne KI-Dienst eines Anbieters. Der Funkverkehr wird dafür weder gespeichert noch weitergegeben; gespeichert werden nur die erkannten Rufzeichen.</p>
   </div>
   <div id="hw" role="tabpanel" hidden>
@@ -606,6 +611,9 @@ function render() {
   relays(s);
   connection(s);
   if (s.privacy && document.activeElement !== $("#privacy-names")) $("#privacy-names").checked = s.privacy.full_names;
+  if (s.privacy && s.privacy.keep_days) { keepDays = s.privacy.keep_days;
+    if (document.activeElement !== $("#privacy-keep")) $("#privacy-keep").value = keepDays;
+    for (const e of document.querySelectorAll(".keep-days")) e.textContent = keepDays === 1 ? "1 Tag" : keepDays + " Tage"; }
   register(s);
   $("#sim").hidden = !s.simulate;
 }
@@ -647,6 +655,21 @@ $("#privacy-names").onchange = async e => {
     note.textContent = box.checked ? "Gespeichert: der volle Name wird übertragen." : "Gespeichert: nur der Vorname wird übertragen.";
   } catch (err) { box.checked = !box.checked; note.className = "bad"; note.textContent = "Speichern fehlgeschlagen"; }
   box.blur();
+};
+// How long recognitions and calls are kept: saved when the field is left or Return is pressed
+let keepDays = 7;
+$("#privacy-keep").onchange = async e => {
+  const field = e.target, note = $("#keep-note"), days = Number(field.value); note.className = ""; note.textContent = "";
+  if (!Number.isInteger(days) || days < 1 || days > 365) { field.value = keepDays; note.className = "bad"; note.textContent = "Bitte 1 bis 365 Tage."; return; }
+  if (days === keepDays) return;
+  if (days < keepDays && !confirm("Frist auf " + (days === 1 ? "1 Tag" : days + " Tage") + " verkürzen? Ältere Erkennungen und Rufe werden sofort gelöscht.")) { field.value = keepDays; return; }
+  try {
+    const r = await fetch("/api/privacy", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({keep_days: days})});
+    if (!r.ok) throw new Error(r.status);
+    note.textContent = "Gespeichert: Aufbewahrung " + (days === 1 ? "1 Tag" : days + " Tage") + ".";
+    loadTimeline();
+  } catch (err) { field.value = keepDays; note.className = "bad"; note.textContent = "Speichern fehlgeschlagen"; }
+  field.blur();
 };
 // Only the fields of the chosen source are shown; the sound inputs of the machine are offered once.
 let audioReady = true, devicesAsked = false;

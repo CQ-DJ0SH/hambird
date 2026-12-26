@@ -45,7 +45,7 @@ from pydantic import BaseModel
 
 from . import SOURCE, __version__, protocol, system
 from . import register as register_list
-from .history import RANGES, History
+from .history import KEEP_DAYS, KEEP_MAX, RANGES, History
 from .logic import Call, Recognition, State, from_message
 from .spelling import correct
 from .uplink import Uplink
@@ -88,7 +88,7 @@ names: dict[str, str] = {}              # call sign -> holder, from the register
 names_mtime = 0.0
 # full_names: whether the whole name from the register goes to the hub and so to the apps; off, only the
 # first name goes and the rest stays on this machine. The hub has no register of its own.
-settings: dict = {"full_names": False, "relays": {}}         # table from the dashboard: frequency in MHz (text) -> call sign of the repeater
+settings: dict = {"full_names": False, "keep_days": KEEP_DAYS, "relays": {}}         # table from the dashboard: frequency in MHz (text) -> call sign of the repeater
 radio = {"frequency": ""}               # frequency the radio receives on, read from tmv71-remote
 FREQUENCY_RE = re.compile(r"^\d{2,4}\.\d{3,4}$")
 
@@ -220,6 +220,9 @@ def load() -> None:
     try:
         stored = json.loads((DATA / "settings.json").read_text())
         settings["full_names"] = stored.get("full_names") is True
+        days = stored.get("keep_days")
+        if isinstance(days, int) and not isinstance(days, bool) and 1 <= days <= KEEP_MAX:
+            settings["keep_days"] = history.keep_days = days
         saved = stored.get("relays") or {}
         settings["relays"] = {str(f): str(c).upper() for f, c in saved.items()
                               if FREQUENCY_RE.match(str(f)) and protocol.is_call(str(c).upper())}
@@ -287,7 +290,7 @@ def publish() -> None:
 def snapshot() -> dict:
     return {"now": time.time(), "started": started, "source": source, "simulate": SIMULATE,
             "sender": state.sender, "repeater": repeater(), "frequency": radio["frequency"], "relays": settings["relays"],
-            "privacy": {"full_names": settings["full_names"]}, **state.snapshot(),
+            "privacy": {"full_names": settings["full_names"], "keep_days": settings["keep_days"]}, **state.snapshot(),
             "local_subscribers": sorted(local_subscribers),
             "last_called": last_called(),
             "subscriber_names": {c: names[c] for c in state.subscribers if c in names},
@@ -302,6 +305,7 @@ def snapshot() -> dict:
 
 def take(r: Recognition) -> None:
     call = state.recognise(r)
+    state.forget_before(r.ts - settings["keep_days"] * 86400)
     history.add_recognition(asdict(r))
     if call:
         with (DATA / "calls.jsonl").open("a") as f:
@@ -432,7 +436,8 @@ class Relay(BaseModel):
 
 
 class Privacy(BaseModel):
-    full_names: bool
+    full_names: bool | None = None
+    keep_days: int | None = None
 
 
 class Connection(BaseModel):
@@ -475,13 +480,23 @@ async def get_timeline(hours: int = 1) -> dict:
 
 @app.post("/api/privacy")
 async def set_privacy(req: Privacy) -> dict:
-    """Whether the whole name from the register is passed on to the hub and the apps, or the first name
-    only. Used at once for the heard list and for the calls from now on; calls already delivered stay."""
-    settings["full_names"] = req.full_names
+    """full_names: whether the whole name from the register is passed on to the hub and the apps, or the
+    first name only. Used at once for the heard list and for the calls from now on; calls already delivered stay.
+    keep_days: how long recognitions and calls are kept here. A shorter time deletes at once what is older."""
+    if req.keep_days is not None and not 1 <= req.keep_days <= KEEP_MAX:
+        raise HTTPException(400, f"keep_days: 1 to {KEEP_MAX}")
+    if req.full_names is not None:
+        settings["full_names"] = req.full_names
+        log.info("full names to the apps: %s", "on" if req.full_names else "off")
+    if req.keep_days is not None:
+        settings["keep_days"] = history.keep_days = req.keep_days
+        now = time.time()
+        history.prune(now)
+        state.forget_before(now - req.keep_days * 86400)
+        log.info("recognitions and calls are kept for %d days", req.keep_days)
     (DATA / "settings.json").write_text(json.dumps(settings))
     publish()
-    log.info("full names to the apps: %s", "on" if req.full_names else "off")
-    return {"full_names": settings["full_names"]}
+    return {"full_names": settings["full_names"], "keep_days": settings["keep_days"]}
 
 
 @app.post("/api/relays")

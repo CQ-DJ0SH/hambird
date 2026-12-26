@@ -18,9 +18,11 @@ the link to a running tmv71-remote was checked, but no real call has been observ
   (same layout as `firmware/lib/protocol`).
 - **Subscribers:** the call signs to page. They register in the app; the dashboard lists them and can delete
   one. Without a hub, `POST /api/subscribers` adds a call sign by hand (kept in `data/subscribers.json`).
-- **How long it is kept:** recognitions with call sign and name for 7 days (`recognitions.jsonl`). The timeline
-  has its own store, `timeline.json`: only the number of recognitions in each hour, for a year, so its long
-  ranges outlive the list without keeping who was heard.
+- **How long it is kept:** recognitions and calls, with call signs and names, for 7 days (`recognitions.jsonl`,
+  `calls.jsonl`); the time can be set from 1 to 365 days in the privacy settings of the dashboard, and a
+  shorter one deletes at once what is older. The timeline has its own store, `timeline.json`: only the number
+  of recognitions and calls in each hour, for a year, so its long ranges outlive the lists without keeping
+  who was heard.
 - **Clearing a list:** the lists of calls, stations heard and recognitions each have a button that empties
   them after asking. Calls and recognitions are deleted on disk as well; the counts per hour of the timeline stay; calls the hub
   already holds for the apps stay there until it drops them after 24 hours.

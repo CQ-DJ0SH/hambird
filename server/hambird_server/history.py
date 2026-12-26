@@ -1,8 +1,8 @@
 """What the station recognised and which calls it raised, kept for the timeline of the dashboard:
 single marks for hours, counts per interval for weeks and months.
 
-Two stores, on purpose: recognitions.jsonl holds every recognition with call sign and name, for KEEP_DAYS
-only; timeline.json holds nothing but how many there were in each hour, for COUNT_DAYS. So the long ranges
+Two stores, on purpose: recognitions.jsonl and calls.jsonl hold every recognition and every call with the
+call signs, for KEEP_DAYS only; timeline.json holds nothing but how many there were in each hour, for COUNT_DAYS. So the long ranges
 of the timeline outlive the list, without keeping who was heard."""
 from __future__ import annotations
 
@@ -11,7 +11,8 @@ import time
 from bisect import bisect_left
 from pathlib import Path
 
-KEEP_DAYS = 7             # recognitions are kept this long, in memory and on disk
+KEEP_DAYS = 7             # recognitions and calls are kept this long, in memory and on disk, unless set otherwise
+KEEP_MAX = 365            # the longest that can be set: as long as the counts
 COUNT_DAYS = 365          # the counts per hour are kept this long
 SAVE_S = 60               # the counts are written at most this often; a restart rebuilds the rest
 PRUNE_S = 86400           # how often a running server drops what is older
@@ -28,8 +29,10 @@ class History:
         self.calls: list[tuple] = []     # (ts, target, source)
         self.path: Path | None = None
         self.calls_path: Path | None = None
+        self.keep_days = KEEP_DAYS       # from the privacy settings of the dashboard
         self.pruned = 0.0                # when the old recognitions were dropped last
         self.hours: dict[int, int] = {}  # start of an hour -> recognitions in it
+        self.call_hours: dict[int, int] = {}     # start of an hour -> calls in it
         self.hours_path: Path | None = None
         self.saved = 0.0
 
@@ -39,7 +42,7 @@ class History:
         self.path = data / "recognitions.jsonl"
         self.calls_path = data / "calls.jsonl"
         self.pruned = now or time.time()
-        oldest = self.pruned - KEEP_DAYS * 86400
+        oldest = self.pruned - self.keep_days * 86400
         stored, dropped = [], 0
         for line in _lines(self.path):
             try:
@@ -57,21 +60,38 @@ class History:
             tmp = self.path.with_suffix(".tmp")
             tmp.write_text("".join(json.dumps(r) + "\n" for r in stored))
             tmp.replace(self.path)
-        for line in _lines(data / "calls.jsonl"):
+        first = self.pruned - COUNT_DAYS * 86400
+        kept, dropped, fresh_calls = [], 0, {}
+        for line in _lines(self.calls_path):
             try:
                 c = json.loads(line)
-                self.calls.append((float(c["ts"]), str(c["target"]), str(c["source"])))
+                ts = float(c["ts"])
+                call = (ts, str(c["target"]), str(c["source"]))
             except (ValueError, KeyError, TypeError):
                 continue
+            if ts >= first:                      # counted before it is dropped: the timeline keeps the number
+                fresh_calls[_hour(ts)] = fresh_calls.get(_hour(ts), 0) + 1
+            if ts < oldest:
+                dropped += 1
+                continue
+            kept.append(line + "\n")
+            self.calls.append(call)
+        if dropped:
+            tmp = self.calls_path.with_suffix(".tmp")
+            tmp.write_text("".join(kept))
+            tmp.replace(self.calls_path)
         self.recs.sort(key=lambda r: r[0])
         self.calls.sort(key=lambda c: c[0])
         self.hours_path = data / "timeline.json"
         try:
             saved = json.loads(self.hours_path.read_text())
-            first = self.pruned - COUNT_DAYS * 86400
-            self.hours = {int(h): int(n) for h, n in saved.items() if int(h) >= first and int(n) > 0}
+            both = [saved.get("recs") or {}, saved.get("calls") or {}]
+            self.hours, self.call_hours = ({int(h): int(n) for h, n in part.items() if int(h) >= first and int(n) > 0}
+                                           for part in both)
         except (OSError, ValueError, TypeError, AttributeError):
-            self.hours = {}
+            self.hours, self.call_hours = {}, {}
+        for h, n in fresh_calls.items():
+            self.call_hours[h] = max(self.call_hours.get(h, 0), n)
         # what the list still holds counts at least as much as what was written: the file may be a minute behind
         fresh: dict[int, int] = {}
         for ts, *_ in self.recs:
@@ -85,7 +105,8 @@ class History:
         if not self.hours_path:
             return
         tmp = self.hours_path.with_suffix(".tmp")
-        tmp.write_text(json.dumps({str(h): n for h, n in sorted(self.hours.items())}))
+        tmp.write_text(json.dumps({"recs": {str(h): n for h, n in sorted(self.hours.items())},
+                                   "calls": {str(h): n for h, n in sorted(self.call_hours.items())}}))
         tmp.replace(self.hours_path)
 
     def add_recognition(self, r: dict) -> None:
@@ -102,29 +123,35 @@ class History:
             self.save_hours()
 
     def prune(self, now: float) -> None:
-        """Drops the recognitions older than KEEP_DAYS and the counts older than COUNT_DAYS, so a server
-        that runs for months keeps no more than one that was just started."""
+        """Drops the recognitions and calls older than KEEP_DAYS and the counts older than COUNT_DAYS, so a
+        server that runs for months keeps no more than one that was just started."""
         self.pruned = self.saved = now
         first = now - COUNT_DAYS * 86400
         self.hours = {h: n for h, n in self.hours.items() if h >= first}
+        self.call_hours = {h: n for h, n in self.call_hours.items() if h >= first}
         self.save_hours()
-        oldest = now - KEEP_DAYS * 86400
+        oldest = now - self.keep_days * 86400
         del self.recs[:bisect_left(self.recs, (oldest,))]
-        if not self.path:
-            return
-        kept = []
-        for line in _lines(self.path):
-            try:
-                if float(json.loads(line)["ts"]) >= oldest:
-                    kept.append(line + "\n")
-            except (ValueError, KeyError, TypeError):
+        del self.calls[:bisect_left(self.calls, (oldest,))]
+        for path in (self.path, self.calls_path):
+            if not path:
                 continue
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text("".join(kept))
-        tmp.replace(self.path)
+            kept = []
+            for line in _lines(path):
+                try:
+                    if float(json.loads(line)["ts"]) >= oldest:
+                        kept.append(line + "\n")
+                except (ValueError, KeyError, TypeError):
+                    continue
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text("".join(kept))
+            tmp.replace(path)
 
     def add_call(self, ts: float, target: str, source: str) -> None:
         self.calls.append((ts, target, source))
+        self.call_hours[_hour(ts)] = self.call_hours.get(_hour(ts), 0) + 1
+        self.saved = ts
+        self.save_hours()
 
     def clear_recognitions(self) -> None:
         """Forgets every recognition, in memory and on disk. The timeline loses its single marks with
@@ -135,10 +162,11 @@ class History:
         self.save_hours()
 
     def clear_calls(self) -> None:
-        """Forgets every call, in memory and on disk."""
+        """Forgets every call, in memory and on disk. The counts per hour stay, as for the recognitions."""
         self.calls.clear()
         if self.calls_path:
             self.calls_path.write_text("")
+        self.save_hours()
 
     # ---- for the dashboard --------------------------------------------------------------------
     def timeline(self, hours: int, now: float) -> dict:
@@ -156,10 +184,10 @@ class History:
             i = int((h - start) // step)
             if 0 <= i < n:
                 rec_bins[i] += count
-        for row in calls:
-            i = int((row[0] - start) // step)
+        for h, count in self.call_hours.items():
+            i = int((h - start) // step)
             if 0 <= i < n:
-                call_bins[i] += 1
+                call_bins[i] += count
         return {"hours": hours, "from": start, "to": now, "step": step, "total": sum(rec_bins),
                 "rec_bins": rec_bins, "call_bins": call_bins}
 

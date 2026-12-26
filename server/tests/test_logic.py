@@ -91,6 +91,14 @@ class Calls(unittest.TestCase):
         self.assertEqual(s.snapshot()["calls"], [])
         self.assertRaises(ValueError, s.clear, "subscribers")
 
+    def test_old_entries_leave_the_lists_shown(self):
+        s = self.state()
+        s.recognise(Recognition(100, "DL1ABC"))
+        s.recognise(Recognition(102, "DJ0SH"))
+        s.recognise(Recognition(5000, "DK5XYZ"))
+        s.forget_before(1000)
+        self.assertEqual(([r.call for r in s.feed], len(s.calls)), (["DK5XYZ"], 0))
+
     def test_a_cleared_list_does_not_pair_with_the_next_recognition(self):
         s = self.state()
         s.recognise(Recognition(100, "DL1ABC"))
