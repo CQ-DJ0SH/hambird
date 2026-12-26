@@ -1,6 +1,6 @@
 """What the station recognised and which calls it raised, kept for the timeline of the dashboard:
-single marks for hours, counts per interval for weeks and months. Recognitions are appended to
-recognitions.jsonl, so the timeline survives a restart; entries older than KEEP_DAYS are dropped."""
+single marks for hours, counts per interval for the week and the month. Recognitions are appended to recognitions.jsonl,
+so the timeline survives a restart; entries older than KEEP_DAYS are dropped, at the start and once a day."""
 from __future__ import annotations
 
 import json
@@ -8,11 +8,12 @@ import time
 from bisect import bisect_left
 from pathlib import Path
 
-KEEP_DAYS = 400
+KEEP_DAYS = 30            # recognitions are kept this long, in memory and on disk
+PRUNE_S = 86400           # how often a running server drops what is older
 MARKS_MAX = 3000          # single marks sent to the dashboard at most
 RANGES = {                # hours shown -> seconds per interval; None: single marks
     1: None, 6: None, 24: None,
-    7 * 24: 3600, 30 * 24: 6 * 3600, 365 * 24: 24 * 3600,
+    7 * 24: 3600, 30 * 24: 6 * 3600,
 }
 
 
@@ -22,13 +23,15 @@ class History:
         self.calls: list[tuple] = []     # (ts, target, source)
         self.path: Path | None = None
         self.calls_path: Path | None = None
+        self.pruned = 0.0                # when the old recognitions were dropped last
 
     # ---- on disk ------------------------------------------------------------------------------
     def load(self, data: Path, now: float | None = None) -> list[dict]:
         """Reads both files and returns the recognitions as stored, oldest first."""
         self.path = data / "recognitions.jsonl"
         self.calls_path = data / "calls.jsonl"
-        oldest = (now or time.time()) - KEEP_DAYS * 86400
+        self.pruned = now or time.time()
+        oldest = self.pruned - KEEP_DAYS * 86400
         stored, dropped = [], 0
         for line in _lines(self.path):
             try:
@@ -61,6 +64,27 @@ class History:
         if self.path:
             with self.path.open("a") as f:
                 f.write(json.dumps(r) + "\n")
+        if float(r["ts"]) - self.pruned >= PRUNE_S:
+            self.prune(float(r["ts"]))
+
+    def prune(self, now: float) -> None:
+        """Drops the recognitions older than KEEP_DAYS, so a server that runs for months keeps no more
+        than one that was just started."""
+        self.pruned = now
+        oldest = now - KEEP_DAYS * 86400
+        del self.recs[:bisect_left(self.recs, (oldest,))]
+        if not self.path:
+            return
+        kept = []
+        for line in _lines(self.path):
+            try:
+                if float(json.loads(line)["ts"]) >= oldest:
+                    kept.append(line + "\n")
+            except (ValueError, KeyError, TypeError):
+                continue
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text("".join(kept))
+        tmp.replace(self.path)
 
     def add_call(self, ts: float, target: str, source: str) -> None:
         self.calls.append((ts, target, source))

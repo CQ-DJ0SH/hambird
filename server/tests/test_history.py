@@ -39,6 +39,16 @@ class HistoryTest(unittest.TestCase):
         again.add_recognition({"ts": NOW, "call": "DL1ABC", "conf": .8, "valid": True, "name": "", "city": ""})
         self.assertEqual([r["call"] for r in History().load(self.data, NOW)], ["DL1ABC"])     # still writable
 
+    def test_a_running_server_drops_old_recognitions_once_a_day(self):
+        h = History()
+        h.load(self.data, NOW)
+        h.add_recognition({"ts": NOW, "call": "DL0OLD", "conf": .9, "valid": True, "name": "", "city": ""})
+        h.add_recognition({"ts": NOW + 3 * 86400, "call": "DL1MID", "conf": .9, "valid": True, "name": "", "city": ""})
+        h.add_recognition({"ts": NOW + (KEEP_DAYS + 1) * 86400, "call": "DL2NEW", "conf": .9, "valid": True, "name": "", "city": ""})
+        self.assertEqual([r[1] for r in h.recs], ["DL1MID", "DL2NEW"])
+        lines = (self.data / "recognitions.jsonl").read_text().splitlines()
+        self.assertEqual([json.loads(x)["call"] for x in lines], ["DL1MID", "DL2NEW"])
+
     def test_old_entries_are_dropped_from_the_file(self):
         lines = [{"ts": NOW - (KEEP_DAYS + 5) * 86400, "call": "DL0OLD"}, {"ts": NOW - 86400, "call": "DL1NEW"}]
         (self.data / "recognitions.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines) + "broken line\n")
@@ -57,7 +67,7 @@ class HistoryTest(unittest.TestCase):
         self.assertEqual(len(h.timeline(6, NOW)["recs"]), 3)
         self.assertEqual(h.timeline(1, NOW)["calls"], [{"ts": NOW - 3000, "target": "DJ0SH", "source": "DL1ABC"}])
 
-    def test_weeks_and_months_are_counted_per_interval(self):
+    def test_week_and_month_are_counted_per_interval(self):
         h = History()
         h.load(self.data, NOW)
         for age_h in (0.5, 0.6, 30.5, 24 * 20):
@@ -70,7 +80,6 @@ class HistoryTest(unittest.TestCase):
         self.assertEqual(week["call_bins"][-1], 1)
         month = h.timeline(30 * 24, NOW)
         self.assertEqual((len(month["rec_bins"]), sum(month["rec_bins"])), (120, 4))
-        self.assertEqual(len(h.timeline(365 * 24, NOW)["rec_bins"]), 365)
 
 
 class Frequency(unittest.TestCase):

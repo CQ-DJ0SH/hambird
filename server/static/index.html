@@ -237,7 +237,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
 
   <section id="timeline">
     <h2>Zeitleiste <span class="ranges" role="group" aria-label="Zeitraum">
-      <button type="button" data-h="1">1 h</button><button type="button" data-h="6">6 h</button><button type="button" data-h="24">24 h</button><button type="button" data-h="168">7 Tage</button><button type="button" data-h="720">30 Tage</button><button type="button" data-h="8760">12 Monate</button></span></h2>
+      <button type="button" data-h="1">1 h</button><button type="button" data-h="6">6 h</button><button type="button" data-h="24">24 h</button><button type="button" data-h="168">7 Tage</button><button type="button" data-h="720">30 Tage</button></span></h2>
     <div class="tl" role="img" aria-label="Rufe und Erkennungen im gewählten Zeitraum">
       <div class="lane l-calls"><span>Rufe</span></div><div class="lane l-feed"><span>Erkennungen</span></div>
       <div class="grid"></div><div class="marks"></div>
@@ -262,7 +262,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
 
   <section id="feed">
     <h2>Erkennungen <small id="n-feed"></small><button type="button" class="clear" data-list="recognitions" data-ask="Alle Erkennungen löschen? Sie verschwinden auch aus der Zeitleiste, für alle Zeiträume, und lassen sich nicht wiederherstellen.">Löschen</button></h2>
-    <p>Alles, was die Rufzeichen-Erkennung meldet. Durchgestrichen: nicht in der Rufzeichenliste.</p>
+    <p>Alles, was die Rufzeichen-Erkennung meldet, für 30 Tage. Durchgestrichen: nicht in der Rufzeichenliste.</p>
     <input id="feed-search" class="filter" type="search" placeholder="Suchen: Rufzeichen, Name oder Ort" aria-label="Erkennungen durchsuchen" autocomplete="off">
     <div class="scroll"><table><thead><tr><th>Zeit</th><th>Rufzeichen</th><th>Name</th><th>Ort</th><th class="num">Sicherheit</th></tr></thead><tbody></tbody></table>
     <div class="empty">Noch keine Erkennung.</div></div>
@@ -496,7 +496,7 @@ function feed(s, subs) {
 
 // Timeline: single marks up to a day, counts per interval for weeks and months. The data comes
 // from /api/timeline, which reads what the server keeps on disk; the right edge is now.
-const TL_RANGES = [1, 6, 24, 168, 720, 8760], TL_NAMES = {1: "1 h", 6: "6 h", 24: "24 h", 168: "7 Tagen", 720: "30 Tagen", 8760: "12 Monaten"};
+const TL_RANGES = [1, 6, 24, 168, 720], TL_NAMES = {1: "1 h", 6: "6 h", 24: "24 h", 168: "7 Tagen", 720: "30 Tagen"};
 // A test call to one subscriber: goes through the hub to the app, marked as a test, counted nowhere
 async function testCall(call, button) {
   const out = $("#sub-more"); button.disabled = true; testNote = true; out.textContent = "Testruf an " + call + " …";
