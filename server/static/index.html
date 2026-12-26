@@ -268,12 +268,11 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
 
   <section id="subs">
     <h2>Teilnehmer <small id="n-subs"></small></h2>
-    <p>Rufzeichen, für die ein Ruf ausgelöst wird.</p>
-    <form id="add"><input id="newcall" maxlength="9" placeholder="Rufzeichen" aria-label="Rufzeichen hinzufügen" autocomplete="off"><button>Hinzufügen</button></form>
+    <p>Rufzeichen, für die ein Ruf ausgelöst wird. Teilnehmer registrieren sich in der App.</p>
     <div id="error" role="alert"></div>
     <input id="sub-search" class="filter" type="search" placeholder="Suchen: Rufzeichen oder Name" aria-label="Teilnehmer suchen" autocomplete="off">
     <div class="scroll"><table hidden><thead><tr><th>Rufzeichen</th><th>Name</th><th></th></tr></thead><tbody></tbody></table>
-    <div class="empty">Noch kein Teilnehmer eingetragen.</div></div>
+    <div class="empty">Noch kein Teilnehmer registriert.</div></div>
     <div id="sub-more" class="more" role="status"></div>
     <div class="legend" aria-label="Legende"><span><i class="reach online"></i>App verbunden</span><span><i class="reach push"></i>nur per Push erreichbar</span><span><i class="reach offline"></i>App nicht verbunden</span><span><b class="tag">App</b>über die App registriert</span></div>
     <form id="sim" hidden style="margin-top:1.1rem"><input id="simcall" maxlength="9" placeholder="Test-Rufzeichen" aria-label="Test-Erkennung einspeisen" autocomplete="off"><button>Test einspeisen</button></form>
@@ -432,7 +431,7 @@ function subscribers(s) {
   const hits = q ? all.filter(c => c.includes(q) || (names[c] || "").toUpperCase().includes(q)) : all;
   $("#n-subs").textContent = q ? hits.length + " von " + all.length : all.length;
   const empty = $("#subs .empty");
-  empty.hidden = hits.length > 0; empty.textContent = all.length ? "Kein Teilnehmer passt zur Suche." : "Noch kein Teilnehmer eingetragen.";
+  empty.hidden = hits.length > 0; empty.textContent = all.length ? "Kein Teilnehmer passt zur Suche." : "Noch kein Teilnehmer registriert.";
   $("#subs table").hidden = hits.length === 0;
   subsNote = hits.length > SUBS_SHOWN ? "Die ersten " + SUBS_SHOWN + " von " + hits.length + " – Suche eingrenzen, um weitere zu sehen." : "";
   if (!testNote) $("#sub-more").textContent = subsNote;
@@ -678,7 +677,6 @@ $("#relay-form").onsubmit = async e => {
   if (r.ok) { $("#relay-call").value = $("#relay-freq").value = ""; }
   $("#relay-error").textContent = r.ok ? "" : "Rufzeichen oder Frequenz ungültig. Frequenz in MHz, z. B. 439.425.";
 };
-$("#add").onsubmit = e => { e.preventDefault(); post("/api/subscribers", $("#newcall"), $("#error")); };
 $("#sim").onsubmit = e => { e.preventDefault(); post("/api/simulate", $("#simcall")); };
 connect(); setInterval(render, 5000);
 </script>

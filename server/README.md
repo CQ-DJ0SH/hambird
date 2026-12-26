@@ -16,7 +16,8 @@ the link to a running tmv71-remote was checked, but no real call has been observ
   heuristic: an ordinary over that names a subscriber and another station also counts as a call.
 - **Frames:** for every call and for the list, the dashboard shows the frame as the transmitter would send it
   (same layout as `firmware/lib/protocol`).
-- **Subscribers:** the call signs to page, kept in `data/subscribers.json` and edited on the dashboard.
+- **Subscribers:** the call signs to page. They register in the app; the dashboard lists them and can delete
+  one. Without a hub, `POST /api/subscribers` adds a call sign by hand (kept in `data/subscribers.json`).
 
 ## Run
 
@@ -93,5 +94,5 @@ and the server connects anew at once. The environment variables give the values 
 
 With `HAMBIRD_HUB_WS=wss://svr.hambird.de/ws/station` and `HAMBIRD_HUB_KEY` set, the server also reports its
 state, the stations heard and the calls to the [HamBird hub](../hub), and takes the call signs registered
-through the app as subscribers in addition to those entered in the dashboard. The connection goes outwards;
+through the app as subscribers. The connection goes outwards;
 nothing has to be opened in the local network.
