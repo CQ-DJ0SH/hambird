@@ -49,6 +49,29 @@ class HistoryTest(unittest.TestCase):
         lines = (self.data / "recognitions.jsonl").read_text().splitlines()
         self.assertEqual([json.loads(x)["call"] for x in lines], ["DL1MID", "DL2NEW"])
 
+    def test_the_counts_outlive_the_recognitions(self):
+        h = History()
+        h.load(self.data, NOW)
+        h.add_recognition({"ts": NOW - 1800, "call": "DL1ABC"})
+        h.add_recognition({"ts": NOW - 1700, "call": "DJ0SH"})
+        h.clear_recognitions()                                   # the list is deleted ...
+        again = History()
+        self.assertEqual(again.load(self.data, NOW + 20 * 86400), [])
+        self.assertEqual(sum(again.timeline(30 * 24, NOW + 20 * 86400)["rec_bins"]), 2)     # ... the count stays
+        self.assertNotIn("DL1ABC", (self.data / "timeline.json").read_text())             # and names nobody
+        late = History()
+        late.load(self.data, NOW + 400 * 86400)
+        self.assertEqual(late.hours, {})                         # but not for more than a year
+
+    def test_counts_are_rebuilt_from_the_list_after_a_crash(self):
+        h = History()
+        h.load(self.data, NOW)
+        for i in range(3):
+            h.add_recognition({"ts": NOW - 1800 + i, "call": "DL1ABC"})    # within a minute: not all written yet
+        again = History()
+        again.load(self.data, NOW)
+        self.assertEqual(sum(again.timeline(7 * 24, NOW)["rec_bins"]), 3)
+
     def test_old_entries_are_dropped_from_the_file(self):
         lines = [{"ts": NOW - (KEEP_DAYS + 5) * 86400, "call": "DL0OLD"}, {"ts": NOW - 86400, "call": "DL1NEW"}]
         (self.data / "recognitions.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines) + "broken line\n")
@@ -80,6 +103,7 @@ class HistoryTest(unittest.TestCase):
         self.assertEqual(week["call_bins"][-1], 1)
         month = h.timeline(30 * 24, NOW)
         self.assertEqual((len(month["rec_bins"]), sum(month["rec_bins"])), (120, 4))
+        self.assertEqual(len(h.timeline(365 * 24, NOW)["rec_bins"]), 365)
 
 
 class Frequency(unittest.TestCase):
