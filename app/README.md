@@ -60,7 +60,8 @@ The interface to the hub is the same for both. What differs:
   a team for signing the app and a key for the hub, see [the hub](../hub/README.md#push-for-iphones).
 - **Update:** no update check in the app; iOS installs updates itself.
 - **Language:** follows the iPhone; iOS can set a language for the app alone in its settings.
-- **Certificate:** the same `app_cert.p12` as in the Android app, placed in `ios/HamBird/` before building.
+- **Certificate:** the same `app_cert.p12` as in the Android app, in `ios/HamBird/`. The one for
+  `svr.hambird.de` is in the repository; see [the hub](../hub/README.md) for what it is and is not.
   It is not in the repository. Without it the app builds, but `svr.hambird.de` turns it away.
 
 ### Building

@@ -35,9 +35,14 @@ clients away, but anyone who takes the app apart can read it, so it is no proof 
         -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1
 
 `app-ca.pem` goes to `/etc/hambird-hub/` on the server (see `deploy/svr.hambird.de.conf`), `app_cert.p12` to
-`app/android/app/src/main/res/raw/` before the app is built. Neither the keys nor the `.p12` belong in the
-repository. A build without the file works with hubs that do not ask for a certificate. When the certificate
-is replaced, every installed app has to be updated.
+`app/android/app/src/main/res/raw/` and `app/ios/HamBird/` before the app is built.
+
+The `app_cert.p12` for `svr.hambird.de` is in this repository, so that a build from source can use that hub.
+It holds the certificate of the app and its key, with the password above; every released app carries the
+same file, so nothing is given away that was not public already. The key of the authority (`app-ca.key`)
+stays on the server and never belongs in a repository: whoever has it can issue certificates. A hub of your
+own needs its own pair. A build without the file works with hubs that do not ask for a certificate. When
+the certificate is replaced, every installed app has to be updated.
 
 ## Push for iPhones
 
