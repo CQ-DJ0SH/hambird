@@ -9,6 +9,7 @@ import unittest
 
 os.environ["HAMBIRD_HUB_DB"] = os.path.join(tempfile.mkdtemp(), "hub.db")
 os.environ["HAMBIRD_HUB_STATION_KEY"] = "test-key"
+os.environ["HAMBIRD_HUB_REVIEW_CALL"] = "DL0REV"       # stands for the call sign a hub sets for a review
 
 # what the station's register holds; the hub has none and asks the station
 LISTED = {"DJ0SH": "Jörg", "DL9OTH": "Anna", "DL1LIM": "", "DL2MAX": "", "DL3GONE": "Uwe", "DL4LIST": "Kai-Uwe"}
@@ -325,6 +326,34 @@ class HubTest(unittest.TestCase):
         self.assertTrue(self.c.post("/api/unregister", json={"token": token}).json()["removed"])
         self.assertFalse(self.c.post("/api/unregister", json={"token": token}).json()["removed"])
         self.assertNotIn("DL3GONE", hub.store.subscribers())
+
+    def test_the_review_call_sign_gets_made_up_data_and_stays_apart(self):
+        before = self.c.get("/api/status").json()["registered"]
+        # no station is connected: the register is not asked
+        r = self.c.post("/api/register", json={"call": "dl0rev"})
+        self.assertEqual(r.status_code, 201)
+        body = r.json()
+        self.assertEqual((body["call"], body["name"], body["repeater"]), ("DL0REV", "Review", "DEMO"))
+        token = body["token"]
+        self.assertEqual(self.c.post("/api/register", json={"call": "DL0REV"}).json()["token"], token)
+        self.assertEqual(self.c.get("/api/status").json()["registered"], before)      # not stored, not counted
+        self.assertNotIn("DL0REV", hub.store.subscribers())
+        with self.c.websocket_connect("/ws/app") as ws:
+            ws.send_text(json.dumps({"token": token}))
+            hello = ws.receive_json()
+            self.assertEqual((hello["t"], hello["call"], hello["listening"]), ("hello", "DL0REV", True))
+            self.assertEqual(len(hello["calls"]), 4)
+            self.assertTrue(all(c["target"] == "DL0REV" and c["ts"] <= time.time() for c in hello["calls"]))
+            self.assertEqual([h["call"] for h in hello["heard"]][:2], ["DO7MNO", "DK5XYZ"])
+            self.assertNotIn("DL0REV", hub.apps)           # nothing the station says reaches it
+            self.assertNotIn("DL0REV", hub.presence())
+        # names come from the made-up stations, never from the register
+        self.assertEqual(self.c.post("/api/name", json={"token": token, "call": "DO7MNO"}).json(),
+                         {"call": "DO7MNO", "known": True, "name": "Dora"})
+        self.assertEqual(self.c.post("/api/name", json={"token": token, "call": "DJ0SH"}).json()["known"], False)
+        self.assertEqual(self.c.post("/api/push", json={"token": token, "apns": "ab" * 32}).json(), {"push": False})
+        self.assertEqual(self.c.post("/api/unregister", json={"token": token}).json(), {"removed": True})
+
 
 
 if __name__ == "__main__":

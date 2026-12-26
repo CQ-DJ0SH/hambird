@@ -76,6 +76,12 @@ not connected at that moment.
 - `requirements.txt` lists `httpx[http2]` and `cryptography` for this; the hub starts without them as long as
   no key is set.
 
+- **A call sign for a review of the app.** Whoever reviews the app for a store has no call sign in the
+  register. Set `HAMBIRD_HUB_REVIEW_CALL=<call sign>` in `/etc/hambird-hub.env` and an app that registers
+  with it is let in without the register and shown an invented station, calls and stations heard
+  (`hambird_hub/demo.py`). Nothing is stored or counted for it, the station is not told, and nothing the
+  station says reaches it. Pick a call sign that is assigned to nobody. Unset, the default, there is none.
+
 ## Running
 
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt

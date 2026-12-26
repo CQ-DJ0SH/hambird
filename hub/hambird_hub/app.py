@@ -34,7 +34,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
-from . import push
+from . import demo, push
 from .store import LimitReached, Store, is_call
 
 log = logging.getLogger("hambird.hub")
@@ -191,6 +191,8 @@ async def register(req: Register, request: Request) -> dict:
     if len(recent) >= REGISTER_PER_HOUR:
         raise HTTPException(429, "too many registrations, try again later")
     recent.append(now)
+    if demo.is_review(call):                 # the call sign for a review of the app: made-up data only
+        return {"call": call, "name": demo.NAME, "token": demo.token(store.salt), **demo.STATUS}
     found = await station.lookup(call)       # only the station has the register
     if not found or not isinstance(found.get("known"), bool):
         raise HTTPException(503, "the register of call signs is not available")
@@ -209,6 +211,8 @@ async def register(req: Register, request: Request) -> dict:
 
 @app.post("/api/unregister")
 async def unregister(req: Token) -> dict:
+    if demo.is_token(req.token, store.salt):
+        return {"removed": True}             # nothing was stored for it
     removed = store.unregister(req.token)
     if removed:
         await to_station({"t": "subscribers", "calls": store.subscribers()})
@@ -230,6 +234,8 @@ async def name_of(req: NameOf) -> dict:
     phone. The answer comes from the station, as for a registration, and is not stored here; the name is the
     one the station also sends with the stations heard."""
     now = time.time()
+    if demo.is_token(req.token, store.salt):     # the review call sign learns nothing from the register
+        return demo.name_of(req.call.upper().strip())
     owner = store.device(req.token, now)
     if not owner:
         raise HTTPException(404, "not registered")
@@ -259,6 +265,8 @@ class Push(BaseModel):
 async def set_push(req: Push) -> dict:
     """An iPhone hands in the address Apple issued for it, or takes it back. The answer says
     whether this hub sends push at all."""
+    if demo.is_token(req.token, store.salt):
+        return {"push": False}               # no calls for it, so nothing to wake it for
     if not store.set_push(req.token, req.apns, req.sandbox):
         raise HTTPException(404, "not registered")
     tell_presence()
@@ -289,6 +297,13 @@ async def ws_app(ws: WebSocket) -> None:
     try:
         # The token comes in the first message, not in the address, so it stays out of proxy logs
         first = json.loads(await asyncio.wait_for(ws.receive_text(), timeout=10))
+        if demo.is_token(str(first.get("token", ""))[:100], store.salt):
+            # the review call sign: made-up lists, and it is not among the apps, so nothing real reaches it
+            await ws.send_json(demo.hello(time.time()))
+            gone = asyncio.create_task(ws.receive())
+            while not (await asyncio.wait({gone}, timeout=KEEPALIVE_S))[0]:
+                await ws.send_json({"t": "status", **demo.STATUS})
+            return
         call = store.device(str(first.get("token", ""))[:100], time.time())
         if not call:
             await ws.send_json({"t": "unknown"})      # registration gone: the app registers again
