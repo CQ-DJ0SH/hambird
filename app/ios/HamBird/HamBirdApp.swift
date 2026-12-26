@@ -115,6 +115,12 @@ struct TopBar: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
+        // the bird as a faint shape at the right edge, larger than the bar and cut off by it: a background only
+        .background(alignment: .trailing) {
+            Image("Bird").resizable().scaledToFit().frame(width: 150, height: 150).fixedSize()
+                .foregroundStyle(Color.white.opacity(0.09)).offset(x: 14).accessibilityHidden(true)
+        }
+        .clipped()
         .background(Theme.header.ignoresSafeArea(edges: .top))
         // The link to the server as a line under the title: green connected, orange connecting, red no connection
         .overlay(alignment: .bottom) { line.frame(height: 3).accessibilityLabel(L(label)) }

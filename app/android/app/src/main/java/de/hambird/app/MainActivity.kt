@@ -36,6 +36,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -185,6 +189,12 @@ private fun TopBar(ui: UiState, ownCall: String, ownName: String) {
     }
     val state = stringResource(label)
     Column(Modifier.fillMaxWidth().background(Header)) {
+      Box(Modifier.fillMaxWidth().clipToBounds()) {
+      // the bird as a faint shape at the right edge, larger than the bar and cut off by it: a background only
+      Box(Modifier.matchParentSize().wrapContentSize(Alignment.CenterEnd, unbounded = true)) {
+          Image(painterResource(R.drawable.logo_bird), null, Modifier.offset(x = 14.dp).requiredSize(150.dp),
+              colorFilter = ColorFilter.tint(Color.White.copy(alpha = 0.09f)))
+      }
       Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (ownCall.isEmpty()) {
@@ -213,6 +223,7 @@ private fun TopBar(ui: UiState, ownCall: String, ownName: String) {
             Icon(painterResource(R.drawable.ic_radio), null, tint = colour, modifier = Modifier.size(20.dp))
             Text(text, color = Color(0xFFE2E6E9), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
         }
+      }
       }
       // The link to the server as a line under the title: green connected, orange connecting, red no connection
       Box(Modifier.fillMaxWidth().height(3.dp).background(line).semantics { contentDescription = state })
