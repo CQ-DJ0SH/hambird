@@ -397,7 +397,8 @@ private fun LicenceClass(cls: String) {
 }
 
 /** The bell of a station: orange when it is on the list "notify when heard", crossed out with the word
- *  "silent" when it is on the silent list, faint when it is on neither. A tap moves it one step on. */
+ *  "silent" when it is on the silent list, faint when it is on neither. A tap switches the notification
+ *  on or off; the silent list is filled in the Stations tab. */
 @Composable
 private fun Bell(call: String, name: String, lists: AlertLists, showOff: Boolean = true) {
     val context = LocalContext.current

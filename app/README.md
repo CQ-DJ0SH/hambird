@@ -3,9 +3,9 @@
 A phone app that stands in for the pager without the hardware: it registers your call sign at the
 [HamBird hub](../hub) (`svr.hambird.de`) and tells you when somebody calls it on the repeater.
 
-| Android: calls | Android: heard | Android: info | iPhone: calls | iPhone: info |
-|---|---|---|---|---|
-| <img src="screenshots/android-calls.png" width="160" alt="Android app: calls for the own call sign, by day"> | <img src="screenshots/android-heard.png" width="160" alt="Android app: call signs heard, with counts"> | <img src="screenshots/android-info.png" width="160" alt="Android app: info page"> | <img src="screenshots/ios-calls.png" width="160" alt="iPhone app: calls for the own call sign, by day"> | <img src="screenshots/ios-info.png" width="160" alt="iPhone app: info page"> |
+| Android: calls | Android: heard | Android: stations | Android: info | iPhone: calls | iPhone: stations | iPhone: info |
+|---|---|---|---|---|---|---|
+| <img src="screenshots/android-calls.png" width="130" alt="Android app: calls for the own call sign, by day"> | <img src="screenshots/android-heard.png" width="130" alt="Android app: call signs heard, with counts"> | <img src="screenshots/android-stations.png" width="130" alt="Android app: the lists notify when heard and silent"> | <img src="screenshots/android-info.png" width="130" alt="Android app: info page"> | <img src="screenshots/ios-calls.png" width="130" alt="iPhone app: calls for the own call sign, by day"> | <img src="screenshots/ios-stations.png" width="130" alt="iPhone app: the lists notify when heard and silent"> | <img src="screenshots/ios-info.png" width="130" alt="iPhone app: info page"> |
 
 > **Your own app needs its own certificate.** The `app_cert.p12` in this repository belongs to the HamBird app
 > and to `svr.hambird.de`. If you publish an app of your own from this code, or run a hub of your own, do not
@@ -28,8 +28,8 @@ Kotlin with Jetpack Compose, Android 8.0 or later. German and English, light and
   station hears them on the repeater, at most once per station in a quarter of an hour; call signs under
   "Silent" never alert, not even when they call you (the call is still listed). When a call sign is added the
   first name is filled in: from the stations heard, else by asking the hub once. In the list of stations
-  heard every row has a bell: faint (on no list), orange (notify when heard), crossed out with "silent";
-  a tap moves it one step on.
+  heard every row has a bell: faint (off) or orange (notify when heard); a tap switches between the two. A
+  station entered under "Silent" shows a crossed-out bell.
 - **Info:** author, what the app does with data, where the first name comes from, and an update check that
   asks GitHub for the newest release only when its button is tapped. Releases of the app carry a tag `app-v…`.
 - **Language:** English by default, German on a German phone; on Android 13 and later it can be set in the app.

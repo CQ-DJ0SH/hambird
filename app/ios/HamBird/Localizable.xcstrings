@@ -1248,13 +1248,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notifies when heard. Tap to silence."
+            "value": "Notifies when heard. Tap to switch off."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Benachrichtigt, wenn gehört. Antippen schaltet stumm."
+            "value": "Benachrichtigt, wenn gehört. Antippen schaltet ab."
           }
         }
       }

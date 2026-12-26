@@ -94,9 +94,10 @@ object Link {
             else l.copy(silent = withoutListed(l.silent, call)))
     }
 
-    /** The bell in the list of stations heard: no list -> notify when heard -> silent -> no list. */
+    /** A tap on the bell of a station switches "notify when heard" on or off. A station on the silent list
+     *  (entered in the Stations tab) is taken off it. */
     fun cycleBell(context: Context, call: String, name: String) = when (call) {
-        in _lists.value.watched -> setSilent(context, call, true, name)
+        in _lists.value.watched -> setWatched(context, call, false)
         in _lists.value.muted -> setSilent(context, call, false)
         else -> setWatched(context, call, true, name)
     }

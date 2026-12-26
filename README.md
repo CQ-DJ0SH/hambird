@@ -43,9 +43,9 @@ the iPhone app is prepared as an Xcode project.
 > ship this file: make your own authority and certificate as described in [the hub's README](hub/README.md#the-certificate-of-the-app)
 > and put your `app_cert.p12` in its place.
 
-| Android: calls | Android: heard | Android: info | iPhone: calls | iPhone: info |
-|---|---|---|---|---|
-| <img src="app/screenshots/android-calls.png" width="160" alt="Android app: calls for the own call sign, by day"> | <img src="app/screenshots/android-heard.png" width="160" alt="Android app: call signs heard, with counts"> | <img src="app/screenshots/android-info.png" width="160" alt="Android app: info page"> | <img src="app/screenshots/ios-calls.png" width="160" alt="iPhone app: calls for the own call sign, by day"> | <img src="app/screenshots/ios-info.png" width="160" alt="iPhone app: info page"> |
+| Android: calls | Android: heard | Android: stations | Android: info | iPhone: calls | iPhone: stations | iPhone: info |
+|---|---|---|---|---|---|---|
+| <img src="app/screenshots/android-calls.png" width="130" alt="Android app: calls for the own call sign, by day"> | <img src="app/screenshots/android-heard.png" width="130" alt="Android app: call signs heard, with counts"> | <img src="app/screenshots/android-stations.png" width="130" alt="Android app: the lists notify when heard and silent"> | <img src="app/screenshots/android-info.png" width="130" alt="Android app: info page"> | <img src="app/screenshots/ios-calls.png" width="130" alt="iPhone app: calls for the own call sign, by day"> | <img src="app/screenshots/ios-stations.png" width="130" alt="iPhone app: the lists notify when heard and silent"> | <img src="app/screenshots/ios-info.png" width="130" alt="iPhone app: info page"> |
 
 The schematics are regenerated with `python3 schematic_receiver.py` and `python3 schematic_transmitter.py` in
 `hardware`. `schematic_receiver_samr34.py` is the earlier receiver draft with a Microchip SAMR34.

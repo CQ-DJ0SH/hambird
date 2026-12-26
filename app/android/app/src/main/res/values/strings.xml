@@ -93,7 +93,7 @@
     <string name="station_none">No station yet.</string>
     <string name="station_remove">Remove %1$s</string>
     <string name="silent">silent</string>
-    <string name="bell_on">Notifies when heard. Tap to silence.</string>
+    <string name="bell_on">Notifies when heard. Tap to switch off.</string>
     <string name="bell_silent">Silent. Tap to remove from the list.</string>
     <string name="bell_off">Tap to be notified when this station is heard.</string>
     <string name="heard_title">%1$s heard</string>

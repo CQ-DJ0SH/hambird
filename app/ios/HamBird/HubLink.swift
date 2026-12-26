@@ -68,9 +68,10 @@ final class HubLink: NSObject, ObservableObject, URLSessionDelegate {
         else { saveLists(watch: watch, silent: withoutListed(silent, call)) }
     }
 
-    /// The bell in the list of stations heard: no list -> notify when heard -> silent -> no list.
+    /// A tap on the bell of a station switches "notify when heard" on or off. A station on the silent list
+    /// (entered in the Stations tab) is taken off it.
     func cycleBell(_ call: String, name: String) {
-        if watched.contains(call) { setSilent(call, true, name: name) }
+        if watched.contains(call) { setWatched(call, false) }
         else if muted.contains(call) { setSilent(call, false) }
         else { setWatched(call, true, name: name) }
     }

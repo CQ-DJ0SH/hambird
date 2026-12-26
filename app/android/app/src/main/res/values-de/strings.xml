@@ -93,7 +93,7 @@
     <string name="station_none">Noch keine Station.</string>
     <string name="station_remove">%1$s entfernen</string>
     <string name="silent">stumm</string>
-    <string name="bell_on">Benachrichtigt, wenn gehört. Antippen schaltet stumm.</string>
+    <string name="bell_on">Benachrichtigt, wenn gehört. Antippen schaltet ab.</string>
     <string name="bell_silent">Stumm. Antippen nimmt die Station aus der Liste.</string>
     <string name="bell_off">Antippen, um benachrichtigt zu werden, wenn diese Station gehört wird.</string>
     <string name="heard_title">%1$s gehört</string>
