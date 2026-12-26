@@ -418,7 +418,7 @@ private fun openBatterySettings(context: Context, exempt: Boolean) {
 }
 
 @Composable
-private fun Battery(first: @Composable () -> Unit) {
+private fun Battery(last: @Composable () -> Unit) {
     val context = LocalContext.current
     var exempt by remember { mutableStateOf(exemptFromBatteryOptimisation(context)) }
     LifecycleResumeEffect(Unit) {          // back from the system dialog
@@ -428,7 +428,6 @@ private fun Battery(first: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.battery_title), fontWeight = FontWeight.SemiBold)
-        first()          // the switch for notifications in the background: it depends on what follows
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(10.dp).clip(CircleShape).background(if (exempt) Color(0xFF1BA551) else Accent))
             Text(stringResource(if (exempt) R.string.battery_exempt else R.string.battery_optimised), Modifier.padding(start = 8.dp))
@@ -437,6 +436,7 @@ private fun Battery(first: @Composable () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
         if (exempt) OutlinedButton({ openBatterySettings(context, true) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.battery_open)) }
         else Button({ openBatterySettings(context, false) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.battery_allow)) }
+        last()           // the switch for notifications in the background: it depends on what stands above
     }
 }
 
