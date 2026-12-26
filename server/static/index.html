@@ -147,6 +147,7 @@ th { text-align: left; font-weight: 600; font-size: .78rem; text-transform: uppe
 td { padding: .44rem .7rem .44rem 0; border-bottom: 1px solid var(--rule); vertical-align: middle; }
 tbody tr:last-child td { border-bottom: none; }
 tbody tr:hover td { background: var(--panel-2); }
+#feed td:first-child, .callcard time { white-space: nowrap; font-variant-numeric: tabular-nums; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 0; }
 .call { font-family: var(--mono); font-weight: 700; letter-spacing: .03em; }
 .sub { color: var(--accent-ink); }
@@ -351,6 +352,8 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const clock = ts => new Date(ts * 1000).toLocaleTimeString("de-DE");
+// For the lists that reach back days: the time alone for today, with the date in front for older entries
+const stamp = ts => { const d = new Date(ts * 1000); return (d.toDateString() === new Date().toDateString() ? "" : d.toLocaleDateString("de-DE", {day: "2-digit", month: "2-digit"}) + " ") + clock(ts); };
 const ago = s => s < 0 ? "–" : s < 60 ? Math.round(s) + " s" : s < 3600 ? Math.round(s / 60) + " min" : s < 86400 ? (s / 3600).toFixed(1).replace(".", ",") + " h" : Math.round(s / 86400) + " d";
 let state = null, skew = 0;
 
@@ -496,7 +499,7 @@ function feed(s, subs) {
   const key = q + "/" + hits.length + "/" + (hits[0] ? hits[0].ts : 0) + "/" + s.subscribers.length;
   if (key === feedKey) return;
   feedKey = key;
-  rows("#feed", hits.slice(0, LIST_SHOWN), r => row([clock(r.ts), callCell(r.call, subs.has(r.call)), r.name || "", r.city || "",
+  rows("#feed", hits.slice(0, LIST_SHOWN), r => row([stamp(r.ts), callCell(r.call, subs.has(r.call)), r.name || "", r.city || "",
     (() => { const td = el("td", "num"), w = el("span", "conf"), bar = el("i"); bar.style.setProperty("--w", Math.round(r.conf * 100) + "%");
       w.append(bar, el("span", "", Math.round(r.conf * 100) + " %")); td.append(w); return td; })()], r.valid ? "" : "bad-row"));
   $("#feed .empty").textContent = s.feed.length ? "Keine Erkennung passt zur Suche." : "Noch keine Erkennung.";
@@ -598,7 +601,7 @@ function render() {
     const card = el("div", "callcard" + (n === 0 && seenCall !== null && newest !== seenCall ? " new" : ""));
     const who = el("div", "who"); who.append(el("span", "call sub", c.target), el("span", "arrow", "von"), el("span", "call", c.source));
     if (c.source_name) who.append(el("span", "dim", " · " + c.source_name));
-    const t = el("time", "", clock(c.ts)); t.title = new Date(c.ts * 1000).toLocaleString("de-DE");
+    const t = el("time", "", stamp(c.ts)); t.title = new Date(c.ts * 1000).toLocaleString("de-DE");
     const bell = el("i", "ico hot"); bell.setAttribute("aria-hidden", "true"); bell.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
     card.append(bell, who, t, el("div", "hex", "Call-Frame " + c.frame)); return card; })); }
   $("#calls .empty").hidden = s.calls.length > 0;
