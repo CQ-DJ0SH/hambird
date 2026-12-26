@@ -4,6 +4,10 @@ Follows the call sign recognition of [tmv71-remote](https://github.com/CQ-DJ0SH/
 and the list of stations heard, and shows both on a dashboard. It is a separate service: it only reads the
 WebSocket `/ws/callsign` of tmv71-remote and changes nothing there. It transmits nothing yet.
 
+![The dashboard: timeline, calls, stations heard, recognitions and subscribers](screenshots/dashboard.png)
+
+*The dashboard, in German, with made-up stations.*
+
 Status: first version. The logic has unit tests and the dashboard was tried with simulated recognitions;
 the link to a running tmv71-remote was checked, but no real call has been observed yet.
 
