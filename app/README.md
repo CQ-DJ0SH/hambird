@@ -60,6 +60,16 @@ updates itself and signs with its own key, so an APK from GitHub would not insta
 
     ./gradlew -Pfdroid assembleRelease
 
+Until the app is in the catalogue of F-Droid it comes from a repository of its own. In the F-Droid app,
+under Settings → Repositories, add
+
+    https://hambird.de/fdroid/repo?fingerprint=E817B194F4B3808E41DA99A7349DB475045C1BE65FEA31FB72DD1E341D40B653
+
+HamBird then shows up in F-Droid and is updated from there. The APK in this repository is signed with the
+same key as the one on GitHub, so either installs over the other. [`fdroid/publish.sh`](fdroid/publish.sh)
+builds, signs and publishes a new version; it needs `fdroidserver` and the folder `fdroid-repo/` with the key
+of the repository, which is kept out of git.
+
 ## iPhone ([ios](ios))
 
 Swift with SwiftUI, iOS 17 or later, German and English, light and dark. Prepared: it builds and runs in the
