@@ -64,20 +64,57 @@ enum Theme {
 struct ContentView: View {
     @EnvironmentObject private var link: HubLink
     @State private var tab = 0
+    @State private var typing = false
 
     var body: some View {
         VStack(spacing: 0) {
             TopBar()
-            TabView(selection: $tab) {
-                CallsView().tabItem { Label(L("tab_calls"), systemImage: "bell.fill") }.tag(0)
-                HeardView().tabItem { Label(L("tab_heard"), systemImage: "list.bullet") }.tag(1)
-                StationsView().tabItem { Label(L("tab_stations"), systemImage: "person.fill") }.tag(2)
-                SettingsView().tabItem { Label(L("tab_settings"), systemImage: "gearshape.fill") }.tag(3)
-                InfoView().tabItem { Label(L("tab_info"), systemImage: "info.circle.fill") }.tag(4)
+            // The pages and a plain tab bar of our own. The system bar marks the chosen tab with a large
+            // glass capsule and swells under the finger; here the chosen tab only changes its colour.
+            Group {
+                switch tab {
+                case 0: CallsView()
+                case 1: HeardView()
+                case 2: StationsView()
+                case 3: SettingsView()
+                default: InfoView()
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if !typing { TabBar(tab: $tab) }       // while the keyboard is open the page gets the room
         }
         .background(Theme.background)
         .onAppear { if !link.registered { tab = 3 } }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in typing = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in typing = false }
+    }
+}
+
+/// The five tabs at the foot: icon and title, the chosen one in the orange of the pager.
+private struct TabBar: View {
+    @Binding var tab: Int
+    private let tabs = [("tab_calls", "bell.fill"), ("tab_heard", "list.bullet"), ("tab_stations", "person.fill"),
+                        ("tab_settings", "gearshape.fill"), ("tab_info", "info.circle.fill")]
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(tabs.enumerated()), id: \.offset) { i, item in
+                Button { tab = i } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: item.1).font(.system(size: 20)).frame(height: 24)
+                        Text(L(item.0)).font(.system(size: 11)).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    .foregroundStyle(tab == i ? Theme.accent : Theme.muted)
+                    .frame(maxWidth: .infinity).padding(.top, 8).padding(.bottom, 4)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(tab == i ? [.isSelected] : [])
+            }
+        }
+        .padding(.horizontal, 6)
+        .background(Theme.card.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Theme.muted.opacity(0.25).frame(height: 0.5) }
     }
 }
 
