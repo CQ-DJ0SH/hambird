@@ -30,6 +30,7 @@ private struct WhenAndConfidence: View {
             Text(Date(timeIntervalSince1970: ts).formatted(.dateTime.hour().minute())).font(.system(size: 17))
             if conf > 0 { Text(L("confidence", Int((conf * 100).rounded()))).font(.system(size: 12)).foregroundStyle(Theme.muted) }
         }
+        .frame(minWidth: 50, alignment: .trailing)
     }
 }
 
@@ -65,10 +66,15 @@ private struct Times: View {
     let count: Int
 
     var body: some View {
-        if count > 1 {
-            Text("×\(count)").font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.accent)
-                .padding(.horizontal, 8).padding(.vertical, 3).background(Theme.accent.opacity(0.18), in: Capsule())
+        // a column of its own with a fixed width in front of the time, so the count stands at the
+        // same place in every row, whatever the call sign and the bell take
+        ZStack {
+            if count > 1 {
+                Text("×\(count)").font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.accent).lineLimit(1).fixedSize()
+                    .padding(.horizontal, 8).padding(.vertical, 3).background(Theme.accent.opacity(0.18), in: Capsule())
+            }
         }
+        .frame(width: 46)
     }
 }
 
@@ -256,7 +262,6 @@ struct CallsView: View {
                                                 // a caller on the silent list did not alert: the crossed-out bell says so
                                                 if link.muted.contains(c.source) { Bell(call: c.source, name: c.sourceName) }
                                                 else { Image(systemName: "bell.fill").font(.system(size: 14)).foregroundStyle(Theme.accent).accessibilityHidden(true) }
-                                                Times(count: group.count)
                                             }
                                             if !c.cls.isEmpty || !c.sourceName.isEmpty {
                                                 HStack(spacing: 8) {
@@ -266,7 +271,8 @@ struct CallsView: View {
                                             }
                                         }
                                     }
-                                    Spacer()
+                                    Spacer(minLength: 0)
+                                    Times(count: group.count)
                                     WhenAndConfidence(ts: c.ts, conf: c.conf)
                                 }
                             }
@@ -300,9 +306,7 @@ struct HeardView: View {
                                     VStack(alignment: .leading, spacing: 3) {
                                         HStack(spacing: 8) {
                                             CallSign(call: entry.call)
-                                            // as in the calls list: the bell next to the call sign, the count after it
                                             if entry.call != link.callSign { Bell(call: entry.call, name: entry.name) }
-                                            Times(count: entry.count)
                                         }
                                         if !entry.cls.isEmpty || !entry.name.isEmpty {
                                             HStack(spacing: 8) {
@@ -313,7 +317,8 @@ struct HeardView: View {
                                             }
                                         }
                                     }
-                                    Spacer()
+                                    Spacer(minLength: 0)
+                                    Times(count: entry.count)
                                     WhenAndConfidence(ts: entry.last, conf: entry.conf)
                                 }
                             }

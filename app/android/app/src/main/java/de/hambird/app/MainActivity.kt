@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.requiredSize
@@ -273,17 +274,20 @@ private fun CallSignText(text: String, accent: Boolean = false, size: Int = 17) 
         color = if (accent) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface)
 }
 
-/** "×3": how often on that day. */
+/** "×3": how often on that day. A column of its own with a fixed width in front of the time,
+ *  so the count stands at the same place in every row, whatever the call sign and the bell take. */
 @Composable
 private fun Times(count: Int) {
-    if (count > 1) Text("×$count", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary,
-        modifier = Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(Accent.copy(alpha = 0.18f)).padding(horizontal = 8.dp, vertical = 1.dp))
+    Box(Modifier.width(46.dp), contentAlignment = Alignment.Center) {
+        if (count > 1) Text("×$count", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary, maxLines = 1,
+            modifier = Modifier.clip(RoundedCornerShape(50)).background(Accent.copy(alpha = 0.18f)).padding(horizontal = 8.dp, vertical = 1.dp))
+    }
 }
 
 /** Time, and below it how sure the recognition was, if the station said. */
 @Composable
 private fun WhenAndConfidence(ts: Double, conf: Double) {
-    Column(Modifier.padding(start = 10.dp), horizontalAlignment = Alignment.End) {
+    Column(Modifier.padding(start = 6.dp).widthIn(min = 50.dp), horizontalAlignment = Alignment.End) {
         Text(clock(ts), fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
         if (conf > 0) Text(stringResource(R.string.confidence, Math.round(conf * 100).toInt()), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -356,7 +360,6 @@ private fun Calls(ui: UiState) {
                                 // a caller on the silent list did not alert: the crossed-out bell says so
                                 if (!c.test && c.source in lists.muted) Bell(c.source, c.sourceName, lists)
                                 else if (!c.test) Icon(Icons.Filled.Notifications, null, tint = Accent, modifier = Modifier.padding(start = 8.dp).size(18.dp))
-                                Times(g.count)
                             }
                             if (c.test) Text(stringResource(R.string.test_note), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                             else if (c.cls.isNotEmpty() || c.sourceName.isNotEmpty()) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -365,6 +368,7 @@ private fun Calls(ui: UiState) {
                                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = if (c.cls.isEmpty()) 0.dp else 8.dp))
                             }
                         }
+                        Times(g.count)
                         Box(Modifier.padding(end = 14.dp)) { WhenAndConfidence(c.ts, c.conf) }
                     }
                 }
@@ -498,9 +502,7 @@ private fun HeardList(ui: UiState) {
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 CallSignText(h.call, accent = h.call == me, size = 22)
-                                // as in the calls list: the bell next to the call sign, the count after it
                                 if (h.call != me) Bell(h.call, h.name, lists)
-                                Times(h.count)
                             }
                             if (h.cls.isNotEmpty() || h.name.isNotEmpty()) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                                 LicenceClass(h.cls)
@@ -508,6 +510,7 @@ private fun HeardList(ui: UiState) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = if (h.cls.isEmpty()) 0.dp else 8.dp))
                             }
                         }
+                        Times(h.count)
                         Box(Modifier.padding(end = 14.dp)) { WhenAndConfidence(h.last, h.conf) }
                     }
                 }

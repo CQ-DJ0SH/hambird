@@ -12,8 +12,8 @@ android {
         applicationId = "de.hambird.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 29
-        versionName = "1.2.5"
+        versionCode = 30
+        versionName = "1.2.6"
     }
     buildTypes {
         release {
