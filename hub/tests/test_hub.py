@@ -342,9 +342,11 @@ class HubTest(unittest.TestCase):
             ws.send_text(json.dumps({"token": token}))
             hello = ws.receive_json()
             self.assertEqual((hello["t"], hello["call"], hello["listening"]), ("hello", "DL0REV", True))
-            self.assertEqual(len(hello["calls"]), 4)
+            self.assertGreaterEqual(len(hello["calls"]), 3)
             self.assertTrue(all(c["target"] == "DL0REV" and c["ts"] <= time.time() for c in hello["calls"]))
-            self.assertEqual([h["call"] for h in hello["heard"]][:2], ["DO7MNO", "DK5XYZ"])
+            self.assertEqual([h["call"] for h in hello["heard"]][:2], ["DO7MNO", "DG3TUV"])
+            again = hub.demo.hello(time.time() + 5)         # connecting again brings the same entries
+            self.assertEqual(again["calls"], hello["calls"])
             self.assertNotIn("DL0REV", hub.apps)           # nothing the station says reaches it
             self.assertNotIn("DL0REV", hub.presence())
         # names come from the made-up stations, never from the register

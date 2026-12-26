@@ -23,10 +23,12 @@ STATUS = {"online": True, "listening": True, "repeater": "DEMO", "frequency": "4
 # the same invented stations as in the screenshots of the project
 STATIONS = {"DO7MNO": ("Dora", "E"), "DK5XYZ": ("Anna", "N"), "DG3TUV": ("Petra", "A"),
             "DB2QRS": ("Karl-Heinz", "A"), "DF4GHI": ("Jürgen", "E")}
-# seconds ago, caller, how sure the recognition was
-CALLS = ((4 * 60, "DO7MNO", 0.95), (65 * 60, "DK5XYZ", 0.91), (3 * 3600, "DG3TUV", 0.78), (26 * 3600, "DK5XYZ", 0.91))
-HEARD = ((2 * 60, "DO7MNO", 0.87), (9 * 60, "DK5XYZ", 0.93), (25 * 60, "DG3TUV", 0.78), (50 * 60, "DB2QRS", 0.90),
-         (95 * 60, "DF4GHI", 0.93))
+# hours after midnight UTC of today (negative: yesterday), caller, how sure the recognition was. Fixed
+# times of day and not "minutes ago": an app that connects again gets the same entries, not new ones.
+CALLS = ((-27.5, "DK5XYZ", 0.91), (-6.2, "DG3TUV", 0.78), (-2.4, "DK5XYZ", 0.91), (6.3, "DO7MNO", 0.95),
+         (11.6, "DG3TUV", 0.78), (16.1, "DK5XYZ", 0.91), (19.4, "DO7MNO", 0.95))
+HEARD = ((-5.9, "DF4GHI", 0.93), (-3.1, "DB2QRS", 0.90), (-2.4, "DK5XYZ", 0.93), (-1.2, "DG3TUV", 0.78),
+         (-0.4, "DO7MNO", 0.87))
 
 
 def is_review(call: str) -> bool:
@@ -44,11 +46,13 @@ def is_token(value: str, salt: str) -> bool:
 
 
 def hello(now: float) -> dict:
-    """What a real app gets on connecting, with times counted back from now so the lists never look old."""
-    calls = [{"ts": now - ago, "target": REVIEW_CALL, "source": c, "source_name": STATIONS[c][0], "conf": conf,
-              "cls": STATIONS[c][1]} for ago, c, conf in CALLS]
-    heard = [{"call": c, "last": now - ago, "conf": conf, "cls": STATIONS[c][1], "name": STATIONS[c][0]}
-             for ago, c, conf in HEARD]
+    """What a real app gets on connecting. The times follow the day, so the lists never look old, and leave
+    out what would lie in the future."""
+    midnight = now - now % 86400
+    calls = [{"ts": midnight + h * 3600, "target": REVIEW_CALL, "source": c, "source_name": STATIONS[c][0], "conf": conf,
+              "cls": STATIONS[c][1]} for h, c, conf in reversed(CALLS) if midnight + h * 3600 <= now]
+    heard = [{"call": c, "last": midnight + h * 3600, "conf": conf, "cls": STATIONS[c][1], "name": STATIONS[c][0]}
+             for h, c, conf in reversed(HEARD)]
     return {"t": "hello", "call": REVIEW_CALL, "name": NAME, **STATUS, "calls": calls, "heard": heard}
 
 
