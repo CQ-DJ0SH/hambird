@@ -73,7 +73,8 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 .tl .lane.l-level path { fill: var(--slate); opacity: .55; }
 .tl .marks i.busy.share { top: 93px; transform: translateY(-100%); border-radius: 1px 1px 0 0; min-width: 1px; }
 .tl .marks i.busy { top: 79px; height: 12px; margin-left: 0; width: auto; border-radius: 2px; background: var(--ok, #3a9a5c); min-width: 2px; }
-.tl .lane > span { position: absolute; left: .55rem; top: 50%; transform: translateY(-50%); font-size: .72rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; pointer-events: none; opacity: .75; }
+.tl .lane > span { position: absolute; left: .55rem; top: 50%; transform: translateY(-50%); font-size: .72rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; pointer-events: none;
+  z-index: 3; background: var(--panel-2); padding: 0 .4rem; margin-left: -.4rem; border-radius: 4px; line-height: 1.5; }   /* above the marks, so the name of a lane stays readable */
 .tl .grid, .tl .marks { position: absolute; inset: 0 0 24px 0; }
 .tl .grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--rule); }
 .tl .grid b { position: absolute; bottom: -22px; transform: translateX(-50%); font-size: .74rem; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
