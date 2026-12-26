@@ -178,7 +178,11 @@ button.x { background: none; color: var(--muted); border: none; padding: 0 .35re
 button.x:hover { color: var(--bad); }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #error, #relay-error { color: var(--bad); font-size: .85rem; min-height: 1.2em; }
-#subs td .tag { margin-left: 0; }
+#subs td .tag { margin: 0 .5rem 0 0; }
+#subs td.num > * { vertical-align: middle; }
+#subs .legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: center; color: var(--muted); font-size: .78rem; padding-top: .55rem; border-top: 1px solid var(--rule); flex: none; }
+#subs .legend span { display: inline-flex; align-items: center; white-space: nowrap; }
+#subs .legend .tag { margin: 0 .45rem 0 0; }
 .reach { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .45rem; vertical-align: .02em; border: 2px solid var(--muted); box-sizing: border-box; }
 .reach.online { background: var(--ok); border-color: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
 .reach.push { border-color: var(--warn); background: linear-gradient(90deg, var(--warn) 50%, transparent 50%); }
@@ -271,6 +275,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
     <div class="scroll"><table hidden><thead><tr><th>Rufzeichen</th><th>Name</th><th></th></tr></thead><tbody></tbody></table>
     <div class="empty">Noch kein Teilnehmer eingetragen.</div></div>
     <div id="sub-more" class="more" role="status"></div>
+    <div class="legend" aria-label="Legende"><span><i class="reach online"></i>App verbunden</span><span><i class="reach push"></i>nur per Push erreichbar</span><span><i class="reach offline"></i>App nicht verbunden</span><span><b class="tag">App</b>über die App registriert</span></div>
     <form id="sim" hidden style="margin-top:1.1rem"><input id="simcall" maxlength="9" placeholder="Test-Rufzeichen" aria-label="Test-Erkennung einspeisen" autocomplete="off"><button>Test einspeisen</button></form>
   </section>
 </main>
