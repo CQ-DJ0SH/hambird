@@ -66,8 +66,8 @@ private struct Times: View {
     let count: Int
 
     var body: some View {
-        // a column of its own with a fixed width in front of the time, so the count stands at the
-        // same place in every row, whatever the call sign and the bell take
+        // a fixed width at the end of the line of the call sign, pushed there by a spacer: the count is at
+        // the same place in every row, and the line of the name below keeps the full width
         ZStack {
             if count > 1 {
                 Text("×\(count)").font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.accent).lineLimit(1).fixedSize()
@@ -262,6 +262,8 @@ struct CallsView: View {
                                                 // a caller on the silent list did not alert: the crossed-out bell says so
                                                 if link.muted.contains(c.source) { Bell(call: c.source, name: c.sourceName) }
                                                 else { Image(systemName: "bell.fill").font(.system(size: 14)).foregroundStyle(Theme.accent).accessibilityHidden(true) }
+                                                Spacer(minLength: 0)
+                                                Times(count: group.count)
                                             }
                                             if !c.cls.isEmpty || !c.sourceName.isEmpty {
                                                 HStack(spacing: 8) {
@@ -271,8 +273,6 @@ struct CallsView: View {
                                             }
                                         }
                                     }
-                                    Spacer(minLength: 0)
-                                    Times(count: group.count)
                                     WhenAndConfidence(ts: c.ts, conf: c.conf)
                                 }
                             }
@@ -307,6 +307,8 @@ struct HeardView: View {
                                         HStack(spacing: 8) {
                                             CallSign(call: entry.call)
                                             if entry.call != link.callSign { Bell(call: entry.call, name: entry.name) }
+                                            Spacer(minLength: 0)
+                                            Times(count: entry.count)
                                         }
                                         if !entry.cls.isEmpty || !entry.name.isEmpty {
                                             HStack(spacing: 8) {
@@ -317,8 +319,6 @@ struct HeardView: View {
                                             }
                                         }
                                     }
-                                    Spacer(minLength: 0)
-                                    Times(count: entry.count)
                                     WhenAndConfidence(ts: entry.last, conf: entry.conf)
                                 }
                             }

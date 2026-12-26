@@ -274,8 +274,8 @@ private fun CallSignText(text: String, accent: Boolean = false, size: Int = 17) 
         color = if (accent) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface)
 }
 
-/** "×3": how often on that day. A column of its own with a fixed width in front of the time,
- *  so the count stands at the same place in every row, whatever the call sign and the bell take. */
+/** "×3": how often on that day. It stands at the end of the line of the call sign, pushed there by a
+ *  spacer, so it is at the same place in every row; the line of the name below keeps the full width. */
 @Composable
 private fun Times(count: Int) {
     Box(Modifier.width(46.dp), contentAlignment = Alignment.Center) {
@@ -352,7 +352,7 @@ private fun Calls(ui: UiState) {
                                 Icon(Icons.Filled.Notifications, null, tint = Accent, modifier = Modifier.size(20.dp))
                             } else Avatar(c.source)
                         }
-                        Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp)) {
+                        Column(Modifier.weight(1f).padding(start = 12.dp, top = 12.dp, bottom = 12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 if (c.test) Text(stringResource(R.string.test_title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                                 else CallSignText(c.source, size = 22)
@@ -360,6 +360,8 @@ private fun Calls(ui: UiState) {
                                 // a caller on the silent list did not alert: the crossed-out bell says so
                                 if (!c.test && c.source in lists.muted) Bell(c.source, c.sourceName, lists)
                                 else if (!c.test) Icon(Icons.Filled.Notifications, null, tint = Accent, modifier = Modifier.padding(start = 8.dp).size(18.dp))
+                                Spacer(Modifier.weight(1f))
+                                Times(g.count)
                             }
                             if (c.test) Text(stringResource(R.string.test_note), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                             else if (c.cls.isNotEmpty() || c.sourceName.isNotEmpty()) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -368,7 +370,6 @@ private fun Calls(ui: UiState) {
                                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = if (c.cls.isEmpty()) 0.dp else 8.dp))
                             }
                         }
-                        Times(g.count)
                         Box(Modifier.padding(end = 14.dp)) { WhenAndConfidence(c.ts, c.conf) }
                     }
                 }
@@ -499,10 +500,12 @@ private fun HeardList(ui: UiState) {
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface),
                         verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.padding(start = 12.dp)) { Avatar(h.call) }
-                        Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp)) {
+                        Column(Modifier.weight(1f).padding(start = 12.dp, top = 12.dp, bottom = 12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 CallSignText(h.call, accent = h.call == me, size = 22)
                                 if (h.call != me) Bell(h.call, h.name, lists)
+                                Spacer(Modifier.weight(1f))
+                                Times(h.count)
                             }
                             if (h.cls.isNotEmpty() || h.name.isNotEmpty()) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                                 LicenceClass(h.cls)
@@ -510,7 +513,6 @@ private fun HeardList(ui: UiState) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = if (h.cls.isEmpty()) 0.dp else 8.dp))
                             }
                         }
-                        Times(h.count)
                         Box(Modifier.padding(end = 14.dp)) { WhenAndConfidence(h.last, h.conf) }
                     }
                 }
