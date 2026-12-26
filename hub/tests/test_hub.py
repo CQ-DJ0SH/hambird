@@ -53,6 +53,18 @@ class HubTest(unittest.TestCase):
             asking.join()
         return got[0]
 
+    def next_of(self, ws, kind, wait=2.0):
+        """The next message of one kind on a test socket; others (the reports on the apps) are skipped."""
+        end = time.time() + wait
+        while time.time() < end:
+            try:
+                m = self.inbox(ws)
+            except queue.Empty:
+                continue
+            if m.get("t") == kind:
+                return m
+        self.fail("no " + kind)
+
     def inbox(self, ws, wait=0.05):
         """The next message on a test socket, or queue.Empty: receive_json alone would block for good."""
         if not hasattr(ws, "box"):
@@ -261,8 +273,7 @@ class HubTest(unittest.TestCase):
                 a.receive_json()
                 st.send_json({"t": "unregister", "call": "dl3gone"})
                 self.assertEqual(a.receive_json(), {"t": "unknown"})       # the app is told and has to register again
-            subs = st.receive_json()
-            self.assertEqual(subs["t"], "subscribers")
+            subs = self.next_of(st, "subscribers")
             self.assertNotIn("DL3GONE", subs["calls"])
             self.assertIn("DL9OTH", subs["calls"])                         # nobody else is touched
         self.assertEqual((hub.store.name("DL3GONE"), hub.store.calls_for("DL3GONE")), ("", []))
@@ -270,6 +281,24 @@ class HubTest(unittest.TestCase):
             a.send_json({"token": token})
             self.assertEqual(a.receive_json(), {"t": "unknown"})
         self.c.post("/api/unregister", json={"token": other})
+
+    def test_the_station_learns_which_apps_can_be_reached(self):
+        token = self.register("DL9OTH")
+        real, hub.push.enabled = hub.push.enabled, lambda: True
+        try:
+            with self.c.websocket_connect("/ws/station", headers=KEY) as st:
+                self.assertEqual(self.next_of(st, "presence")["apps"]["DL9OTH"], "offline")
+                with self.c.websocket_connect("/ws/app") as a:
+                    a.send_json({"token": token})
+                    a.receive_json()
+                    self.assertEqual(self.next_of(st, "presence")["apps"]["DL9OTH"], "online")
+                self.assertEqual(self.next_of(st, "presence")["apps"]["DL9OTH"], "offline")
+                self.c.post("/api/push", json={"token": token, "apns": "cd" * 32})      # an iPhone: Apple can wake it
+                self.assertEqual(self.next_of(st, "presence")["apps"]["DL9OTH"], "push")
+                self.c.post("/api/unregister", json={"token": token})
+                self.assertNotEqual(self.next_of(st, "presence")["apps"].get("DL9OTH"), "push")   # gone with the device
+        finally:
+            hub.push.enabled = real
 
     def test_unregister(self):
         token = self.register("DL3GONE")

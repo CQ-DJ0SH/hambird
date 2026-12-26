@@ -119,6 +119,18 @@ async def to_station(msg: dict) -> None:
             pass
 
 
+def presence() -> dict:
+    """For every registered call sign whether its app can be reached now: "online" with an open
+    connection, "push" if only Apple can wake it, else "offline". For the dashboard of the station."""
+    wakes = push.enabled()
+    return {c: "online" if apps.get(c) else "push" if wakes and store.push_targets(c) else "offline"
+            for c in store.subscribers()}
+
+
+def tell_presence() -> None:
+    asyncio.get_running_loop().create_task(to_station({"t": "presence", "apps": presence()}))
+
+
 async def housekeeping() -> None:
     while True:
         store.prune(time.time())
@@ -189,6 +201,7 @@ async def register(req: Register, request: Request) -> dict:
     except LimitReached as e:
         raise HTTPException(409, str(e))
     await to_station({"t": "subscribers", "calls": store.subscribers()})
+    tell_presence()
     return {"call": call, "name": name, "token": token, **station.status()}
 
 
@@ -197,6 +210,7 @@ async def unregister(req: Token) -> dict:
     removed = store.unregister(req.token)
     if removed:
         await to_station({"t": "subscribers", "calls": store.subscribers()})
+        tell_presence()
     return {"removed": removed}
 
 
@@ -213,6 +227,7 @@ async def set_push(req: Push) -> dict:
     whether this hub sends push at all."""
     if not store.set_push(req.token, req.apns, req.sandbox):
         raise HTTPException(404, "not registered")
+    tell_presence()
     return {"push": push.enabled()}
 
 
@@ -246,6 +261,7 @@ async def ws_app(ws: WebSocket) -> None:
             await ws.close(code=4401)
             return
         apps[call].add(q)
+        tell_presence()
         device = store.device_id(str(first.get("token", ""))[:100])
         connected[device] += 1
         await ws.send_json({"t": "hello", "call": call, "name": store.name(call), **station.status(),
@@ -273,6 +289,7 @@ async def ws_app(ws: WebSocket) -> None:
             apps[call].discard(q)
             if not apps[call]:
                 del apps[call]
+            tell_presence()
 
 
 # ---- the station ------------------------------------------------------------------------------
@@ -310,6 +327,7 @@ def station_message(m: dict) -> None:
             to_apps({"t": "unknown"}, gone)       # its apps are told and disconnected
             log.info("a registration was deleted by the station")
         asyncio.get_running_loop().create_task(to_station({"t": "subscribers", "calls": store.subscribers()}))
+        tell_presence()
     elif t == "names":                    # the names of the registered call signs, as the apps may show them
         given = m.get("names") if isinstance(m.get("names"), dict) else {}
         for c in store.subscribers():
@@ -361,6 +379,7 @@ async def ws_station(ws: WebSocket) -> None:
     log.info("station connected")
     try:
         await ws.send_json({"t": "subscribers", "calls": store.subscribers()})
+        await ws.send_json({"t": "presence", "apps": presence()})
         while True:
             try:
                 station_message(json.loads(await ws.receive_text()))

@@ -20,6 +20,8 @@ class Uplink:
     def __init__(self, url: str, key: str, on_subscribers: Callable[[set], None],
                  on_lookup: Callable[[str], dict] = lambda call: {}) -> None:
         self.url, self.key, self.on_subscribers, self.on_lookup = url, key, on_subscribers, on_lookup
+        self.presence: dict = {}        # call sign -> "online", "push" or "offline": can its app be reached?
+        self.on_presence: Callable[[], None] = lambda: None
         self._names: dict = {}
         self._sent_names = None
         self.connected = False
@@ -82,6 +84,10 @@ class Uplink:
                             m = json.loads(raw)
                             if m.get("t") == "subscribers":
                                 self.on_subscribers({str(c).upper() for c in m.get("calls", [])})
+                            elif m.get("t") == "presence" and isinstance(m.get("apps"), dict):
+                                self.presence = {str(c).upper(): s for c, s in m["apps"].items()
+                                                 if s in ("online", "push", "offline")}
+                                self.on_presence()
                             elif m.get("t") == "lookup":      # somebody registers: is this call sign in the register?
                                 await ws.send(json.dumps({"t": "lookup", "id": m.get("id"),
                                                           **self.on_lookup(str(m.get("call", "")).upper())}))
@@ -91,6 +97,6 @@ class Uplink:
                 raise
             except Exception as e:  # noqa: BLE001 - any failure means: wait and connect again
                 self.error = f"{type(e).__name__}: {e}"[:200]
-            self.connected = False
+            self.connected, self.presence = False, {}
             self.on_subscribers(None)
             await asyncio.sleep(10)

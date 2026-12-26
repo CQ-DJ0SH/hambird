@@ -197,6 +197,7 @@ def from_hub(calls) -> None:
 
 
 uplink = Uplink(conn["hub_ws"], conn["hub_key"], from_hub, lambda call: lookup(call))
+uplink.on_presence = lambda: publish()
 history = History()                     # recognitions and calls for the timeline, kept on disk
 clients: set[asyncio.Queue] = set()
 
@@ -279,7 +280,7 @@ def snapshot() -> dict:
             "local_subscribers": sorted(local_subscribers),
             "subscriber_names": {c: names[c] for c in state.subscribers if c in names},
             "hub": {"configured": uplink.configured, "connected": uplink.connected, "error": uplink.error,
-                    "subscribers": sorted(hub_subscribers)},
+                    "subscribers": sorted(hub_subscribers), "presence": uplink.presence},
             # the station key is never handed out, only whether one is set
             "connection": {"tmv71_ws": conn["tmv71_ws"], "hub_ws": conn["hub_ws"], "hub_key_set": bool(conn["hub_key"]),
                            "source": conn["source"], "audio_device": conn["audio_device"],

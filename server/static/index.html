@@ -179,6 +179,9 @@ button.x:hover { color: var(--bad); }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #error, #relay-error { color: var(--bad); font-size: .85rem; min-height: 1.2em; }
 #subs td .tag { margin-left: 0; }
+.reach { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .45rem; vertical-align: .02em; border: 2px solid var(--muted); box-sizing: border-box; }
+.reach.online { background: var(--ok); border-color: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+.reach.push { border-color: var(--warn); background: linear-gradient(90deg, var(--warn) 50%, transparent 50%); }
 #subs td .x { border: none; background: var(--chip); color: var(--muted); width: 1.6rem; height: 1.6rem; border-radius: 50%; font-size: 1rem; line-height: 1; }
 #subs td .test { border: 1px solid var(--rule); background: var(--panel-2); color: var(--ink); border-radius: 999px; padding: .12rem .65rem; font-size: .78rem; margin-right: .5rem; }
 #subs td .test:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-ink); }
@@ -410,6 +413,7 @@ showMode();
 // Subscribers as a list that stays usable with thousands of entries: search, and only the first rows are drawn
 const SUBS_SHOWN = 200;
 let subsKey = "", subsNote = "", testNote = false;
+const REACH = {online: "App verbunden", push: "App nicht verbunden, per Push erreichbar", offline: "App nicht verbunden"};
 // Removing a subscriber. One registered through the app is deleted on the hub too, so that is asked first.
 async function removeSubscriber(call, viaApp) {
   if (viaApp && !confirm(call + " löschen?\n\nDie Registrierung wird auch auf svr.hambird.de gelöscht, mit allen Geräten und den wartenden Rufen. Die App muss sich danach neu registrieren.")) return;
@@ -428,11 +432,14 @@ function subscribers(s) {
   subsNote = hits.length > SUBS_SHOWN ? "Die ersten " + SUBS_SHOWN + " von " + hits.length + " – Suche eingrenzen, um weitere zu sehen." : "";
   if (!testNote) $("#sub-more").textContent = subsNote;
   const shown = hits.slice(0, SUBS_SHOWN);
-  const key = JSON.stringify([shown, shown.map(c => names[c] || ""), shown.map(c => local.has(c))]);
+  const reach = (s.hub && s.hub.presence) || {};
+  const key = JSON.stringify([shown, shown.map(c => names[c] || ""), shown.map(c => local.has(c)), shown.map(c => reach[c] || "")]);
   if (key === subsKey) return;                       // nothing changed: keep the rows, and with them the scroll position
   subsKey = key;
   $("#subs tbody").replaceChildren(...shown.map(c => {
     const tr = el("tr"), call = el("td"), act = el("td", "num");
+    // can the app of this subscriber be reached right now? Only the hub knows, and only for registrations through the app
+    if (reach[c]) { const d = el("span", "reach " + reach[c]); d.title = REACH[reach[c]]; d.setAttribute("role", "img"); d.setAttribute("aria-label", REACH[reach[c]]); call.append(d); }
     call.append(el("span", "call sub", c));
     const viaApp = !local.has(c) || (s.hub.subscribers || []).includes(c);
     if (viaApp) { const t = el("span", "tag", "App"); t.title = "über die App registriert"; act.append(t); }
