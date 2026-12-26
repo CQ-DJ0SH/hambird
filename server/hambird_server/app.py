@@ -86,7 +86,9 @@ REGISTER = Path(os.environ.get("HAMBIRD_CALLSIGNS", "/opt/tmv71-remote/models/ru
 classes: dict[str, str] = {}            # call sign -> licence class (A, E or N), from the register
 names: dict[str, str] = {}              # call sign -> holder, from the register; stays on this machine
 names_mtime = 0.0
-settings: dict = {"relays": {}}         # table from the dashboard: frequency in MHz (text) -> call sign of the repeater
+# full_names: whether the name from the register goes to the hub and so to the apps; off, the hub puts in
+# the first name from its own list and the full name stays on this machine
+settings: dict = {"full_names": False, "relays": {}}         # table from the dashboard: frequency in MHz (text) -> call sign of the repeater
 radio = {"frequency": ""}               # frequency the radio receives on, read from tmv71-remote
 FREQUENCY_RE = re.compile(r"^\d{2,4}\.\d{3,4}$")
 
@@ -215,7 +217,9 @@ def load() -> None:
     except (OSError, ValueError, AttributeError):
         pass
     try:
-        saved = json.loads((DATA / "settings.json").read_text()).get("relays") or {}
+        stored = json.loads((DATA / "settings.json").read_text())
+        settings["full_names"] = stored.get("full_names") is True
+        saved = stored.get("relays") or {}
         settings["relays"] = {str(f): str(c).upper() for f, c in saved.items()
                               if FREQUENCY_RE.match(str(f)) and protocol.is_call(str(c).upper())}
     except (OSError, ValueError, AttributeError):
@@ -240,13 +244,18 @@ def save_subscribers() -> None:
     (DATA / "subscribers.json").write_text(json.dumps(sorted(local_subscribers)))
 
 
+def full_name(call: str, key: str = "name") -> dict:
+    """The name from the register for the hub, only if the dashboard allows it; otherwise nothing is sent."""
+    return {key: names[call]} if settings["full_names"] and names.get(call) else {}
+
+
 def publish() -> None:
     msg = snapshot()
     uplink.report({"connected": source["connected"], "asr_enabled": bool(source["asr_enabled"]),
                    "asr_ready": bool(source["asr_ready"]), "repeater": repeater(),
                    "frequency": radio["frequency"]},
-                  [{"call": h["call"], "last": h["last"], "conf": round(h["conf"], 2), "cls": classes.get(h["call"], "")}
-                   for h in msg["heard"]])
+                  [{"call": h["call"], "last": h["last"], "conf": round(h["conf"], 2), "cls": classes.get(h["call"], ""),
+                    **full_name(h["call"])} for h in msg["heard"]])
     for q in list(clients):
         if q.full():
             q.get_nowait()
@@ -255,7 +264,8 @@ def publish() -> None:
 
 def snapshot() -> dict:
     return {"now": time.time(), "started": started, "source": source, "simulate": SIMULATE,
-            "sender": state.sender, "repeater": repeater(), "frequency": radio["frequency"], "relays": settings["relays"], **state.snapshot(),
+            "sender": state.sender, "repeater": repeater(), "frequency": radio["frequency"], "relays": settings["relays"],
+            "privacy": {"full_names": settings["full_names"]}, **state.snapshot(),
             "local_subscribers": sorted(local_subscribers),
             "subscriber_names": {c: names[c] for c in state.subscribers if c in names},
             "hub": {"configured": uplink.configured, "connected": uplink.connected, "error": uplink.error,
@@ -275,9 +285,11 @@ def take(r: Recognition) -> None:
             f.write(json.dumps(asdict(call)) + "\n")
         history.add_call(call.ts, call.target, call.source)
         log.info("call: %s from %s", call.target, call.source)
-        # no name goes to the hub: the register has the full name, and the hub adds the first name itself
+        # without the switch in the dashboard no name goes to the hub: the register has the full name, and
+        # the hub adds the first name itself
         uplink.call({"ts": call.ts, "target": call.target, "source": call.source,
-                     "conf": round(call.conf, 2), "cls": classes.get(call.source, "")})
+                     "conf": round(call.conf, 2), "cls": classes.get(call.source, ""),
+                     **full_name(call.source, "source_name")})
     publish()
 
 
@@ -398,6 +410,10 @@ class Relay(BaseModel):
     call: str
 
 
+class Privacy(BaseModel):
+    full_names: bool
+
+
 class Connection(BaseModel):
     tmv71_ws: str
     hub_ws: str = ""
@@ -434,6 +450,17 @@ async def get_timeline(hours: int = 1) -> dict:
     if hours not in RANGES:
         raise HTTPException(400, "hours: one of " + ", ".join(str(h) for h in RANGES))
     return history.timeline(hours, time.time())
+
+
+@app.post("/api/privacy")
+async def set_privacy(req: Privacy) -> dict:
+    """Whether the full name from the register is passed on to the hub and the apps. Used at once for the
+    heard list and for the calls from now on; calls already delivered stay as they are."""
+    settings["full_names"] = req.full_names
+    (DATA / "settings.json").write_text(json.dumps(settings))
+    publish()
+    log.info("full names to the apps: %s", "on" if req.full_names else "off")
+    return {"full_names": settings["full_names"]}
 
 
 @app.post("/api/relays")

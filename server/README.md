@@ -72,6 +72,9 @@ of its own (about five minutes on a Raspberry Pi 4) and keeps call sign, class a
 goes before tmv71-remote's. The server fetches it only on that request, never by itself.
 `python -m hambird_server.register <url or file.pdf> <cache.txt>` does the same by hand.
 
+The Privacy tab has one switch, off by default: whether the full name from the register goes to the hub
+and the apps. Off, the server sends no name at all and the hub puts in the first name from its own list.
+
 The settings also have a Hardware tab (machine, load, temperature, memory, disk) and an Info tab with the
 version and the source.
 

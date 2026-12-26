@@ -91,7 +91,7 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #heard { grid-column: span 5; }
 #feed { grid-column: span 7; }
 #subs { grid-column: span 5; }
-#relay, #conn, #hw, #about { padding: 1.05rem 1.2rem 1.2rem; }
+#relay, #conn, #privacy, #hw, #about { padding: 1.05rem 1.2rem 1.2rem; }
 .tabs { display: flex; gap: .3rem; padding: .6rem 1.2rem 0; border-bottom: 1px solid var(--rule); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; flex: none; }
 .tabs button { border: none; background: none; color: var(--muted); font: inherit; font-size: .9rem; font-weight: 600; padding: .45rem .8rem; border-bottom: 2px solid transparent; white-space: nowrap; cursor: pointer; }
 .tabs button:hover { color: var(--ink); }
@@ -101,8 +101,8 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #settings .dlg-head { flex: none; }
 #settings [role=tabpanel] { flex: 1; min-height: 0; overflow-y: auto; }
 #reg { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
-#reg h3, #hw h3, #about h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .09em; color: var(--slate-deep); margin-bottom: .2rem; }
-#reg p, #hw > p, #about p { color: var(--muted); font-size: .85rem; margin-bottom: .7rem; }
+#reg h3, #privacy h3, #hw h3, #about h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .09em; color: var(--slate-deep); margin-bottom: .2rem; }
+#reg p, #privacy > p, #hw > p, #about p { color: var(--muted); font-size: .85rem; margin-bottom: .7rem; }
 #reg .row { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
 #reg button { padding: .45rem 1rem; border: none; border-radius: 8px; background: var(--btn); color: #fff; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
 #reg button:disabled { opacity: .55; cursor: default; }
@@ -121,6 +121,11 @@ dl.facts dd.bad { color: var(--bad); font-weight: 600; }
 #conn input { width: 100%; font-family: var(--mono); font-size: .85rem; text-transform: none; }
 #conn .row { grid-column: 2; display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
 #conn .row label { display: flex; align-items: center; gap: .35rem; }
+#privacy .check { display: flex; align-items: center; gap: .5rem; font-weight: 600; margin: .8rem 0 .4rem; }
+#privacy .check input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
+#privacy .hint, #privacy-note { color: var(--muted); font-size: .85rem; }
+#privacy-note { min-height: 1.2em; }
+#privacy-note.bad { color: var(--bad); }
 #conn .row input { width: auto; }
 #conn-note { font-size: .85rem; color: var(--muted); }
 #conn-note.bad { color: var(--bad); }
@@ -271,6 +276,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
   <div class="tabs" role="tablist">
     <button type="button" role="tab" data-tab="conn" aria-selected="true">Verbindungen</button>
     <button type="button" role="tab" data-tab="relay" aria-selected="false">Relais</button>
+    <button type="button" role="tab" data-tab="privacy" aria-selected="false">Datenschutz</button>
     <button type="button" role="tab" data-tab="hw" aria-selected="false">Hardware</button>
     <button type="button" role="tab" data-tab="about" aria-selected="false">Info</button>
   </div>
@@ -301,6 +307,13 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
     <div id="relay-error" role="alert"></div>
     <div class="scroll"><table hidden><thead><tr><th>Frequenz</th><th>Relais</th><th></th></tr></thead><tbody></tbody></table>
     <div class="empty">Noch kein Relais eingetragen.</div></div>
+  </div>
+  <div id="privacy" role="tabpanel" hidden>
+    <h3>Datenschutz</h3>
+    <p>Die Apps zeigen zu einem Rufzeichen den Vornamen. Den setzt der Server in der DMZ aus seiner eigenen Liste ein; der volle Name aus der Rufzeichenliste bleibt auf diesem Rechner.</p>
+    <label class="check"><input type="checkbox" id="privacy-names"> <span>Auch den Nachnamen zur App übertragen</span></label>
+    <p class="hint">Eingeschaltet geht der volle Name aus der Rufzeichenliste bei „Gehört“ und bei Rufen über den Server in der DMZ an die Apps der Teilnehmer. Das gilt ab dem Umschalten; bereits zugestellte Rufe bleiben, wie sie sind.</p>
+    <div id="privacy-note" role="status"></div>
   </div>
   <div id="hw" role="tabpanel" hidden>
     <h3>Hardware</h3>
@@ -551,6 +564,7 @@ function render() {
   subscribers(s);
   relays(s);
   connection(s);
+  if (s.privacy && document.activeElement !== $("#privacy-names")) $("#privacy-names").checked = s.privacy.full_names;
   register(s);
   $("#sim").hidden = !s.simulate;
 }
@@ -583,6 +597,16 @@ function connection(s) {
   $("#conn-key").placeholder = c.hub_key_set ? "gesetzt, leer lassen zum Behalten" : "noch keiner gesetzt";
   $("#conn-clear").checked = false;
 }
+// Privacy: the switch is saved as soon as it is changed
+$("#privacy-names").onchange = async e => {
+  const box = e.target, note = $("#privacy-note"); note.className = "";
+  try {
+    const r = await fetch("/api/privacy", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({full_names: box.checked})});
+    if (!r.ok) throw new Error(r.status);
+    note.textContent = box.checked ? "Gespeichert: der volle Name wird übertragen." : "Gespeichert: nur der Vorname erscheint in der App.";
+  } catch (err) { box.checked = !box.checked; note.className = "bad"; note.textContent = "Speichern fehlgeschlagen"; }
+  box.blur();
+};
 // Only the fields of the chosen source are shown; the sound inputs of the machine are offered once.
 let audioReady = true, devicesAsked = false;
 function connRows() {

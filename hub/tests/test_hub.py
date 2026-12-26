@@ -96,10 +96,16 @@ class HubTest(unittest.TestCase):
                 self.assertEqual(heard[0]["name"], hub.assigned.name("DL1ABC"))      # the first name, from the hub's own list
                 self.assertEqual(heard[1]["cls"], "")           # only the classes there are
                 b.receive_json()
-                # the name a station sends is ignored: the hub puts in the first name from its own list
-                st.send_json({"t": "call", "ts": 6.0, "target": "DJ0SH", "source": "DL1ABC", "source_name": "Anna Full Name", "conf": 0.87, "cls": "A"})
+                # a station whose operator allows full names sends one, and it is passed on
+                st.send_json({"t": "heard", "list": [{"call": "DL1ABC", "last": 5.0, "cls": "E", "name": "Anna  Full\tName"}]})
+                self.assertEqual(a.receive_json()["heard"][0]["name"], "Anna Full Name")
+                b.receive_json()
+                # without a name from the station the hub puts in the first name from its own list
+                st.send_json({"t": "call", "ts": 6.0, "target": "DJ0SH", "source": "DL1ABC", "conf": 0.87, "cls": "A"})
                 self.assertEqual(a.receive_json(), {"t": "call", "ts": 6.0, "target": "DJ0SH", "source": "DL1ABC",
                                                     "source_name": hub.assigned.name("DL1ABC"), "conf": 0.87, "cls": "A"})
+                st.send_json({"t": "call", "ts": 6.5, "target": "DJ0SH", "source": "DL1ABC", "source_name": "Anna Full Name", "conf": 0.87, "cls": "A"})
+                self.assertEqual(a.receive_json()["source_name"], "Anna Full Name")
                 st.send_json({"t": "call", "ts": 7.0, "target": "DJ0SH", "source": "TEST", "source_name": "Dashboard", "test": True})
                 self.assertEqual(a.receive_json(), {"t": "call", "ts": 7.0, "target": "DJ0SH", "source": "TEST",
                                                     "source_name": "Dashboard", "conf": 0.0, "cls": "", "test": True})   # delivered, not counted below
@@ -107,7 +113,7 @@ class HubTest(unittest.TestCase):
                 self.assertEqual(b.receive_json(), {"t": "status", "online": True, "listening": False, "repeater": "", "frequency": ""})   # b never saw the call
             status = self.c.get("/api/status").json()
             self.assertTrue(status["online"])
-            self.assertEqual(status["calls"], before["calls"] + 1)
+            self.assertEqual(status["calls"], before["calls"] + 2)
             self.assertEqual(status["heard"], before["heard"] + 2)
             self.assertNotIn("DJ0SH", str(status))
         self.assertFalse(self.c.get("/api/status").json()["online"])

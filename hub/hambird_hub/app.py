@@ -304,6 +304,12 @@ def conf(value) -> float:
         return 0.0
 
 
+def sent_name(value) -> str:
+    """A name as the station sends it: plain printable text of limited length, or nothing."""
+    name = " ".join(str(value).split()) if isinstance(value, str) else ""
+    return name[:60] if name.isprintable() else ""
+
+
 def station_message(m: dict) -> None:
     t = m.get("t")
     if t == "status":
@@ -321,18 +327,18 @@ def station_message(m: dict) -> None:
             if is_call(c) or (3 <= len(c) <= 9 and c.replace("/", "").isalnum()):
                 cls = str(h.get("cls") or "")       # licence class from the register, as the station knows it
                 heard.append({"call": c, "last": float(h.get("last") or 0), "conf": conf(h.get("conf")),
-                              "cls": cls if cls in ("A", "E", "N") else "", "name": assigned.name(c)})
+                              "cls": cls if cls in ("A", "E", "N") else "", "name": sent_name(h.get("name")) or assigned.name(c)})
                 store.add_heard(c)
         station.heard = heard
         to_apps({"t": "heard", "heard": heard})
     elif t == "call":
-        # the caller's first name comes from the hub's own list, never from the station: a register
-        # holds full names, and those stay where they are
+        # the caller's first name comes from the hub's own list, unless the station sends a name: it does
+        # that only when its operator switched on full names in the dashboard
         target, source = str(m.get("target", "")).upper(), str(m.get("source", "")).upper()
         if not is_call(target) or not (3 <= len(source) <= 9):
             return
         call = {"ts": float(m.get("ts") or time.time()), "target": target, "source": source,
-                "source_name": "Dashboard" if m.get("test") is True else assigned.name(source), "conf": conf(m.get("conf")),
+                "source_name": "Dashboard" if m.get("test") is True else sent_name(m.get("source_name")) or assigned.name(source), "conf": conf(m.get("conf")),
                 "cls": m.get("cls") if m.get("cls") in ("A", "E", "N") else ""}      # the caller's licence class
         if m.get("test") is True:         # a test from the dashboard: delivered, but neither kept nor counted
             to_apps({"t": "call", **call, "test": True}, target)
