@@ -154,6 +154,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .dim { color: var(--muted); }
 .hex { font-family: var(--mono); font-size: .76rem; color: var(--muted); word-break: break-all; }
 .empty { color: var(--muted); padding: 1.4rem 0 .6rem; text-align: center; font-size: .9rem; }
+/* an empty list shows the bird as a faint grey shape above its text; a mask, so it takes the colour of either theme */
+#calls .empty::before, #heard .empty::before, #feed .empty::before, #subs .empty::before { content: ""; display: block; width: 8.2rem; height: 7.5rem; margin: .6rem auto .9rem;
+  background: var(--muted); opacity: .16; -webkit-mask: url(/static/bird.png) center / contain no-repeat; mask: url(/static/bird.png) center / contain no-repeat; }
 section h2, section > p, section > form { flex: none; }
 .tile b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .scroll { max-height: 23rem; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; }
