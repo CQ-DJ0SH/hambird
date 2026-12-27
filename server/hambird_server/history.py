@@ -169,13 +169,18 @@ class History:
         self.save_hours()
 
     # ---- for the dashboard --------------------------------------------------------------------
-    def timeline(self, hours: int, now: float) -> dict:
+    def timeline(self, hours: int, now: float, end: float | None = None) -> dict:
+        """The range of `hours` that ends at `end`, or at `now` without one. `oldest` tells the dashboard
+        how far back this range can be moved: as far as the marks or the counts are kept."""
         step = RANGES.get(hours)
-        start = now - hours * 3600
-        recs = self.recs[bisect_left(self.recs, (start,)):]
-        calls = self.calls[bisect_left(self.calls, (start,)):]
+        live = end is None or end >= now
+        to = now if live else end
+        start = to - hours * 3600
+        oldest = now - (self.keep_days if step is None else COUNT_DAYS) * 86400
+        recs = self.recs[bisect_left(self.recs, (start,)):None if live else bisect_left(self.recs, (to,))]
+        calls = self.calls[bisect_left(self.calls, (start,)):None if live else bisect_left(self.calls, (to,))]
         if step is None:
-            return {"hours": hours, "from": start, "to": now, "total": len(recs),
+            return {"hours": hours, "from": start, "to": to, "live": live, "oldest": oldest, "total": len(recs),
                     "recs": [{"ts": t, "call": c, "valid": v, "name": n} for t, c, v, n in recs[-MARKS_MAX:]],
                     "calls": [{"ts": t, "target": a, "source": b} for t, a, b in calls[-MARKS_MAX:]]}
         n = hours * 3600 // step
@@ -188,7 +193,7 @@ class History:
             i = int((h - start) // step)
             if 0 <= i < n:
                 call_bins[i] += count
-        return {"hours": hours, "from": start, "to": now, "step": step, "total": sum(rec_bins),
+        return {"hours": hours, "from": start, "to": to, "live": live, "oldest": oldest, "step": step, "total": sum(rec_bins),
                 "rec_bins": rec_bins, "call_bins": call_bins}
 
 

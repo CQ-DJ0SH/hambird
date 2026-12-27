@@ -27,6 +27,10 @@ the link to a running tmv71-remote was checked, but no real call has been observ
   shorter one deletes at once what is older. The timeline has its own store, `timeline.json`: only the number
   of recognitions and calls in each hour, for a year, so its long ranges outlive the lists without keeping
   who was heard.
+- **Moving the timeline:** the range can be moved back in time: by dragging it, sideways on a trackpad (or the wheel
+  with shift), or with the buttons ‹ › in its title; "Jetzt" returns to the clock. The marks go back as far as the
+  recognitions are kept, the counts a year. Under the marks stand the call signs recognised, as many as fit side by side.
+  Fine values of carrier and level are kept for a day; further back a short range shows those of the whole hour.
 - **Carrier and audio level:** the timeline also shows when the squelch was open and how loud the audio was.
   The server asks tmv71-remote every 2 s (`/api/status`, `/api/audio/status`, reading only); with the sound
   input it takes both from the level it listens to. Only numbers are kept (`channel.json`): per 10 s for a day,

@@ -68,29 +68,37 @@ section h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .09em;
 section h2 small { margin-left: auto; font-size: .78rem; letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--muted); background: var(--panel-2); border-radius: 999px; padding: .05rem .55rem; }
 section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #timeline { grid-column: 1 / -1; }
-#timeline h2 .ranges { margin-left: auto; display: inline-flex; gap: .3rem; }
+#timeline h2 { flex-wrap: wrap; }
+#timeline h2 .nav { margin-left: auto; display: inline-flex; gap: .3rem; }
+#timeline h2 .ranges { display: inline-flex; gap: .3rem; margin-left: .5rem; }
+#timeline h2 button:disabled { opacity: .4; cursor: default; }
 #timeline h2 button { border: 1px solid var(--rule); background: var(--panel-2); color: var(--muted); border-radius: 999px; padding: .12rem .7rem; font-size: .78rem; letter-spacing: 0; text-transform: none; font-weight: 500; }
 #timeline h2 button[aria-pressed="true"] { background: var(--btn); border-color: var(--btn); color: #fff; }
-.tl { position: relative; height: 160px; margin-top: .5rem; }
+.tl { position: relative; height: 176px; margin-top: .5rem; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.tl.drag { cursor: grabbing; }
 .tl .lane { position: absolute; left: 0; right: 0; height: 30px; border-radius: 6px; background: var(--panel-2); }
-.tl .lane.l-calls { top: 0; } .tl .lane.l-feed { top: 38px; } .tl .lane.l-busy { top: 76px; height: 18px; } .tl .lane.l-level { top: 102px; height: 34px; overflow: hidden; }
+.tl .lane.l-calls { top: 0; } .tl .lane.l-feed { top: 38px; height: 46px; } .tl .lane.l-busy { top: 92px; height: 18px; } .tl .lane.l-level { top: 118px; height: 34px; overflow: hidden; }
 .tl .lane.l-level svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .tl .lane.l-level path { fill: var(--slate); opacity: .55; }
-.tl .marks i.busy.share { top: 93px; transform: translateY(-100%); border-radius: 1px 1px 0 0; min-width: 1px; }
-.tl .marks i.busy { top: 79px; height: 12px; margin-left: 0; width: auto; border-radius: 2px; background: var(--ok, #3a9a5c); min-width: 2px; }
+.tl .marks i.busy.share { top: 109px; transform: translateY(-100%); border-radius: 1px 1px 0 0; min-width: 1px; }
+.tl .marks i.busy { top: 95px; height: 12px; margin-left: 0; width: auto; border-radius: 2px; background: var(--ok, #3a9a5c); min-width: 2px; }
 .tl .lane > span { position: absolute; left: .55rem; top: 50%; transform: translateY(-50%); font-size: .72rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; pointer-events: none;
   z-index: 3; background: var(--panel-2); padding: 0 .4rem; margin-left: -.4rem; border-radius: 4px; line-height: 1.5; }   /* above the marks, so the name of a lane stays readable */
+.tl .lane.l-feed > span { top: 14px; }       /* beside the marks, so the row of call signs below stays free */
 .tl .grid, .tl .marks { position: absolute; inset: 0 0 24px 0; }
 .tl .grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--rule); }
 .tl .grid b { position: absolute; bottom: -22px; transform: translateX(-50%); font-size: .74rem; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tl .grid b.now { transform: translateX(-100%); color: var(--ink); }
 .tl .marks i { position: absolute; width: 3px; margin-left: -1.5px; border-radius: 2px; }
-.tl .marks i.rec { top: 43px; height: 20px; background: var(--slate); opacity: .7; }
+.tl .marks i.rec { top: 42px; height: 20px; background: var(--slate); opacity: .7; }
+.tl .marks em { position: absolute; top: 66px; transform: translateX(-50%); font: 700 .66rem/1 var(--mono); font-style: normal; letter-spacing: .02em; color: var(--muted); white-space: nowrap; pointer-events: none; }
+.tl .marks em.sub { color: var(--accent); }
+.tl .marks em.bad { opacity: .5; }
 .tl .marks i.rec.sub { background: var(--accent); opacity: 1; }
 .tl .marks i.rec.bad { opacity: .3; }
 .tl .marks i.call { top: 3px; height: 24px; width: 6px; margin-left: -3px; background: var(--accent); box-shadow: 0 0 0 2px var(--panel); }
 .tl .marks i.bar { bottom: auto; top: auto; margin-left: 0; border-radius: 1px 1px 0 0; background: var(--slate); min-width: 2px; }
-.tl .marks i.bar:not(.callbar) { top: 68px; transform: translateY(-100%); }
+.tl .marks i.bar:not(.callbar) { top: 82px; transform: translateY(-100%); }
 .tl .marks i.bar.callbar { top: 4px; height: 22px; background: var(--accent); border-radius: 2px; }
 .tl .marks i:hover { outline: 2px solid var(--ink); z-index: 2; }
 .tl-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin-top: .35rem; font-size: .8rem; color: var(--muted); }
@@ -253,7 +261,8 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
   </div>
 
   <section id="timeline">
-    <h2>Zeitleiste <span class="ranges" role="group" aria-label="Zeitraum">
+    <h2>Zeitleiste <span class="nav" role="group" aria-label="Zeitleiste verschieben"><button type="button" data-pan="-1" title="Früher" aria-label="Früher">‹</button><button type="button" data-pan="1" title="Später" aria-label="Später">›</button><button type="button" data-pan="0" title="Zurück zur aktuellen Zeit">Jetzt</button></span>
+      <span class="ranges" role="group" aria-label="Zeitraum">
       <button type="button" data-h="1">1 h</button><button type="button" data-h="6">6 h</button><button type="button" data-h="24">24 h</button><button type="button" data-h="168">7 Tage</button><button type="button" data-h="720">30 Tage</button><button type="button" data-h="8760">12 Monate</button></span></h2>
     <div class="tl" role="img" aria-label="Rufe, Erkennungen, Träger und Audiopegel im gewählten Zeitraum">
       <div class="lane l-calls"><span>Rufe</span></div><div class="lane l-feed"><span>Erkennungen</span></div><div class="lane l-busy"><span>Träger</span></div><div class="lane l-level"><span>Pegel</span></div>
@@ -535,20 +544,44 @@ async function testCall(call, button) {
 }
 
 let tlHours = 1, tlData = null, tlSeen = "", tlBusy = false;
+let tlEnd = null;                  // right edge of the timeline as a time; null: it follows the clock
 try { const h = Number(localStorage.getItem("hambird-timeline")); if (TL_RANGES.includes(h)) tlHours = h; } catch (e) {}
-function showRange() { for (const b of document.querySelectorAll("#timeline h2 button")) b.setAttribute("aria-pressed", String(Number(b.dataset.h) === tlHours)); }
-for (const b of document.querySelectorAll("#timeline h2 button")) b.onclick = () => {
-  tlHours = Number(b.dataset.h); try { localStorage.setItem("hambird-timeline", tlHours); } catch (e) {} showRange(); loadTimeline(); };
+function showRange() { for (const b of document.querySelectorAll("#timeline .ranges button")) b.setAttribute("aria-pressed", String(Number(b.dataset.h) === tlHours)); }
+for (const b of document.querySelectorAll("#timeline .ranges button")) b.onclick = () => {
+  tlHours = Number(b.dataset.h); tlEnd = null; try { localStorage.setItem("hambird-timeline", tlHours); } catch (e) {} showRange(); loadTimeline(); };
 showRange();
 async function loadTimeline() {
   if (tlBusy) return; tlBusy = true;
-  try { const r = await fetch("/api/timeline?hours=" + tlHours); if (r.ok) { const d = await r.json(); if (d.hours === tlHours) tlData = d; } } catch (e) {}
-  tlBusy = false; if (tlData && tlData.hours !== tlHours) return loadTimeline();
+  const url = () => "/api/timeline?hours=" + tlHours + (tlEnd === null ? "" : "&end=" + Math.round(tlEnd)), want = url(); let ok = false;
+  try { const r = await fetch(want); if (r.ok) { tlData = await r.json(); ok = true; } } catch (e) {}
+  tlBusy = false; if (ok && url() !== want) return loadTimeline();      // moved on meanwhile: fetch what is wanted now
   drawTimeline();
+}
+// Moving the range: to an end time, never beyond now and never further back than the server keeps the data.
+// Back at the clock the timeline follows it again.
+function tlMoveTo(end) {
+  const d = tlData; if (!d) return;
+  const now = Date.now() / 1000, span = tlHours * 3600;
+  end = Math.max(end, d.oldest + span);
+  tlEnd = end >= now - span * .002 ? null : end;
+  loadTimeline();
+}
+const tlRight = () => tlEnd === null ? Date.now() / 1000 : tlEnd;
+for (const b of document.querySelectorAll("#timeline .nav button")) b.onclick = () => {
+  const dir = Number(b.dataset.pan); tlMoveTo(dir ? tlRight() + dir * tlHours * 1800 : Infinity); };   // half a range per step
+{ const tl = $("#timeline .tl"); let grip = null;
+  tl.addEventListener("pointerdown", e => { if (e.button) return; grip = {x: e.clientX, end: tlRight()}; tl.setPointerCapture(e.pointerId); tl.classList.add("drag"); });
+  tl.addEventListener("pointermove", e => { if (grip) tlMoveTo(grip.end - (e.clientX - grip.x) / tl.clientWidth * tlHours * 3600); });
+  const drop = () => { grip = null; tl.classList.remove("drag"); };
+  tl.addEventListener("pointerup", drop); tl.addEventListener("pointercancel", drop);
+  tl.addEventListener("wheel", e => {            // sideways on a trackpad, or the wheel with shift
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) && !e.shiftKey) return;
+    e.preventDefault(); tlMoveTo(tlRight() + (e.deltaX || e.deltaY) / tl.clientWidth * tlHours * 3600); }, {passive: false});
+  addEventListener("resize", () => drawTimeline());
 }
 // carrier and level move on without a recognition: the short ranges are fetched again every 15 s
 let tlTick = 0;
-setInterval(() => { if (tlHours <= 6 || ++tlTick % 4 === 0) loadTimeline(); }, 15000);
+setInterval(() => { if (tlEnd === null && (tlHours <= 6 || ++tlTick % 4 === 0)) loadTimeline(); }, 15000);
 function drawTimeline() {
   const d = tlData; if (!d || !state) return;
   const span = d.to - d.from, pos = ts => ((ts - d.from) / span * 100).toFixed(2) + "%", subs = new Set(state.subscribers);
@@ -565,9 +598,11 @@ function drawTimeline() {
     for (let t = Math.ceil((d.from - zone) / step) * step + zone; t < d.to; t += step) ticks.push([t, hm(t)]);
   }
   const grid = [];
-  for (const [t, text] of ticks) { const f = (t - d.from) / span; if (f < .04 || f > .95) continue;
+  for (const [t, text] of ticks) { const f = (t - d.from) / span; if (f < .04 || f > (d.live ? .95 : .86)) continue;
     const line = el("i"), label = el("b", "", text); line.style.left = label.style.left = pos(t); grid.push(line, label); }
-  const nowLabel = el("b", "now", "jetzt"); nowLabel.style.left = "100%"; grid.push(nowLabel);
+  const nowLabel = el("b", "now", d.live ? "jetzt" : d.hours >= 168 ? dm(d.to) : dm(d.to) + " " + hm(d.to));
+  const nav = document.querySelectorAll("#timeline .nav button"), fixed = d.oldest + span >= Date.now() / 1000;
+  nav[0].disabled = fixed || d.from <= d.oldest + 1; nav[1].disabled = nav[2].disabled = d.live; nowLabel.style.left = "100%"; grid.push(nowLabel);
   $("#timeline .grid").replaceChildren(...grid);
   const marks = []; let recs = 0, calls = 0;
   if (d.rec_bins) {                                    // weeks and months: one bar per interval
@@ -580,6 +615,12 @@ function drawTimeline() {
   } else {
     for (const r of d.recs) { const m = el("i", "rec" + (subs.has(r.call) ? " sub" : "") + (r.valid ? "" : " bad")); m.style.left = pos(r.ts);
       m.title = clock(r.ts) + " · " + r.call + (r.name ? " · " + r.name : "") + (r.valid ? "" : " · nicht in der Rufzeichenliste"); marks.push(m); }
+    // the call signs under their marks, the newest first, as many as fit side by side
+    const width = $("#timeline .tl").clientWidth || 1, room = 52; let edge = width;
+    for (let k = d.recs.length - 1; k >= 0; k--) { const r = d.recs[k];       // at the edges a name moves inwards, to stay whole
+      const x = Math.min(Math.max((r.ts - d.from) / span * width, room / 2), width - room / 2);
+      if (x + room / 2 > edge) continue; edge = x - room / 2;
+      const t = el("em", (subs.has(r.call) ? "sub" : "") + (r.valid ? "" : " bad"), r.call); t.style.left = (x / width * 100).toFixed(2) + "%"; marks.push(t); }
     for (const c of d.calls) { const m = el("i", "call"); m.style.left = pos(c.ts); m.title = clock(c.ts) + " · Ruf für " + c.target + " von " + c.source; marks.push(m); }
     recs = d.total; calls = d.calls.length;
   }
@@ -609,12 +650,12 @@ function drawTimeline() {
   } else if (svg) svg.firstChild.setAttribute("d", "");
   $("#timeline .marks").replaceChildren(...marks);
   $("#timeline .tl").classList.toggle("bins", !!d.rec_bins);
-  $("#tl-count").textContent = calls + (calls === 1 ? " Ruf, " : " Rufe, ") + recs + (recs === 1 ? " Erkennung" : " Erkennungen") + " in " + TL_NAMES[d.hours];
+  $("#tl-count").textContent = calls + (calls === 1 ? " Ruf, " : " Rufe, ") + recs + (recs === 1 ? " Erkennung" : " Erkennungen") + " in " + TL_NAMES[d.hours] + (d.live ? "" : " bis " + dm(d.to) + " " + hm(d.to));
 }
 // called with every state from the server: fetch again when something new was recognised
 function timeline(s) {
   const key = (s.feed[0] ? s.feed[0].ts : 0) + "/" + (s.calls[0] ? s.calls[0].ts : 0) + "/" + s.subscribers.length;
-  if (key !== tlSeen || !tlData) { tlSeen = key; loadTimeline(); }
+  if (key !== tlSeen || !tlData) { tlSeen = key; if (tlEnd === null || !tlData) loadTimeline(); }
 }
 
 function render() {

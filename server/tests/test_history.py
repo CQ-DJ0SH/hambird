@@ -157,3 +157,22 @@ class Frequency(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
+
+
+class MovedRangeTest(unittest.TestCase):
+    def test_a_range_moved_back_ends_where_asked(self):
+        h = History()
+        h.load(Path(tempfile.mkdtemp()), NOW)
+        for age in (30, 3000, 5000, 30000):
+            h.add_recognition({"ts": NOW - age, "call": "DL1ABC"})
+        h.add_call(NOW - 3000, "DJ0SH", "DL1ABC")
+        h.recs.sort(key=lambda r: r[0])
+        t = h.timeline(1, NOW, NOW - 4000)
+        self.assertEqual((t["to"], t["from"], t["live"]), (NOW - 4000, NOW - 7600, False))
+        self.assertEqual(([r["ts"] for r in t["recs"]], t["calls"], t["total"]), ([NOW - 5000], [], 1))
+        self.assertEqual(t["oldest"], NOW - KEEP_DAYS * 86400)          # as far back as the marks are kept
+        live = h.timeline(1, NOW, NOW + 60)                             # an end ahead of the clock is now
+        self.assertEqual((live["to"], live["live"], len(live["recs"])), (NOW, True, 2))
+        week = h.timeline(7 * 24, NOW, NOW - 86400)                     # the counts move as well
+        self.assertEqual((sum(week["rec_bins"]), sum(h.timeline(7 * 24, NOW)["rec_bins"])), (0, 4))
+        self.assertEqual(week["oldest"], NOW - 365 * 86400)

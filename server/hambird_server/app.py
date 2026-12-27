@@ -504,13 +504,15 @@ async def add_subscriber(req: CallSign) -> dict:
 
 
 @app.get("/api/timeline")
-async def get_timeline(hours: int = 1) -> dict:
-    """Calls and recognitions of the last hours: single marks up to a day, counts per interval beyond.
-    With them, per bin, how long the carrier was there and the peak of the audio level."""
+async def get_timeline(hours: int = 1, end: float | None = None) -> dict:
+    """Calls and recognitions of `hours` up to now, or up to `end` when the dashboard has moved the range
+    back: single marks up to a day, counts per interval beyond. With them, per bin, how long the carrier was
+    there and the peak of the audio level."""
     if hours not in RANGES:
         raise HTTPException(400, "hours: one of " + ", ".join(str(h) for h in RANGES))
-    found = history.timeline(hours, time.time())
-    found["channel"] = channel.bins(found["from"], hours, RANGES[hours])
+    now = time.time()
+    found = history.timeline(hours, now, end)
+    found["channel"] = channel.bins(found["from"], hours, RANGES[hours], now)
     found["channel"].update(now_busy=channel.busy, now_level=channel.level)
     return found
 

@@ -36,9 +36,11 @@ class Channel:
                 level = max(level, SILENT_DB)
                 cell[2] = level if cell[2] is None else max(cell[2], level)
 
-    def bins(self, start: float, hours: int, step: int | None) -> dict:
+    def bins(self, start: float, hours: int, step: int | None, now: float | None = None) -> dict:
         """For the timeline from `start` on: per bin the share of time with carrier (0 to 1) and the peak
-        level; None where nothing was observed. `step` is the width of the long ranges, None for the short."""
+        level; None where nothing was observed. `step` is the width of the long ranges, None for the short.
+        A short range moved back beyond the fine slots (told by `now`) shows the values of the whole hour there."""
+        fine = step is None
         if step is None:
             store, step, n = self.slots, hours * 3600 // FINE_BINS, FINE_BINS
         else:
@@ -51,6 +53,11 @@ class Channel:
                 seen_s[i] += s
                 if p is not None:
                     peak[i] = p if peak[i] is None else max(peak[i], p)
+        if fine and now is not None:
+            for i in range(n):
+                if not seen_s[i] and start + (i + 1) * step < now - SLOT_KEEP_S + 3600:
+                    b, s, p = self.hours.get(int((start + i * step) // 3600) * 3600, (0.0, 0.0, None))
+                    busy_s[i], seen_s[i], peak[i] = b, s, p
         return {"step": step,
                 "busy": [round(min(b / s, 1.0), 3) if s else None for b, s in zip(busy_s, seen_s)],
                 "level": [None if p is None else round(p, 1) for p in peak]}

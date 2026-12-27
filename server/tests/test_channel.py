@@ -25,6 +25,16 @@ class ChannelTest(unittest.TestCase):
         b = c.bins(NOW - 3600, 1, None)
         self.assertEqual((b["busy"][-1], b["level"][-1]), (None, -40.0))
 
+    def test_a_short_range_far_back_shows_the_hours(self):
+        c = Channel()
+        for i in range(900):                                 # half an hour of carrier, two days ago
+            c.sample(NOW - 2 * 86400 + 2 * i, True, -20.0, 2)
+        c.sample(NOW - 2 * 86400 + 1800, False, -70.0, 1800)
+        c.slots.clear()                                      # the fine slots of that day are gone by now
+        b = c.bins(NOW - 2 * 86400, 1, None, NOW)
+        self.assertEqual((b["step"], set(b["busy"]), set(b["level"])), (10, {0.5}, {-20.0}))
+        self.assertEqual(set(c.bins(NOW - 3600, 1, None, NOW)["busy"]), {None})     # the last hour is not filled from hours
+
     def test_long_ranges_come_from_the_hours(self):
         c = Channel()
         for i in range(900):                                 # half an hour of carrier, two days ago
