@@ -425,7 +425,8 @@ def listener():
     return Listener(command, VOSK_MODEL,
                     os.environ.get("HAMBIRD_ASR_REGION", "de"), None if squelch.lower() == "off" else float(squelch),
                     heard_over, source, is_listed=lambda call: call in names,
-                    on_level=lambda db, loud: channel.sample(time.time(), loud, db, .2))
+                    on_level=lambda db, loud: channel.sample(time.time(), loud, db, .2),
+                    cache_dir=str(DATA / "models"))
 
 
 links: dict[str, asyncio.Task] = {}

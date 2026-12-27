@@ -4,6 +4,7 @@ import os
 import struct
 import tempfile
 import unittest
+from pathlib import Path
 
 from hambird_server import spelling
 from hambird_server.listen import Listener, level_db
@@ -61,6 +62,38 @@ class Spelling(unittest.TestCase):
         for w in heard["result"]:
             w["conf"] = 0.8
         self.assertAlmostEqual(spelling.calls_in(heard, self.de)[0][1], 0.8)
+
+    def test_of_two_listed_readings_the_one_the_alternatives_agree_on_wins(self):
+        # as recorded: most alternatives end in another word after DL7AF, one reads the listed DL7AFL
+        alts = [dict(words("delta lima sieben alfa foxtrott tango"), confidence=304.2),
+                dict(words("delta lima sieben alfa foxtrott lima"), confidence=302.5),
+                dict(words("delta lima sieben alfa foxtrott"), confidence=300.0)]
+        got = spelling.calls_in({"alternatives": alts}, self.de, is_listed=lambda c: c in ("DL7AF", "DL7AFL"))
+        self.assertEqual([c for c, _ in got], ["DL7AF"])
+        self.assertGreater(got[0][1], 0.9)
+
+    def test_a_sixth_character_most_alternatives_heard_counts(self):
+        alts = [dict(words("delta golf eins romeo papa hotel"), confidence=260.6), dict(words("delta golf eins romeo papa"), confidence=258.5)]
+        got = spelling.calls_in({"alternatives": alts}, self.de, is_listed=lambda c: c in ("DG1RP", "DG1RPH"))
+        self.assertEqual([c for c, _ in got], ["DG1RPH"])
+
+    def test_a_listed_reading_far_down_is_found_and_its_confidence_is_low(self):
+        alts = [dict(words("delta golf kilo foxtrott julius"), confidence=93.5)] * 5 + [dict(words("delta golf vier foxtrott echo julius"), confidence=90.0)]
+        got = spelling.calls_in({"alternatives": alts}, self.de, is_listed=lambda c: c == "DG4FEJ")
+        self.assertEqual([c for c, _ in got], ["DG4FEJ"])
+        self.assertLess(got[0][1], 0.1)
+
+    def test_the_wider_search_is_set_beside_the_model_not_in_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            model = os.path.join(d, "model"); os.makedirs(os.path.join(model, "conf")); os.makedirs(os.path.join(model, "am"))
+            with open(os.path.join(model, "conf", "model.conf"), "w") as f:
+                f.write("--beam=10.0\n--lattice-beam=2.0\n")
+            wide = spelling.wide_model(model, os.path.join(d, "cache"))
+            self.assertIn("--lattice-beam=4.0", Path(wide, "conf", "model.conf").read_text())
+            self.assertIn("--lattice-beam=2.0", Path(model, "conf", "model.conf").read_text())
+            self.assertTrue(os.path.samefile(os.path.join(wide, "am"), os.path.join(model, "am")))
+            self.assertEqual(spelling.wide_model(model, os.path.join(d, "cache")), wide)                # again: nothing breaks
+            self.assertEqual(spelling.wide_model(os.path.join(d, "none"), os.path.join(d, "cache")), os.path.join(d, "none"))
 
     def test_plain_speech_and_unassigned_blocks_are_no_call_signs(self):
         self.assertEqual(spelling.calls_in(words("[unk] [unk] hotel"), self.de), [])

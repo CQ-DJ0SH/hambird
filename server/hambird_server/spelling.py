@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
+from pathlib import Path
 
 # Where the small German model lacks the canonical spelling, a word of its vocabulary that sounds
 # the same stands in: foxtrot -> foxtrott, juliett -> julia/julius, x-ray -> "x" and "ray".
@@ -42,7 +44,43 @@ GROUP_GAP_S = 0.9         # a pause this long between two words starts a new gro
 # Word boundaries differ a little between the alternatives of one utterance: a word counts as inside
 # the time of a call sign when its middle lies within it, give or take this much.
 SPAN_SLACK_S = 0.05
-N_ALTERNATIVES = 10       # hypotheses to ask the model for; the right call sign is often not the first
+# Two readings compete for the same stretch of an utterance when they overlap by more than this.
+SPAN_OVERLAP_S = 0.2
+# A six-character call sign replaces its listed five-character beginning only when at least this
+# share of the alternatives heard the sixth character.
+SIXTH_LETTER_MIN = 0.5
+N_ALTERNATIVES = 30       # hypotheses to ask the model for; the right call sign is often far down
+# The small models ship with a lattice beam of 2, which keeps only one or two readings of an
+# utterance: the right one is then often not among the alternatives at all. 4 costs no measurable
+# time on a Raspberry Pi 4 and lets the register rescue more call signs.
+LATTICE_BEAM = 4.0
+
+
+def wide_model(model_dir: str, cache_dir: str) -> str:
+    """The model with the wider lattice beam: a folder in `cache_dir` that links to the model's
+    files and holds its own conf, so the model stays as it was downloaded. Returns the model
+    unchanged if that cannot be written."""
+    src = os.path.abspath(model_dir)
+    try:
+        text = Path(src, "conf", "model.conf").read_text(encoding="utf-8")
+        wide = re.sub(r"(?m)^--lattice-beam=.*$", f"--lattice-beam={LATTICE_BEAM}", text)
+        if wide == text:
+            return model_dir
+        dst = os.path.join(os.path.abspath(cache_dir), os.path.basename(src) + "-wide")
+        os.makedirs(os.path.join(dst, "conf"), exist_ok=True)
+        for name in os.listdir(src):
+            link = os.path.join(dst, name)
+            if name == "conf" or (os.path.islink(link) and os.readlink(link) == os.path.join(src, name)):
+                continue
+            if os.path.lexists(link):            # the model moved: point the link at it again
+                os.remove(link)
+            os.symlink(os.path.join(src, name), link)
+        for name in os.listdir(os.path.join(src, "conf")):
+            body = wide if name == "model.conf" else Path(src, "conf", name).read_text(encoding="utf-8")
+            Path(dst, "conf", name).write_text(body, encoding="utf-8")
+        return dst
+    except OSError:
+        return model_dir
 
 
 class Region:
@@ -138,25 +176,47 @@ def _agreement(alts: list, reg: Region, call: str, t0: float, t1: float) -> floa
 
 def calls_in(result: dict, reg: Region, min_conf: float = 0.55, is_listed=None) -> list[tuple[str, float]]:
     """Every call sign of one utterance in the order spoken, from what the speech model returned.
-    They come from a single hypothesis, so that the order is the spoken one: the one with the most
-    call signs of the register (`is_listed`), then the most call signs, then the more likely one.
 
-    The confidence of a call sign is how far the alternatives agree on it (see `_agreement`): 1.0
-    when all read it, less when some heard other characters. `min_conf` only applies to the
-    confidence per word, which the model gives without alternatives."""
+    Every alternative may read a stretch of the utterance differently. The readings that overlap in
+    time compete: of those in the register (`is_listed`) the call sign the alternatives agree on
+    most wins (see `_agreement`), so a rare reading far down the list does not beat the common one
+    just because it is listed too. A sixth character counts only if most alternatives heard it:
+    "DL7AF tango" stays DL7AF although DL7AFL is listed and one alternative read it. Without a
+    listed reading the most likely alternative's stands.
+
+    The confidence is that agreement: 1.0 when all alternatives read the call sign, less when some
+    heard other characters. `min_conf` only applies to the confidence per word, which the model
+    gives without alternatives."""
     alts = result.get("alternatives") or [result]
-    best, best_key = [], None
+    found: dict = {}                             # call sign -> [rank, confidence, start, end]
     for rank, alt in enumerate(alts):
-        calls = _calls_of(alt, reg, min_conf)
-        if not calls:
-            continue
-        key = (sum(1 for c, *_ in calls if is_listed and is_listed(c)), len(calls), -rank)
-        if best_key is None or key > best_key:
-            best, best_key = calls, key
-    out = []
-    for call, conf, t0, t1 in best:
-        agreed = _agreement(alts, reg, call, t0, t1)
-        out.append((call, conf if agreed is None else agreed))
+        for call, conf, t0, t1 in _calls_of(alt, reg, min_conf):
+            if call not in found:
+                agreed = _agreement(alts, reg, call, t0, t1)
+                found[call] = [rank, conf if agreed is None else agreed, t0, t1]
+    stretches: list = []                         # [start, end, {call sign: ...}]
+    for call, v in sorted(found.items(), key=lambda kv: kv[1][2]):
+        for st in stretches:
+            if v[2] < st[1] - SPAN_OVERLAP_S and v[3] > st[0] + SPAN_OVERLAP_S:
+                st[0], st[1] = min(st[0], v[2]), max(st[1], v[3])
+                st[2][call] = v
+                break
+        else:
+            stretches.append([v[2], v[3], {call: v}])
+    out: list = []
+    for _t0, _t1, calls in stretches:
+        ok = {c: v for c, v in calls.items() if is_listed and is_listed(c)}
+        if ok:
+            win = max(ok, key=lambda c: (ok[c][1], -ok[c][0]))
+            longer = [c for c in ok if len(c) == len(win) + 1 and c.startswith(win) and ok[c][1] >= SIXTH_LETTER_MIN]
+            if longer:
+                win = max(longer, key=lambda c: ok[c][1])
+            pick = (win, ok[win][1])
+        else:
+            win = min(calls, key=lambda c: calls[c][0])
+            pick = (win, calls[win][1])
+        if not out or out[-1][0] != pick[0]:     # said twice in one breath: once
+            out.append(pick)
     return out
 
 

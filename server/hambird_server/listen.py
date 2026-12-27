@@ -38,16 +38,18 @@ class Listener:
     `squelch_db` (None: always) and hands every utterance's call signs to `on_over`."""
 
     def __init__(self, command: str, model_dir: str, region: str, squelch_db: float | None,
-                 on_over: Callable[[list], None], status: dict, is_listed=None, on_level=None) -> None:
+                 on_over: Callable[[list], None], status: dict, is_listed=None, on_level=None,
+                 cache_dir: str | None = None) -> None:
         self.command, self.model_dir, self.region = command, model_dir, spelling.region(region)
         self.squelch_db, self.on_over, self.status, self.is_listed = squelch_db, on_over, status, is_listed
         self.on_level = on_level        # told the level of every block and whether it opened the squelch
+        self.cache_dir = cache_dir      # room for the model's settings with the wider search, see spelling.wide_model
         self._rec = None
 
     def _load(self) -> None:
         from vosk import KaldiRecognizer, Model, SetLogLevel       # only needed for this source
         SetLogLevel(-1)
-        self._rec = KaldiRecognizer(Model(self.model_dir), RATE, self.region.grammar)
+        self._rec = KaldiRecognizer(Model(spelling.wide_model(self.model_dir, self.cache_dir) if self.cache_dir else self.model_dir), RATE, self.region.grammar)
         self._rec.SetWords(True)
         self._rec.SetMaxAlternatives(spelling.N_ALTERNATIVES)
 
