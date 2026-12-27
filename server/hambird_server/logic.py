@@ -23,6 +23,17 @@ FEED_MAX = 300
 CALLS_MAX = 100
 
 
+APP_CONF_MIN = 0.5        # the apps are never shown a confidence below this
+
+
+def app_conf(conf: float) -> float:
+    """The confidence as the hub and the apps get it. The value says how far the alternatives of the
+    recognition agree, and a call that was taken is often right with little agreement, so a low figure
+    would read as worse than it is: the apps see at least APP_CONF_MIN. 0 stays 0: nothing known. The
+    dashboard and the files keep the value as measured."""
+    return round(max(conf, APP_CONF_MIN), 2) if conf > 0 else 0.0
+
+
 @dataclass
 class Recognition:
     ts: float

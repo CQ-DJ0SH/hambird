@@ -47,7 +47,7 @@ from . import SOURCE, __version__, protocol, system
 from . import register as register_list
 from .channel import Channel
 from .history import KEEP_DAYS, KEEP_MAX, RANGES, History
-from .logic import Call, Recognition, State, from_message
+from .logic import Call, Recognition, State, app_conf, from_message
 from .spelling import correct
 from .uplink import Uplink
 
@@ -283,7 +283,7 @@ def publish() -> None:
     uplink.report({"connected": source["connected"], "asr_enabled": bool(source["asr_enabled"]),
                    "asr_ready": bool(source["asr_ready"]), "repeater": repeater(),
                    "frequency": radio["frequency"]},
-                  [{"call": h["call"], "last": h["last"], "conf": round(h["conf"], 2), "cls": classes.get(h["call"], ""),
+                  [{"call": h["call"], "last": h["last"], "conf": app_conf(h["conf"]), "cls": classes.get(h["call"], ""),
                     "name": shown_name(h["call"])} for h in msg["heard"]],
                   {c: shown_name(c) for c in sorted(hub_subscribers)})
     for q in list(clients):
@@ -318,7 +318,7 @@ def take(r: Recognition) -> None:
         history.add_call(call.ts, call.target, call.source)
         log.info("call: %s from %s", call.target, call.source)
         uplink.call({"ts": call.ts, "target": call.target, "source": call.source,
-                     "conf": round(call.conf, 2), "cls": classes.get(call.source, ""),
+                     "conf": app_conf(call.conf), "cls": classes.get(call.source, ""),
                      "source_name": shown_name(call.source)})
     publish()
 

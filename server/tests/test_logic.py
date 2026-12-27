@@ -1,7 +1,7 @@
 import unittest
 
 from hambird_server import protocol
-from hambird_server.logic import Recognition, State, from_message
+from hambird_server.logic import Recognition, State, app_conf, from_message
 
 
 class Protocol(unittest.TestCase):
@@ -115,5 +115,8 @@ class Calls(unittest.TestCase):
         self.assertEqual(len(bytes.fromhex(s.broadcast_frame())), 3 + 16 * 6)
 
 
-if __name__ == "__main__":
-    unittest.main()
+
+class AppConfidence(unittest.TestCase):
+    def test_the_apps_never_see_less_than_half(self):
+        self.assertEqual([app_conf(x) for x in (0.31, 0.5, 0.726, 1.0)], [0.5, 0.5, 0.73, 1.0])
+        self.assertEqual(app_conf(0.0), 0.0)                 # nothing known stays nothing known
