@@ -26,6 +26,8 @@ PROTOCOL_FREQUENCY = 434900000
 GAP_S = 0.03                      # pause between two frames of a slot
 LEAD_S = 0.4                      # this long before the slot the receiver is closed and the frames are built
 LOG_MAX = 60
+NOISE_EVERY_S, NOISE_KEPT = 10, 180        # the noise level of half an hour
+GRAPH_MIN = 30                              # minutes of airtime the dashboard draws
 HOUR = 3600
 
 
@@ -117,7 +119,8 @@ class Lora:
         self.heard: list[str] = []
         self.queue: list[dict] = []
         self.frames: deque = deque(maxlen=LOG_MAX)       # newest first
-        self.sent: deque = deque()                       # (time, airtime) of the last hour, for the duty cycle
+        self.sent: deque = deque()                       # (time, airtime, kind) of the last hour, for the duty cycle
+        self.noise_log: deque = deque(maxlen=NOISE_KEPT)  # (time, dBm) every NOISE_EVERY_S, for the graph
         self.lock = threading.Lock()
         self.thread: threading.Thread | None = None
         self.stop = threading.Event()
@@ -155,7 +158,17 @@ class Lora:
     def airtime_hour(self, now: float) -> float:
         while self.sent and self.sent[0][0] < now - HOUR:
             self.sent.popleft()
-        return sum(a for _, a in self.sent)
+        return sum(e[1] for e in self.sent)
+
+    def minutes(self, now: float) -> list:
+        """Airtime of each of the last GRAPH_MIN minutes in ms, oldest first: [start, beacon, call, broadcast]."""
+        first = int(now // 60) - GRAPH_MIN + 1
+        out = [[(first + i) * 60, 0, 0, 0] for i in range(GRAPH_MIN)]
+        for ts, length, kind in list(self.sent):
+            i = int(ts // 60) - first
+            if 0 <= i < GRAPH_MIN:
+                out[i][("beacon", "call", "broadcast").index(kind) + 1] += round(length * 1000)
+        return out
 
     def snapshot(self) -> dict:
         s, now = self.settings, time.time()
@@ -163,7 +176,7 @@ class Lora:
         with self.lock:
             queue = [dict(q) for q in self.queue]
         return {"settings": s, **self.status, "queue": queue, "frames": list(self.frames),
-                "airtime_hour": round(used, 2), "duty": round(used / HOUR * 100, 3),
+                "airtime_hour": round(used, 2), "minutes": self.minutes(now), "noise_log": [list(n) for n in self.noise_log], "duty": round(used / HOUR * 100, 3),
                 "airtimes": {"beacon": round(airtime(s, 7), 4), "call": round(airtime(s, 14), 4),
                              "broadcast": round(airtime(s, 3 + 6 * protocol.LIST_MAX), 4),
                              "symbol_ms": round((1 << s["sf"]) / s["bw"] * 1000, 3)},
@@ -225,6 +238,8 @@ class Lora:
                         last_noise = time.time()
                         level = radio.rssi()
                         st["noise"] = level if st["noise"] is None else round(st["noise"] * .8 + level * .2, 1)
+                        if not self.noise_log or last_noise - self.noise_log[-1][0] >= NOISE_EVERY_S:
+                            self.noise_log.append((round(last_noise), st["noise"]))
                         st.update(mode=radio.status()["mode"], device_errors=radio.errors())
                 elif time.time() - last_noise >= 5:
                     last_noise = time.time()
@@ -255,7 +270,7 @@ class Lora:
                     raise RuntimeError("the chip gave up the frame: transmit timeout")
                 if i == 0:
                     st.update(last_beacon=start, late_ms=round((start - due) * 1000, 1))
-                self.sent.append((start, length))
+                self.sent.append((start, length, kind))
                 st["counts"][kind] += 1
                 self._note("tx", frame, start, **protocol.describe(frame))
                 time.sleep(GAP_S)

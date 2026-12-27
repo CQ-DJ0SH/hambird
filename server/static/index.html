@@ -131,6 +131,19 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #lora dl.facts { grid-template-columns: 9.5rem 1fr; font-size: .86rem; gap: .32rem .7rem; align-content: start; }
 #lora dl.facts dd { font-variant-numeric: tabular-nums; }
 #lora-log { max-height: 15.5rem; }
+#lora .graphs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem 2rem; margin: .2rem 0 .5rem; }
+#lora figure { margin: 0; min-width: 0; }
+#lora figcaption { font-size: .74rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-weight: 600; display: flex; gap: .5rem; margin-bottom: .3rem; }
+#lora figcaption span { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+#lora svg { display: block; width: 100%; height: auto; background: var(--panel-2); border-radius: 8px; }
+#lora svg text { font: 500 10px var(--sans); fill: var(--muted); font-variant-numeric: tabular-nums; }
+#lora svg .slot { fill: none; stroke: var(--rule); } #lora svg .own { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: var(--accent); }
+#lora svg .now { stroke: var(--ink); stroke-width: 1.2; } #lora svg .grid { stroke: var(--rule); stroke-dasharray: 2 3; }
+#lora svg .beacon { fill: var(--tl-count); } #lora svg .call { fill: var(--accent); } #lora svg .broadcast { fill: var(--violet); }
+#lora svg .noise { fill: none; stroke: var(--carrier); stroke-width: 1.6; stroke-linejoin: round; } #lora svg .noise-area { fill: color-mix(in srgb, var(--carrier) 18%, transparent); }
+#lora svg .rx { fill: var(--carrier); } #lora svg .track { fill: var(--chip); } #lora svg .used { fill: var(--ok); } #lora svg .used.near { fill: var(--warn); } #lora svg .used.full { fill: var(--bad); }
+#lora .tl-legend { margin: 0 0 .8rem; }
+@media (max-width: 900px) { #lora .graphs { grid-template-columns: 1fr; } }
 #lora td.dir { white-space: nowrap; } #lora td.dir.tx { color: var(--accent-ink); } #lora td.dir.rx { color: var(--carrier); }
 #lora td .hex { font-size: .74rem; }
 #lora form { margin-top: .9rem; display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
@@ -327,22 +340,6 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
     <div class="tl-legend"><span><i class="w"></i>Ruf ausgelöst</span><span class="only-marks"><i class="a"></i>Teilnehmer erkannt</span><span class="only-bins"><i class="c"></i>Erkennungen je Intervall</span><span class="only-marks"><i class="h"></i>anderes Rufzeichen, je Rufzeichen eine Farbe</span><span><i class="b"></i>Träger (Rauschsperre offen)</span><span><i class="l"></i>Audiopegel, Spitze, −60 bis 0 dB: grün, um −15 dB gelb, darüber rot</span><span id="tl-count"></span></div>
   </section>
 
-  <section id="lora">
-    <h2>CSS-Sender <small id="lora-state"></small><button type="button" id="lora-settings">Einstellungen</button></h2>
-    <p>Sendet zu jeder Minute den Beacon, dahinter die Rufe und den Broadcast, zusätzlich zur App. Zwischen den Frames hört der Funkchip mit.</p>
-    <div class="warn" id="lora-warn" hidden></div>
-    <div class="empty" id="lora-off">Der CSS-Sender ist ausgeschaltet. Einschalten unter Einstellungen, Reiter „CSS-Sender“.</div>
-    <div id="lora-on" hidden>
-      <div class="cols">
-        <h3>Funk</h3><h3>Takt und Sendezeit</h3><h3>Zähler und Empfang</h3>
-        <dl class="facts" id="lora-radio"></dl><dl class="facts" id="lora-clock"></dl><dl class="facts" id="lora-counts"></dl>
-      </div>
-      <div class="scroll" id="lora-log"><table><thead><tr><th>Zeit</th><th></th><th>Frame</th><th>Inhalt</th><th class="num">Bytes</th><th class="num">Dauer</th><th class="num">Pegel</th></tr></thead><tbody></tbody></table>
-      <div class="empty">Noch kein Frame gesendet oder empfangen.</div></div>
-      <form id="lora-test"><input id="lora-target" maxlength="9" placeholder="Rufzeichen" aria-label="Rufzeichen für den Testruf über den CSS-Sender" autocomplete="off"><button>Testruf per Funk senden</button><span id="lora-note" role="status"></span></form>
-    </div>
-  </section>
-
   <section id="calls">
     <h2>Rufe <small id="n-calls"></small><button type="button" class="clear" data-list="calls" data-ask="Alle Rufe löschen? Sie verschwinden aus „Zuletzt gerufen“ und als einzelne Marken aus der Zeitleiste; die Anzahlen je Stunde bleiben. Rufe, die schon an die Apps gegangen sind, bleiben dort.">Löschen</button></h2>
     <p>Zwei Rufzeichen innerhalb von 20 s, eines davon ein Teilnehmer. Die Zuordnung ist eine Schätzung, kein sicherer Ruf. Aufbewahrt für <span class="keep-days">7 Tage</span>.</p>
@@ -377,6 +374,27 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
     <div id="sub-more" class="more" role="status"></div>
     <div class="legend" aria-label="Legende"><span><i class="reach online"></i>App verbunden</span><span><i class="reach push"></i>nur per Push erreichbar</span><span><i class="reach offline"></i>App nicht verbunden</span><span><b class="tag">App</b>über die App registriert</span></div>
     <form id="sim" hidden style="margin-top:1.1rem"><input id="simcall" maxlength="9" placeholder="Test-Rufzeichen" aria-label="Test-Erkennung einspeisen" autocomplete="off"><button>Test einspeisen</button></form>
+  </section>
+  <section id="lora">
+    <h2>CSS-Sender <small id="lora-state"></small><button type="button" id="lora-settings">Einstellungen</button></h2>
+    <p>Sendet zu jeder Minute den Beacon, dahinter die Rufe und den Broadcast, zusätzlich zur App. Zwischen den Frames hört der Funkchip mit.</p>
+    <div class="warn" id="lora-warn" hidden></div>
+    <div class="empty" id="lora-off">Der CSS-Sender ist ausgeschaltet. Einschalten unter Einstellungen, Reiter „CSS-Sender“.</div>
+    <div id="lora-on" hidden>
+      <div class="cols">
+        <h3>Funk</h3><h3>Takt und Sendezeit</h3><h3>Zähler und Empfang</h3>
+        <dl class="facts" id="lora-radio"></dl><dl class="facts" id="lora-clock"></dl><dl class="facts" id="lora-counts"></dl>
+      </div>
+      <div class="graphs">
+        <figure><figcaption>Diese Minute <span id="lg-now"></span></figcaption><svg id="lg-minute" viewBox="0 0 400 100" role="img" aria-label="Die laufende Minute mit dem eigenen Zeitschlitz und den gesendeten Frames"></svg></figure>
+        <figure><figcaption>Sendezeit je Minute <span id="lg-air"></span></figcaption><svg id="lg-airtime" viewBox="0 0 400 100" role="img" aria-label="Sendezeit je Minute nach Art des Frames"></svg></figure>
+        <figure><figcaption>Rauschpegel <span id="lg-noise-now"></span></figcaption><svg id="lg-noise" viewBox="0 0 400 100" role="img" aria-label="Rauschpegel auf der Frequenz"></svg></figure>
+      </div>
+      <div class="tl-legend"><span><i style="background:var(--tl-count)"></i>Beacon</span><span><i style="background:var(--accent)"></i>Ruf</span><span><i style="background:var(--violet)"></i>Broadcast</span><span><i style="background:var(--carrier)"></i>Rauschpegel</span><span><i style="background:var(--ok)"></i>Sendezeit gegen die Grenze</span></div>
+      <div class="scroll" id="lora-log"><table><thead><tr><th>Zeit</th><th></th><th>Frame</th><th>Inhalt</th><th class="num">Bytes</th><th class="num">Dauer</th><th class="num">Pegel</th></tr></thead><tbody></tbody></table>
+      <div class="empty">Noch kein Frame gesendet oder empfangen.</div></div>
+      <form id="lora-test"><input id="lora-target" maxlength="9" placeholder="Rufzeichen" aria-label="Rufzeichen für den Testruf über den CSS-Sender" autocomplete="off"><button>Testruf per Funk senden</button><span id="lora-note" role="status"></span></form>
+    </div>
   </section>
 </main>
 <dialog id="settings" aria-labelledby="settings-title">
@@ -926,6 +944,46 @@ const msText = s => Math.round(s * 1000) + " ms";
 const KIND = {beacon: "Beacon", call: "Ruf", broadcast: "Broadcast", ota_start: "Firmware-Start", ota_data: "Firmware-Daten", unknown: "unbekannt"};
 const CHIP_MODE = {standby: "bereit", "standby (xosc)": "bereit", synthesiser: "Synthesizer", receiving: "hört mit", transmitting: "sendet"};
 let loraKey = "", loraFrames = "";
+const svgEl = (tag, attrs, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+// The minute as a strip of 16 slots: the station's own slot, the frames it sent in this minute and where the clock is
+function loraMinute(l, now) {
+  const g = $("#lg-minute"), W = 400, x = s => 6 + s / 60 * (W - 12), start = Math.floor(now / 60) * 60, c = l.settings, parts = [];
+  for (let i = 0; i < 16; i++) parts.push(svgEl("rect", {x: x(i * 3.75), y: 18, width: x(3.75) - x(0), height: 56, class: i === c.slot ? "own" : "slot"}));
+  for (const [sec, label] of [[0, "0 s"], [15, "15"], [30, "30"], [45, "45"]]) parts.push(svgEl("text", {x: x(sec) + 2, y: 90}, label));
+  parts.push(svgEl("text", {x: x(c.slot * 3.75) + (c.slot > 12 ? -34 : 2), y: 12}, "Schlitz " + c.slot));
+  for (const f of l.frames) if (f.ts >= start && f.ts < start + 60) {
+    const r = svgEl("rect", {x: x(f.ts - start), y: f.dir === "tx" ? 24 : 52, width: Math.max(1.5, x(f.airtime) - x(0)), height: f.dir === "tx" ? 44 : 16, class: f.dir === "tx" ? f.kind : "rx"});
+    r.append(svgEl("title", {}, clock(f.ts) + " · " + (f.dir === "tx" ? "gesendet" : "empfangen") + " · " + (KIND[f.kind] || f.kind) + (f.text ? " · " + f.text : ""))); parts.push(r); }
+  parts.push(svgEl("line", {x1: x(now - start), x2: x(now - start), y1: 12, y2: 80, class: "now"}));
+  g.replaceChildren(...parts); $("#lg-now").textContent = "16 Zeitschlitze · Sekunde " + Math.floor(now - start);
+}
+// Airtime of each minute, stacked by kind of frame; under it the hour's airtime against the limit that is set
+function loraAirtime(l) {
+  const g = $("#lg-airtime"), W = 400, top = 8, base = 64, m = l.minutes, parts = [], max = Math.max(200, ...m.map(r => r[1] + r[2] + r[3])), w = (W - 12) / m.length;
+  parts.push(svgEl("line", {x1: 6, x2: W - 6, y1: top, y2: top, class: "grid"}), svgEl("text", {x: 8, y: top + 10}, Math.round(max) + " ms"));
+  m.forEach((r, i) => { let y = base; for (const [k, cls] of [[1, "beacon"], [2, "call"], [3, "broadcast"]]) if (r[k]) { const h = r[k] / max * (base - top); y -= h;
+    const b = svgEl("rect", {x: 6 + i * w + 1, y, width: Math.max(1, w - 2), height: h, class: cls}); b.append(svgEl("title", {}, clock(r[0]).slice(0, 5) + " · " + KIND[cls] + " " + r[k] + " ms")); parts.push(b); } });
+  const share = Math.min(1, l.duty / l.settings.duty_limit);
+  parts.push(svgEl("rect", {x: 6, y: 72, width: W - 12, height: 7, rx: 3.5, class: "track"}), svgEl("rect", {x: 6, y: 72, width: Math.max(share ? 3 : 0, share * (W - 12)), height: 7, rx: 3.5, class: "used" + (share >= 1 ? " full" : share > .8 ? " near" : "")}),
+    svgEl("text", {x: 6, y: 93}, String(l.duty).replace(".", ",") + " % der Stunde, Grenze " + String(l.settings.duty_limit).replace(".", ",") + " %"));
+  g.replaceChildren(...parts); $("#lg-air").textContent = String(l.airtime_hour).replace(".", ",") + " s in 60 min · letzte 30 min";
+}
+function loraNoise(l, now) {
+  const g = $("#lg-noise"), W = 400, top = 10, base = 78, n = l.noise_log, parts = [];
+  $("#lg-noise-now").textContent = l.noise === null ? "" : String(l.noise).replace(".", ",") + " dBm";
+  if (n.length < 2) { g.replaceChildren(svgEl("text", {x: W / 2, y: 54, "text-anchor": "middle"}, l.settings.listen ? "Noch zu wenig Messwerte" : "Mithören ist aus")); return; }
+  const lo = Math.floor(Math.min(...n.map(v => v[1])) / 5) * 5 - 5, hi = Math.max(lo + 15, Math.ceil(Math.max(...n.map(v => v[1])) / 5) * 5 + 5);
+  const x = ts => 6 + (1 - (now - ts) / 1800) * (W - 12), y = db => base - (db - lo) / (hi - lo) * (base - top);
+  const pts = n.filter(v => now - v[0] <= 1800).map(v => x(v[0]).toFixed(1) + "," + y(v[1]).toFixed(1));
+  if (pts.length < 2) { g.replaceChildren(); return; }
+  parts.push(svgEl("line", {x1: 6, x2: W - 6, y1: top, y2: top, class: "grid"}), svgEl("line", {x1: 6, x2: W - 6, y1: base, y2: base, class: "grid"}),
+    svgEl("polygon", {points: pts[0].split(",")[0] + "," + base + " " + pts.join(" ") + " " + pts[pts.length - 1].split(",")[0] + "," + base, class: "noise-area"}),
+    svgEl("polyline", {points: pts.join(" "), class: "noise"}), svgEl("text", {x: 8, y: top + 10}, hi + " dBm"), svgEl("text", {x: 8, y: base - 3}, lo + " dBm"),
+    svgEl("text", {x: 6, y: 93}, "vor 30 min"), svgEl("text", {x: W - 6, y: 93, "text-anchor": "end"}, "jetzt"));
+  for (const f of l.frames) if (f.dir === "rx" && now - f.ts <= 1800) { const d = svgEl("circle", {cx: x(f.ts), cy: Math.max(top, y(Math.min(hi, f.rssi))), r: 2.5, class: "rx"}); d.append(svgEl("title", {}, clock(f.ts) + " · empfangen mit " + f.rssi + " dBm")); parts.push(d); }
+  g.replaceChildren(...parts);
+}
+setInterval(() => { if (state && state.lora.settings.enabled) loraMinute(state.lora, Date.now() / 1000 + skew); }, 1000);
 function loraPanel(l, now) {
   const c = l.settings, on = c.enabled, ready = l.state === "ready";
   $("#p-lora").hidden = !on;
@@ -965,6 +1023,7 @@ function loraPanel(l, now) {
     ["Rauschpegel", l.noise === null ? (c.listen ? "–" : "Mithören ist aus") : String(l.noise).replace(".", ",") + " dBm"],
     ["Fehler des Chips", l.device_errors ? "0x" + l.device_errors.toString(16).padStart(4, "0") : "keine", l.device_errors ? "bad" : ""],
     ["In Betrieb seit", l.since ? stamp(l.since) : "–"]]);
+  loraMinute(l, now); loraAirtime(l); loraNoise(l, now);
   const key = l.frames.length + "/" + (l.frames[0] ? l.frames[0].ts : 0);
   if (key !== loraFrames) { loraFrames = key;
     rows("#lora-log", l.frames, f => { const tx = f.dir === "tx", what = el("td"), dir = el("td", "dir " + f.dir, tx ? "↑ gesendet" : "↓ empfangen");

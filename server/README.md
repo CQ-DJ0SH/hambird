@@ -119,6 +119,7 @@ HamBird's own, not LoRaWAN or a mesh protocol, and the code keeps the chip's wor
 
 The dashboard has a section for it: chip and state, frequency and modulation, the next and the last beacon and
 how exactly it started, airtime of the last hour against the limit that is set, counters, the calls that wait,
+three graphs (the running minute with its 16 slots, airtime per minute by kind of frame, the noise level of half an hour),
 and the last 60 frames sent and received with their bytes. A test call can be put on the air from there.
 
 Everything is set under Settings, tab "CSS-Sender": on and off, sending, beacon, listening, frequency, power,
