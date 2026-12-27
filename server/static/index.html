@@ -65,7 +65,7 @@ main { max-width: 1320px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 
 /* one colour per tile: calls orange, stations blue, last recognition green, uptime violet */
 .tile:nth-child(2) .ico { --c: var(--tl-count); } .tile:nth-child(3) .ico { --c: var(--ok); } .tile:nth-child(4) .ico { --c: var(--violet); }
 .tile:nth-child(1) .ico { --c: var(--accent); }
-.tile .ico { color: #fff; background: var(--c, var(--slate)); }       /* a filled disc with a white sign */
+.tile .ico { color: var(--c, var(--slate)); background: color-mix(in srgb, var(--c, var(--slate)) 18%, transparent); }       /* the sign in its colour on a pale disc of it */
 .tile b { display: block; font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; letter-spacing: -.01em; }
 .tile span { color: var(--muted); font-size: .84rem; }
 section { padding: 1.05rem 1.2rem 1.2rem; min-width: 0; }
