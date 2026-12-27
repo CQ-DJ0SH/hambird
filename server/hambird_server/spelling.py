@@ -10,6 +10,7 @@ The tables and the method are those of tmv71-remote, so both sources behave alik
 from __future__ import annotations
 
 import json
+import math
 import re
 
 # Where the small German model lacks the canonical spelling, a word of its vocabulary that sounds
@@ -101,19 +102,42 @@ def _calls_of(hyp: dict, reg: Region, min_conf: float) -> list[tuple[str, float]
     return out
 
 
+def _shares(alts: list) -> list[float] | None:
+    """How likely each alternative is, as shares that add up to 1, or None without scores.
+
+    With alternatives switched on the speech model gives no confidence per word, only a score per
+    alternative on a logarithmic scale. The shares these scores stand for match what the model
+    reports per word without alternatives."""
+    scores = [a.get("confidence") for a in alts]
+    if not all(isinstance(x, (int, float)) for x in scores):
+        return None
+    top = max(scores)
+    weights = [math.exp(x - top) for x in scores]
+    total = sum(weights)
+    return [w / total for w in weights]
+
+
 def calls_in(result: dict, reg: Region, min_conf: float = 0.55, is_listed=None) -> list[tuple[str, float]]:
     """Every call sign of one utterance in the order spoken, from what the speech model returned.
     They come from a single hypothesis, so that the order is the spoken one: the one with the most
-    call signs of the register (`is_listed`), then the most call signs, then the more likely one."""
+    call signs of the register (`is_listed`), then the most call signs, then the more likely one.
+
+    The confidence of a call sign is the share of the alternatives that read it, weighted by how
+    likely each is: 1.0 when all agree, less when some heard another call sign or none. `min_conf`
+    only applies to the confidence per word, which the model gives without alternatives."""
+    alts = result.get("alternatives") or [result]
+    read = [_calls_of(alt, reg, min_conf) for alt in alts]
     best, best_key = [], None
-    for rank, alt in enumerate(result.get("alternatives") or [result]):
-        calls = _calls_of(alt, reg, min_conf)
+    for rank, calls in enumerate(read):
         if not calls:
             continue
         key = (sum(1 for c, _ in calls if is_listed and is_listed(c)), len(calls), -rank)
         if best_key is None or key > best_key:
             best, best_key = calls, key
-    return best
+    shares = _shares(alts)
+    if shares is None:
+        return best
+    return [(call, sum(share for share, calls in zip(shares, read) if any(c == call for c, _ in calls))) for call, _ in best]
 
 
 def correct(call: str, listed) -> str:

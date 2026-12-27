@@ -38,6 +38,23 @@ class Spelling(unittest.TestCase):
         self.assertEqual([c for c, _ in spelling.calls_in(twice, self.de)], ["DN6YI"])
         self.assertEqual([c for c, _ in spelling.calls_in(words("delta lima eins x ray alpha"), self.de)], ["DL1XA"])
 
+    def test_confidence_is_the_share_of_the_alternatives_that_read_the_call_sign(self):
+        # scores as the speech model gave them for a noisy "DJ0SH": two alternatives heard "neun"
+        scores = [(124.04, "delta julia neun sierra hotel"), (123.33, "delta julia null sierra hotel"),
+                  (122.2, "delta julius neun sierra hotel"), (121.5, "delta julius null sierra hotel")]
+        alts = [dict(words(text), confidence=score) for score, text in scores]
+        got = spelling.calls_in({"alternatives": alts}, self.de, is_listed=lambda c: c == "DJ0SH")
+        self.assertEqual([c for c, _ in got], ["DJ0SH"])
+        self.assertAlmostEqual(got[0][1], 0.33, places=2)
+        agreed = spelling.calls_in({"alternatives": [dict(a, result=alts[1]["result"]) for a in alts]}, self.de)
+        self.assertAlmostEqual(agreed[0][1], 1.0)
+
+    def test_without_scores_the_confidence_per_word_stays(self):
+        heard = words("delta julia null sierra hotel")
+        for w in heard["result"]:
+            w["conf"] = 0.8
+        self.assertAlmostEqual(spelling.calls_in(heard, self.de)[0][1], 0.8)
+
     def test_plain_speech_and_unassigned_blocks_are_no_call_signs(self):
         self.assertEqual(spelling.calls_in(words("[unk] [unk] hotel"), self.de), [])
         self.assertEqual(spelling.calls_in(words("delta echo eins alpha bravo"), self.de), [])      # DE1AB: no such block
