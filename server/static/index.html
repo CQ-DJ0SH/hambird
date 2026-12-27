@@ -144,7 +144,8 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #lora svg .noise { fill: none; stroke: var(--carrier); stroke-width: 1.6; stroke-linejoin: round; } #lora svg .noise-area { fill: color-mix(in srgb, var(--carrier) 18%, transparent); }
 #lora svg .rx { fill: var(--carrier); } #lora svg .track { fill: var(--chip); } #lora svg .used { fill: var(--ok); } #lora svg .used.near { fill: var(--warn); } #lora svg .used.full { fill: var(--bad); }
 #lora .tl-legend { margin: 0 0 .8rem; }
-@media (max-width: 900px) { #lora .graphs { grid-template-columns: 1fr; } }
+#lora.nolisten .rxonly { display: none; } #lora.nolisten .graphs { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 900px) { #lora .graphs, #lora.nolisten .graphs { grid-template-columns: 1fr; } }
 #lora td.dir { white-space: nowrap; } #lora td.dir.tx { color: var(--accent-ink); } #lora td.dir.rx { color: var(--carrier); }
 #lora td .hex { font-size: .74rem; }
 #lora form { margin-top: .9rem; display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
@@ -379,21 +380,21 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
   </section>
   <section id="lora">
     <h2>CSS transmitter <small id="lora-state"></small><button type="button" id="lora-settings">Settings</button></h2>
-    <p>Transmits the beacon every minute, followed by the calls and the broadcast, in addition to the app. Between the frames the radio chip listens.</p>
+    <p>Transmits the beacon every minute, followed by the calls and the broadcast, in addition to the app.<span class="rxonly"> Between the frames the radio chip listens.</span></p>
     <div class="warn" id="lora-warn" hidden></div>
     <div class="empty" id="lora-off">The CSS transmitter is switched off. Switch it on under Settings, tab “CSS transmitter”.</div>
     <div id="lora-on" hidden>
       <div class="cols">
-        <h3>Radio</h3><h3>Timing and airtime</h3><h3>Counters and reception</h3>
+        <h3>Radio</h3><h3>Timing and airtime</h3><h3 id="lora-counts-title">Counters and reception</h3>
         <dl class="facts" id="lora-radio"></dl><dl class="facts" id="lora-clock"></dl><dl class="facts" id="lora-counts"></dl>
       </div>
       <div class="graphs">
         <figure><figcaption>This minute <span id="lg-now"></span></figcaption><svg id="lg-minute" viewBox="0 0 400 100" role="img" aria-label="The running minute with the station's own time slot and the frames sent"></svg></figure>
         <figure><figcaption>Airtime per minute <span id="lg-air"></span></figcaption><svg id="lg-airtime" viewBox="0 0 400 100" role="img" aria-label="Airtime per minute by kind of frame"></svg></figure>
-        <figure><figcaption>Noise level <span id="lg-noise-now"></span></figcaption><svg id="lg-noise" viewBox="0 0 400 100" role="img" aria-label="Noise level on the frequency"></svg></figure>
+        <figure class="rxonly"><figcaption>Noise level <span id="lg-noise-now"></span></figcaption><svg id="lg-noise" viewBox="0 0 400 100" role="img" aria-label="Noise level on the frequency"></svg></figure>
       </div>
-      <div class="tl-legend"><span><i style="background:var(--tl-count)"></i>Beacon</span><span><i style="background:var(--accent)"></i>Call</span><span><i style="background:var(--violet)"></i>Broadcast</span><span><i style="background:var(--carrier)"></i>Noise level</span><span><i style="background:var(--ok)"></i>Airtime against the limit</span></div>
-      <div class="scroll" id="lora-log"><table><thead><tr><th>Time</th><th></th><th>Frame</th><th>Content</th><th class="num">Bytes</th><th class="num">Duration</th><th class="num">Level</th></tr></thead><tbody></tbody></table>
+      <div class="tl-legend"><span><i style="background:var(--tl-count)"></i>Beacon</span><span><i style="background:var(--accent)"></i>Call</span><span><i style="background:var(--violet)"></i>Broadcast</span><span class="rxonly"><i style="background:var(--carrier)"></i>Noise level</span><span><i style="background:var(--ok)"></i>Airtime against the limit</span></div>
+      <div class="scroll" id="lora-log"><table><thead><tr><th>Time</th><th></th><th>Frame</th><th>Content</th><th class="num">Bytes</th><th class="num">Duration</th><th class="num rxonly">Level</th></tr></thead><tbody></tbody></table>
       <div class="empty">No frame sent or received yet.</div></div>
       <form id="lora-test"><input id="lora-target" maxlength="9" placeholder="Call sign" aria-label="Call sign for the test call through the CSS transmitter" autocomplete="off"><button>Send test call over the air</button><span id="lora-note" role="status"></span></form>
     </div>
@@ -445,7 +446,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
       <label class="check"><input type="checkbox" id="lo-enabled"> <span>Switch on the CSS transmitter</span></label>
       <label class="check"><input type="checkbox" id="lo-transmit"> <span>Transmit <small>(off: listen only)</small></span></label>
       <label class="check"><input type="checkbox" id="lo-beacon"> <span>Beacon every minute <small>(without the beacon no call goes out either: receivers listen only after it)</small></span></label>
-      <label class="check"><input type="checkbox" id="lo-listen"> <span>Listen between the frames <small>(shows other stations' frames and the noise level)</small></span></label>
+      <label class="check"><input type="checkbox" id="lo-listen"> <span>Listen between the frames <small>(shows other stations' frames and the noise level; not needed for transmitting)</small></span></label>
       <h3>Radio</h3>
       <label for="lo-frequency">Frequency (MHz)</label><input id="lo-frequency" inputmode="decimal" maxlength="9" autocomplete="off">
       <label for="lo-power">Power at the chip (dBm)</label><input id="lo-power" type="number" min="-9" max="22" step="1">
@@ -567,8 +568,8 @@ const DE = {
   "Not a valid call sign (A–Z, 0–9, at most 9 characters).": "Kein gültiges Rufzeichen (A–Z, 0–9, höchstens 9 Zeichen).",
   // CSS transmitter: the section on the dashboard
   "CSS transmitter": "CSS-Sender",
-  "Transmits the beacon every minute, followed by the calls and the broadcast, in addition to the app. Between the frames the radio chip listens.":
-    "Sendet zu jeder Minute den Beacon, dahinter die Rufe und den Broadcast, zusätzlich zur App. Zwischen den Frames hört der Funkchip mit.",
+  "Transmits the beacon every minute, followed by the calls and the broadcast, in addition to the app.": "Sendet zu jeder Minute den Beacon, dahinter die Rufe und den Broadcast, zusätzlich zur App.",
+  "Between the frames the radio chip listens.": "Zwischen den Frames hört der Funkchip mit.", "Counters": "Zähler",
   "The CSS transmitter is switched off. Switch it on under Settings, tab “CSS transmitter”.":
     "Der CSS-Sender ist ausgeschaltet. Einschalten unter Einstellungen, Reiter „CSS-Sender“.",
   "Radio": "Funk", "Timing and airtime": "Takt und Sendezeit", "Counters and reception": "Zähler und Empfang", "This minute": "Diese Minute",
@@ -639,7 +640,7 @@ const DE = {
   "Switch on the CSS transmitter": "CSS-Sender einschalten", "Transmit": "Senden", "(off: listen only)": "(aus: nur mithören)", "Beacon every minute": "Beacon jede Minute",
   "(without the beacon no call goes out either: receivers listen only after it)":
     "(ohne Beacon geht auch kein Ruf hinaus: Empfänger hören nur dahinter)",
-  "Listen between the frames": "Zwischen den Frames mithören", "(shows other stations' frames and the noise level)": "(zeigt fremde Frames und den Rauschpegel)", "Frequency (MHz)": "Frequenz (MHz)",
+  "Listen between the frames": "Zwischen den Frames mithören", "(shows other stations' frames and the noise level; not needed for transmitting)": "(zeigt fremde Frames und den Rauschpegel; zum Senden nicht nötig)", "Frequency (MHz)": "Frequenz (MHz)",
   "Power at the chip (dBm)": "Leistung am Chip (dBm)", "Spreading factor": "Spreizfaktor", "Bandwidth": "Bandbreite", "7.8 kHz": "7,8 kHz", "10.4 kHz": "10,4 kHz", "15.6 kHz": "15,6 kHz", "20.8 kHz": "20,8 kHz",
   "31.25 kHz": "31,25 kHz", "41.7 kHz": "41,7 kHz", "62.5 kHz": "62,5 kHz", "Coding rate": "Coderate", "Preamble (symbols)": "Präambel (Symbole)", "Network ID (sync, hex)": "Netz-ID (Sync, hex)",
   "Protocol": "Protokoll", "Transmitter ID (0 to 15)": "Sender-ID (0 bis 15)", "Time slot (0 to 15)": "Zeitschlitz (0 bis 15)", "Send a call in this many minutes": "Ruf senden in so vielen Minuten",
@@ -1240,6 +1241,7 @@ function loraPanel(l, now) {
   if (on && l.skipped) notes.push(tf("The airtime limit of {0}% per hour is reached; nothing is transmitted.", num(c.duty_limit)));
   warn.hidden = !notes.length; warn.replaceChildren(...notes.map(n => el("div", "", n)));
   if (!on) return;
+  $("#lora").classList.toggle("nolisten", !c.listen); $("#lora-counts-title").textContent = t(c.listen ? "Counters and reception" : "Counters");
   const mw = Math.pow(10, c.power / 10), a = l.airtimes, left = l.next - now;
   facts($("#lora-radio"), [
     [t("Radio chip"), l.chip || "–"], [t("State"), ready ? t(CHIP_MODE[l.mode]) || l.mode || "–" : t(l.state === "error" ? "error" : "starting"), l.state === "error" ? "bad" : ""],
@@ -1260,8 +1262,8 @@ function loraPanel(l, now) {
     ["Broadcast", c.broadcast_min ? tf("every {0} min if somebody was heard", c.broadcast_min) : t("off")]]);
   facts($("#lora-counts"), [
     [t("Beacons sent"), String(l.counts.beacon)], [t("Calls sent"), String(l.counts.call)], [t("Broadcasts sent"), String(l.counts.broadcast)],
-    [t("Frames received"), String(l.counts.rx)], [t("Received with errors"), String(l.counts.rx_bad)],
-    [t("Noise level"), l.noise === null ? (c.listen ? "–" : t("Listening is off")) : num(l.noise) + " dBm"],
+    ...(c.listen ? [[t("Frames received"), String(l.counts.rx)], [t("Received with errors"), String(l.counts.rx_bad)],
+    [t("Noise level"), l.noise === null ? "–" : num(l.noise) + " dBm"]] : []),
     [t("Chip errors"), l.device_errors ? "0x" + l.device_errors.toString(16).padStart(4, "0") : t("none"), l.device_errors ? "bad" : ""],
     [t("In operation since"), l.since ? stamp(l.since) : "–"]]);
   loraMinute(l, now); loraAirtime(l); loraNoise(l, now);
@@ -1271,7 +1273,7 @@ function loraPanel(l, now) {
       what.append(el("div", "", frameText(f)), el("div", "hex", f.hex));
       const time = el("td", "", clock(f.ts)), kind = t(KIND[f.kind]) || f.kind; time.title = new Date(f.ts * 1000).toLocaleString(LOCALE());
       return row([time, dir, f.sender === undefined ? kind : tf("{0} · transmitter {1}, slot {2}", kind, f.sender, f.slot), what, el("td", "num", f.bytes), el("td", "num", msText(f.airtime)),
-                  el("td", "num", tx ? "" : num(f.rssi) + " dBm · " + num(f.snr) + " dB")]); }); }
+                  el("td", "num rxonly", tx ? "" : num(f.rssi) + " dBm · " + num(f.snr) + " dB")]); }); }
   // the form follows the server unless somebody is typing in it
   const formKey = JSON.stringify(c);
   if (formKey !== loraKey && !$("#lora-form").contains(document.activeElement)) { loraKey = formKey; loraFill(c); }

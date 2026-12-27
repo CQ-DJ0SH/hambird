@@ -126,8 +126,9 @@ HamBird's own, not LoRaWAN or a mesh protocol, and the code keeps the chip's wor
 - **Calls** right behind the beacon, repeated in the following minutes (three by default), because a receiver
   cannot acknowledge.
 - **Broadcast** with the stations heard last, every ten minutes by default.
-- In between the chip **listens**: frames of other transmitters are shown with level and signal-to-noise
-  ratio, and the noise level of the channel is measured.
+- **Listening** between the frames can be switched on: frames of other transmitters are then shown with level
+  and signal-to-noise ratio, and the noise level of the channel is measured. It is off by default, because
+  transmitting does not need it, and the dashboard then leaves out everything about reception.
 
 The dashboard has a section for it: chip and state, frequency and modulation, the next and the last beacon and
 how exactly it started, airtime of the last hour against the limit that is set, counters, the calls that wait,

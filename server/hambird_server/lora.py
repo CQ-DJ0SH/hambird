@@ -19,7 +19,7 @@ log = logging.getLogger("hambird.lora")
 
 # What the protocol on hambird.de names: SF9, 125 kHz, CR 4/5, 8 preamble symbols, net ID 0x2B. Its frequency is
 # 434.900 MHz; the value here is the one for tests with an 868 MHz board, inside 869.40 to 869.65 MHz.
-DEFAULTS = {"enabled": False, "transmit": True, "listen": True, "frequency": 869525000, "sf": 9, "bw": 125000, "cr": 5,
+DEFAULTS = {"enabled": False, "transmit": True, "listen": False, "frequency": 869525000, "sf": 9, "bw": 125000, "cr": 5,
             "preamble": 8, "net_id": 0x2B, "power": 14, "sender": 1, "slot": 0, "beacon": True, "call_repeats": 3,
             "broadcast_min": 10, "duty_limit": 10.0, **DEFAULT_PINS}
 PROTOCOL_FREQUENCY = 434900000
@@ -137,6 +137,7 @@ class Lora:
         self.shutdown()
         self.settings = check(settings)
         self.status = self._fresh()
+        self.noise_log.clear()
         if self.settings["enabled"]:
             self.status["state"] = "starting"
             self.stop = threading.Event()
