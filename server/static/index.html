@@ -11,7 +11,7 @@
   --chip: #e1e4e6; --ok: #23915a; --bad: #c8102e; --warn: #d98a00; --bar: #d3d7da; --shadow: 0 1px 2px rgba(20,30,50,.06), 0 6px 18px rgba(20,30,50,.07);
   --flash: #fff1de; --input: #ffffff;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --tl-l: 42%; --tl-text: 34%; --tl-count: #3f7fc4; --lv-low: #2fa866; --lv-mid: #e0b020; --lv-high: #e0483e;
+  --tl-l: 42%; --tl-text: 34%; --tl-count: #3f7fc4; --violet: #8a5bc7; --lv-low: #2fa866; --lv-mid: #e0b020; --lv-high: #e0483e;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace;
   color-scheme: light;
 }
@@ -19,7 +19,7 @@
   --bg: #121416; --panel: #1b1e21; --panel-2: #23272b; --ink: #e8edf3; --ink-2: #b9c3cf; --muted: #8e969e; --rule: #30353a;
   --slate: #aab3bc; --slate-deep: #cfd5da; --btn: #2f353b; --head-1: #0d0e10; --head-2: #2f353b; --head-ink: #ffffff; --head-sub: #c2c8cd; --head-chip: rgba(255,255,255,.11); --head-chip-hover: rgba(255,255,255,.2); --head-rule: rgba(255,255,255,.14); --head-shadow: rgba(0,0,0,.18); --accent: #f59a3c; --accent-ink: #f7b267;
   --chip: #2c3237; --ok: #4fd08c; --bad: #ff6f7d; --warn: #f2b23d; --bar: #3a4148; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 22px rgba(0,0,0,.28);
-  --flash: #3a2a14; --input: #16181b; --tl-l: 62%; --tl-text: 72%; --tl-count: #6aa9ea;
+  --flash: #3a2a14; --input: #16181b; --tl-l: 62%; --tl-text: 72%; --tl-count: #6aa9ea; --violet: #b592ee;
   color-scheme: dark;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -62,6 +62,10 @@ main { max-width: 1320px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 
 .ico svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ico.hot { color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .tile .ico { position: absolute; left: 1.05rem; top: 50%; transform: translateY(-50%); }
+/* one colour per tile: calls orange, stations blue, last recognition green, uptime violet */
+.tile:nth-child(2) .ico { --c: var(--tl-count); } .tile:nth-child(3) .ico { --c: var(--ok); } .tile:nth-child(4) .ico { --c: var(--violet); }
+.tile:nth-child(1) .ico { --c: var(--accent); }
+.tile .ico { color: #fff; background: var(--c, var(--slate)); }       /* a filled disc with a white sign */
 .tile b { display: block; font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; letter-spacing: -.01em; }
 .tile span { color: var(--muted); font-size: .84rem; }
 section { padding: 1.05rem 1.2rem 1.2rem; min-width: 0; }
@@ -71,6 +75,12 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #timeline { grid-column: 1 / -1; }
 #timeline h2 { flex-wrap: wrap; }
 #timeline h2 .nav { margin-left: auto; display: inline-flex; gap: .3rem; }
+.tl-row { display: flex; align-items: flex-start; gap: .4rem; margin-top: .5rem; }
+.tl-row .tl { flex: 1; min-width: 0; margin-top: 0; }
+.tl-row > button { flex: none; width: 24px; height: 152px; padding: 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel-2); color: var(--muted); display: grid; place-items: center; }   /* as high as the lanes */
+.tl-row > button svg { width: 12px; height: 16px; fill: currentColor; }
+.tl-row > button:hover:not(:disabled) { color: var(--ink); border-color: var(--muted); }
+.tl-row > button:disabled { opacity: .35; cursor: default; }
 #timeline h2 .ranges { display: inline-flex; gap: .3rem; margin-left: .5rem; }
 #timeline h2 button:disabled { opacity: .4; cursor: default; }
 #timeline h2 button { border: 1px solid var(--rule); background: var(--panel-2); color: var(--muted); border-radius: 999px; padding: .12rem .7rem; font-size: .78rem; letter-spacing: 0; text-transform: none; font-weight: 500; }
@@ -105,7 +115,7 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 .tl .marks i:hover { outline: 2px solid var(--ink); z-index: 2; }
 .tl-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin-top: .35rem; font-size: .8rem; color: var(--muted); }
 .tl-legend i { display: inline-block; width: 4px; height: 12px; border-radius: 2px; margin-right: .4rem; vertical-align: -1px; background: var(--slate); }
-.tl:not(.bins) ~ .tl-legend .only-bins, .tl.bins ~ .tl-legend .only-marks { display: none; }
+.tl-row:not(.bins) ~ .tl-legend .only-bins, .tl-row.bins ~ .tl-legend .only-marks { display: none; }
 .tl-legend i.b { width: 9px; height: 9px; vertical-align: 0; background: var(--ok, #3a9a5c); } .tl-legend i.l { width: 9px; height: 9px; vertical-align: 0; background: linear-gradient(to top, var(--lv-low) 40%, var(--lv-mid) 75%, var(--lv-high)); }
 .tl-legend i.c { background: var(--tl-count); } .tl-legend i.h { width: 12px; background: linear-gradient(to right, hsl(20 62% var(--tl-l)) 33%, hsl(150 62% var(--tl-l)) 33% 66%, hsl(265 62% var(--tl-l)) 66%); }
 .tl-legend i.a { background: var(--accent); } .tl-legend i.w { width: 7px; background: var(--accent); }
@@ -264,13 +274,14 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
   </div>
 
   <section id="timeline">
-    <h2>Zeitleiste <span class="nav" role="group" aria-label="Zeitleiste verschieben"><button type="button" data-pan="-1" title="Früher" aria-label="Früher">‹</button><button type="button" data-pan="1" title="Später" aria-label="Später">›</button><button type="button" data-pan="0" title="Zurück zur aktuellen Zeit">Jetzt</button></span>
+    <h2>Zeitleiste <span class="nav" role="group" aria-label="Zeitleiste verschieben"><button type="button" data-pan="0" title="Zurück zur aktuellen Zeit">Jetzt</button></span>
       <span class="ranges" role="group" aria-label="Zeitraum">
       <button type="button" data-h="1">1 h</button><button type="button" data-h="6">6 h</button><button type="button" data-h="24">24 h</button><button type="button" data-h="168">7 Tage</button><button type="button" data-h="720">30 Tage</button><button type="button" data-h="8760">12 Monate</button></span></h2>
+    <div class="tl-row"><button type="button" data-pan="-1" title="Früher" aria-label="Früher"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M10 1 2 8l8 7z"/></svg></button>
     <div class="tl" role="img" aria-label="Rufe, Erkennungen, Träger und Audiopegel im gewählten Zeitraum">
       <div class="lane l-calls"><span>Rufe</span></div><div class="lane l-feed"><span>Erkennungen</span></div><div class="lane l-busy"><span>Träger</span></div><div class="lane l-level"><span>Pegel</span></div>
       <div class="grid"></div><div class="marks"></div>
-    </div>
+    </div><button type="button" data-pan="1" title="Später" aria-label="Später"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="m2 1 8 7-8 7z"/></svg></button></div>
     <div class="tl-legend"><span><i class="w"></i>Ruf ausgelöst</span><span class="only-marks"><i class="a"></i>Teilnehmer erkannt</span><span class="only-bins"><i class="c"></i>Erkennungen je Intervall</span><span class="only-marks"><i class="h"></i>anderes Rufzeichen, je Rufzeichen eine Farbe</span><span><i class="b"></i>Träger (Rauschsperre offen)</span><span><i class="l"></i>Audiopegel, Spitze, −60 bis 0 dB: grün, um −15 dB gelb, darüber rot</span><span id="tl-count"></span></div>
   </section>
 
@@ -584,7 +595,7 @@ function tlGlide(to) {
   const step = t => { const f = Math.min(1, (t - t0) / 320); tlMoveTo(from + (to - from) * (1 - (1 - f) ** 3)); if (f < 1) tlAnim = requestAnimationFrame(step); };
   tlAnim = requestAnimationFrame(step);
 }
-for (const b of document.querySelectorAll("#timeline .nav button")) b.onclick = () => {
+for (const b of document.querySelectorAll("#timeline [data-pan]")) b.onclick = () => {
   const dir = Number(b.dataset.pan), now = Date.now() / 1000;                // half a range per step; a long way back to now is not glided
   if (dir || now - tlRight() < tlHours * 7200) tlGlide(dir ? tlRight() + dir * tlHours * 1800 : now); else { cancelAnimationFrame(tlAnim); tlMoveTo(Infinity); } };
 { const tl = $("#timeline .tl"); let grip = null;
@@ -624,8 +635,8 @@ function drawTimeline() {
   for (const [t, text] of ticks) { const f = (t - d.from) / span; if (f < .04 || f > (d.live ? .95 : .86)) continue;
     const line = el("i"), label = el("b", "", text); line.style.left = label.style.left = pos(t); grid.push(line, label); }
   const nowLabel = el("b", "now", d.live ? "jetzt" : d.hours >= 168 ? dm(d.to) : dm(d.to) + " " + hm(d.to));
-  const nav = document.querySelectorAll("#timeline .nav button"), fixed = d.oldest + span >= Date.now() / 1000;
-  nav[0].disabled = fixed || d.from <= d.oldest + 1; nav[1].disabled = nav[2].disabled = d.live; nowLabel.style.left = "100%"; grid.push(nowLabel);
+  const nav = n => $('#timeline [data-pan="' + n + '"]'), fixed = d.oldest + span >= Date.now() / 1000;
+  nav(-1).disabled = fixed || d.from <= d.oldest + 1; nav(1).disabled = nav(0).disabled = d.live; nowLabel.style.left = "100%"; grid.push(nowLabel);
   $("#timeline .grid").replaceChildren(...grid);
   const marks = []; let recs = 0, calls = 0;
   if (d.rec_bins) {                                    // weeks and months: one bar per interval
@@ -675,7 +686,7 @@ function drawTimeline() {
     $("#timeline .l-busy").title = ch.now_busy === null || ch.now_busy === undefined ? "Träger: nicht bekannt" : ch.now_busy ? "Träger: jetzt da" : "Träger: jetzt keiner";
   } else if (svg) svg.firstChild.setAttribute("d", "");
   $("#timeline .marks").replaceChildren(...marks);
-  $("#timeline .tl").classList.toggle("bins", !!d.rec_bins); tlShift();
+  $("#timeline .tl-row").classList.toggle("bins", !!d.rec_bins); tlShift();
   $("#tl-count").textContent = calls + (calls === 1 ? " Ruf, " : " Rufe, ") + recs + (recs === 1 ? " Erkennung" : " Erkennungen") + " in " + TL_NAMES[d.hours] + (d.live ? "" : " bis " + dm(d.to) + " " + hm(d.to));
 }
 // called with every state from the server: fetch again when something new was recognised
