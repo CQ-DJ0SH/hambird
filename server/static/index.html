@@ -182,6 +182,9 @@ tbody tr:hover td { background: var(--panel-2); }
 #feed td:first-child, .callcard time { white-space: nowrap; font-variant-numeric: tabular-nums; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 0; }
 .call { font-family: var(--mono); font-weight: 700; letter-spacing: .03em; }
+.avatar { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; margin-right: .55rem; vertical-align: middle; border-radius: 50%; background: hsl(var(--hue) 49% 57%);
+  color: #fff; font: 700 .68rem/1 var(--sans); font-style: normal; letter-spacing: .02em; }       /* the colour of the apps: hue, saturation .55, brightness .78 */
+td:has(> .avatar) { white-space: nowrap; }
 .sub { color: var(--accent-ink); }
 .tag { display: inline-block; margin-left: .45rem; font: 600 .66rem var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); border: 1px solid currentColor; border-radius: 4px; padding: 0 .3rem; vertical-align: 1px; }
 .dim { color: var(--muted); }
@@ -397,7 +400,11 @@ function rows(section, items, make) {
   $(section + " .empty").hidden = items.length > 0; $(section + " table").hidden = items.length === 0;
 }
 function row(cells, cls) { const tr = el("tr", cls); for (const c of cells) tr.append(c instanceof Node ? c : el("td", "", c)); return tr; }
-function callCell(call, sub, tag) { const td = el("td"); td.append(el("span", "call" + (sub ? " sub" : ""), call)); if (sub && tag) td.append(el("span", "tag", "Teilnehmer")); return td; }
+// The round field of a call sign as in the apps: the first two letters of the suffix (DO1YM: YM), in a colour of its own
+const avatarHue = call => [...call].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+function avatar(call) { const c = call.split("/")[0], m = c.match(/^.*\d(.+)$/);
+  const a = el("i", "avatar", (m ? m[1] : c).slice(0, 2)); a.style.setProperty("--hue", avatarHue(call)); a.setAttribute("aria-hidden", "true"); return a; }
+function callCell(call, sub, tag) { const td = el("td"); td.append(avatar(call), el("span", "call" + (sub ? " sub" : ""), call)); if (sub && tag) td.append(el("span", "tag", "Teilnehmer")); return td; }
 let seenCall = null;
 const MODES = ["auto", "light", "dark"], MODE_NAMES = {auto: "Automatisch", light: "Hell", dark: "Dunkel"};
 const MODE_ICONS = {      // half disc: follows the system; sun: light; moon: dark
@@ -647,7 +654,7 @@ function drawTimeline() {
     d.call_bins.forEach((c, i) => { calls += c; if (!c) return; const m = el("i", "bar callbar"); m.style.left = (i / n * 100).toFixed(3) + "%"; m.style.width = w;
       m.title = when(i) + " · " + c + (c === 1 ? " Ruf" : " Rufe"); marks.push(m); });
   } else {
-    const hue = call => [...call].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);       // the same rule as in the apps
+    const hue = avatarHue;
     for (const r of d.recs) { const m = el("i", "rec" + (subs.has(r.call) ? " sub" : "") + (r.valid ? "" : " bad")); m.style.left = pos(r.ts); m.style.setProperty("--hue", hue(r.call));
       m.title = clock(r.ts) + " · " + r.call + (r.name ? " · " + r.name : "") + (r.valid ? "" : " · nicht in der Rufzeichenliste"); marks.push(m); }
     // the call signs under their marks, the newest first, as many as fit side by side
