@@ -10,7 +10,7 @@ Settings (environment):
   HAMBIRD_AUDIO_DEVICE   ALSA device to record from (default: default)
   HAMBIRD_AUDIO_CMD      the command that delivers 16 kHz mono 16-bit samples, instead of arecord on that device
   HAMBIRD_AUDIO_SQUELCH  level in dB below which nothing is fed to the recognition (default -45, "off": always)
-  HAMBIRD_VOSK_MODEL     directory of the speech model (default: models/vosk-model-small-de-0.15)
+  HAMBIRD_VOSK_MODEL     directory of the speech model (default: models/<the model of the region>)
   HAMBIRD_ASR_REGION     de (default) or us: spelling words and shape of the call signs
   HAMBIRD_FREQUENCY      frequency the receiver is on in MHz, e.g. 439.425, to name the repeater
   HAMBIRD_CALLSIGNS  register of call signs as tmv71-remote caches it (tab separated: call, class, name, ...),
@@ -60,8 +60,19 @@ conn = {"tmv71_ws": os.environ.get("HAMBIRD_TMV71_WS", "wss://127.0.0.1:8443/ws/
         "hub_ws": os.environ.get("HAMBIRD_HUB_WS", ""), "hub_key": os.environ.get("HAMBIRD_HUB_KEY", ""),
         "source": "audio" if os.environ.get("HAMBIRD_SOURCE", "tmv71").lower() == "audio" else "tmv71",
         "audio_device": os.environ.get("HAMBIRD_AUDIO_DEVICE", "default"),
-        "frequency": os.environ.get("HAMBIRD_FREQUENCY", "").strip().replace(",", ".")}
-VOSK_MODEL = os.environ.get("HAMBIRD_VOSK_MODEL", "models/vosk-model-small-de-0.15")
+        "frequency": os.environ.get("HAMBIRD_FREQUENCY", "").strip().replace(",", "."),
+        # the country of the call signs: its register, and with the sound input its spelling words and model
+        "region": register_list.region_of(os.environ.get("HAMBIRD_ASR_REGION", "de"))}
+
+
+def vosk_model() -> str:
+    """The speech model: the one named in the environment while the region is the one it was installed for,
+    else the region's model next to it."""
+    from .spelling import region as spelling_region
+    name, given = spelling_region(conn["region"]).model, os.environ.get("HAMBIRD_VOSK_MODEL", "")
+    if given and conn["region"] == register_list.region_of(os.environ.get("HAMBIRD_ASR_REGION", "de")):
+        return given
+    return str(Path(given).parent / name) if given else "models/" + name
 DEVICE_RE = re.compile(r"^[A-Za-z0-9_:,.=-]{1,80}$")
 
 
@@ -73,7 +84,7 @@ def audio() -> bool:
 def audio_ready() -> bool:
     """Whether the stand-alone recognition is installed: the package and the speech model."""
     import importlib.util
-    return importlib.util.find_spec("vosk") is not None and Path(VOSK_MODEL).is_dir()
+    return importlib.util.find_spec("vosk") is not None and Path(vosk_model()).is_dir()
 WS_URL_RE = re.compile(r"^wss?://[A-Za-z0-9.\-\[\]:]+(/[\x21-\x7e]*)?$")
 DATA = Path(os.environ.get("HAMBIRD_DATA", "data"))
 SIMULATE = os.environ.get("HAMBIRD_SIMULATE", "0") == "1"
@@ -85,10 +96,10 @@ source = {"url": conn["tmv71_ws"], "connected": False, "since": 0.0, "asr_enable
 started = time.time()
 local_subscribers: set[str] = set()     # entered in the dashboard, kept on disk
 hub_subscribers: set[str] = set()       # registered through the app, sent by the hub
-REGISTER = Path(os.environ.get("HAMBIRD_CALLSIGNS", "/opt/tmv71-remote/models/rufzeichenliste.txt"))
+REGISTER = os.environ.get("HAMBIRD_CALLSIGNS", "")
 classes: dict[str, str] = {}            # call sign -> licence class (A, E or N), from the register
 names: dict[str, str] = {}              # call sign -> holder, from the register; see shown_name() for what leaves this machine
-names_mtime = 0.0
+names_mtime = None                       # (path, time) of the register that was read
 # full_names: whether the whole name from the register goes to the hub and so to the apps; off, only the
 # first name goes and the rest stays on this machine. The hub has no register of its own.
 settings: dict = {"full_names": False, "keep_days": KEEP_DAYS, "relays": {}}         # table from the dashboard: frequency in MHz (text) -> call sign of the repeater
@@ -123,9 +134,17 @@ def heard_over(calls: list) -> None:
 
 
 def register_file() -> Path:
-    """The register in use: the one this server loaded itself, else the cache of tmv71-remote."""
-    own = DATA / "rufzeichenliste.txt"
-    return own if own.exists() else REGISTER
+    """The register of the region in use: the one this server loaded itself, else the file named in the
+    environment, else the cache of tmv71-remote."""
+    name = register_list.SOURCES[conn["region"]][1]
+    own = DATA / name
+    return own if own.exists() else given_register()
+
+
+def given_register() -> Path:
+    if REGISTER and conn["region"] == register_list.region_of(os.environ.get("HAMBIRD_ASR_REGION", "de")):
+        return Path(REGISTER)
+    return Path("/opt/tmv71-remote/models") / register_list.SOURCES[conn["region"]][1]
 
 
 loading = {"busy": False, "error": ""}       # the register being fetched and read, see load_register
@@ -137,18 +156,21 @@ def register_status() -> dict:
         date = path.stat().st_mtime
     except OSError:
         date = 0
-    return {"count": len(names), "date": date, "own": path != REGISTER, **loading}
+    return {"count": len(names), "date": date, "own": path != given_register(), "region": conn["region"], **loading}
 
 
 async def load_register() -> None:
-    """Fetches the register from the Bundesnetzagentur and reads it, in a process of its own: it takes
-    minutes and memory, and neither should be the server's."""
+    """Fetches the register of the region (Bundesnetzagentur or FCC) and reads it, in a process of its own:
+    it takes minutes and memory, and neither should be the server's."""
     loading.update(busy=True, error="")
     publish()
+    region = conn["region"]
+    url, name = register_list.SOURCES[region][:2]
+    if region == "de":
+        url = os.environ.get("HAMBIRD_REGISTER_URL", url)
     try:
         proc = await asyncio.create_subprocess_exec(
-            sys.executable, "-m", "hambird_server.register", os.environ.get("HAMBIRD_REGISTER_URL", register_list.URL),
-            str(DATA / "rufzeichenliste.txt"), stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+            sys.executable, "-m", "hambird_server.register", url, str(DATA / name), region, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
         out, err = await asyncio.wait_for(proc.communicate(), 1800)
         if proc.returncode:
             raise RuntimeError((err.decode(errors="replace").strip().splitlines() or ["failed"])[-1])
@@ -164,9 +186,9 @@ async def load_register() -> None:
 def load_names() -> None:
     """Reads the names from the register, again when the file changes. Without the file there are no names."""
     global names_mtime
+    path = register_file()
     try:
-        path = register_file()
-        mtime = path.stat().st_mtime
+        mtime = (str(path), path.stat().st_mtime)
         if mtime == names_mtime:
             return
         found, found_classes = {}, {}
@@ -177,7 +199,8 @@ def load_names() -> None:
                 name = cols[2] if len(cols) >= 3 else cols[1] if len(cols) == 2 else ""
                 if name.strip():
                     found[cols[0].strip().upper()] = name.strip()
-                if len(cols) >= 3 and cols[1].strip() in ("A", "E", "N"):
+                # Germany: A, E, N. United States: T, G, A, E and the older N and P
+                if len(cols) >= 3 and cols[1].strip() in ("A", "E", "N", "T", "G", "P"):
                     found_classes[cols[0].strip().upper()] = cols[1].strip()
         names.clear()
         names.update(found)
@@ -186,7 +209,10 @@ def load_names() -> None:
         names_mtime = mtime
         log.info("register: %d names", len(names))
     except OSError:
-        pass
+        if names_mtime and names_mtime[0] != str(path):      # another region, and its register is not there
+            names.clear()
+            classes.clear()
+            names_mtime = None
 
 
 def from_hub(calls) -> None:
@@ -237,7 +263,9 @@ def load() -> None:
     try:
         saved = json.loads((DATA / "connection.json").read_text())
         conn.update({k: str(saved[k]) for k in conn if isinstance(saved.get(k), str)})
+        conn["region"] = register_list.region_of(conn["region"])
         source["url"], uplink.url, uplink.key = conn["tmv71_ws"], conn["hub_ws"], conn["hub_key"]
+        load_names()                 # the saved region may have another register
     except (OSError, ValueError, AttributeError):
         pass
     try:
@@ -339,7 +367,7 @@ def snapshot() -> dict:
             # the station key is never handed out, only whether one is set
             "connection": {"tmv71_ws": conn["tmv71_ws"], "hub_ws": conn["hub_ws"], "hub_key_set": bool(conn["hub_key"]),
                            "source": conn["source"], "audio_device": conn["audio_device"],
-                           "set_frequency": conn["frequency"], "audio_ready": audio_ready()},
+                           "set_frequency": conn["frequency"], "audio_ready": audio_ready(), "region": conn["region"]},
             "register": register_status(), "version": __version__, "lora": lora.snapshot()}
 
 
@@ -458,8 +486,8 @@ def listener():
     squelch = os.environ.get("HAMBIRD_AUDIO_SQUELCH", "-45")
     source.update(asr_enabled=True, asr_ready=False)
     command = os.environ.get("HAMBIRD_AUDIO_CMD") or f"arecord -q -D {conn['audio_device']} -f S16_LE -r 16000 -c 1 -t raw"
-    return Listener(command, VOSK_MODEL,
-                    os.environ.get("HAMBIRD_ASR_REGION", "de"), None if squelch.lower() == "off" else float(squelch),
+    return Listener(command, vosk_model(),
+                    conn["region"], None if squelch.lower() == "off" else float(squelch),
                     heard_over, source, is_listed=lambda call: call in names,
                     on_level=lambda db, loud: channel.sample(time.time(), loud, db, .2),
                     cache_dir=str(DATA / "models"))
@@ -519,6 +547,7 @@ class Connection(BaseModel):
     source: str | None = None       # "tmv71" or "audio"; None: as it is
     audio_device: str | None = None
     frequency: str | None = None    # with the sound input: the frequency the receiver is on
+    region: str | None = None       # "de" or "us": the country of the call signs; None: as it is
 
 
 @app.get("/api/state")
@@ -639,13 +668,17 @@ async def set_connection(req: Connection) -> dict:
     frequency = conn["frequency"] if req.frequency is None else req.frequency.strip().replace(",", ".")
     if "." in frequency:
         frequency = frequency.ljust(frequency.index(".") + 4, "0")
+    if req.region is not None and req.region not in register_list.SOURCES:
+        raise HTTPException(400, "the region must be de or us")
     if source_ not in ("tmv71", "audio"):
         raise HTTPException(400, "the source must be tmv71 or audio")
     if not DEVICE_RE.match(device):
         raise HTTPException(400, "not the name of a sound device")
     if frequency and not FREQUENCY_RE.match(frequency):
         raise HTTPException(400, "not a frequency in MHz, e.g. 439.425")
-    conn.update(tmv71_ws=tmv71_ws, hub_ws=hub_ws, source=source_, audio_device=device, frequency=frequency)
+    conn.update(tmv71_ws=tmv71_ws, hub_ws=hub_ws, source=source_, audio_device=device, frequency=frequency,
+                region=req.region or conn["region"])
+    load_names()
     if req.clear_key:
         conn["hub_key"] = ""
     elif key:

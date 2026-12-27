@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -44,6 +44,7 @@ header h1 span { color: var(--head-sub); font-weight: 400; }
 .icon-btn { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0; background: var(--head-chip); border: 1px solid var(--head-rule); color: var(--head-ink); border-radius: 50%; }
 .icon-btn:hover { background: var(--head-chip-hover); }
 .icon-btn svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#lang svg { width: 1.2rem; height: .8rem; stroke: none; stroke-linecap: butt; border-radius: 2px; box-shadow: 0 0 0 1px var(--head-rule); }       /* the flag of the language shown */
 dialog { margin: auto; width: min(44rem, calc(100vw - 2rem)); max-height: calc(100vh - 4rem); border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); padding: 0; }
 dialog::backdrop { background: rgba(10,12,14,.55); }
 dialog .dlg-head { display: flex; align-items: center; gap: .6rem; padding: .9rem 1.2rem; border-bottom: 1px solid var(--rule); }
@@ -130,7 +131,7 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #lora .cols h3 { font-size: .74rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-weight: 600; margin-bottom: -.2rem; }
 #lora dl.facts { grid-template-columns: 9.5rem 1fr; font-size: .86rem; gap: .32rem .7rem; align-content: start; }
 #lora dl.facts dd { font-variant-numeric: tabular-nums; }
-#lora-log { max-height: 15.5rem; }
+#lora-log { max-height: 15.5rem; } #lora-log .num { padding-left: 1rem; white-space: nowrap; }
 #lora .graphs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem 2rem; margin: .2rem 0 .5rem; }
 #lora figure { margin: 0; min-width: 0; }
 #lora figcaption { font-size: .74rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-weight: 600; display: flex; gap: .5rem; margin-bottom: .3rem; }
@@ -310,200 +311,403 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
     <span class="logo"><img class="for-light" src="/static/logo-light.png?v=1" alt="" width="30" height="27"><img class="for-dark" src="/static/logo.png?v=5" alt="" width="30" height="27"></span>
     <h1>HamBird-Server <span>· Dashboard</span></h1>
   </div>
-  <span class="pill" id="p-link"><i></i><span>Verbindung …</span></span>
+  <span class="pill" id="p-link"><i></i><span>Connecting …</span></span>
   <span class="pill" id="p-src"><i></i><span>TM-V71 …</span></span>
-  <span class="pill" id="p-asr"><i></i><span>Erkennung …</span></span>
+  <span class="pill" id="p-asr"><i></i><span>Recognition …</span></span>
   <span class="pill" id="p-hub" hidden><i></i><span>svr.hambird.de …</span></span>
-  <span class="pill" id="p-lora" hidden><i></i><span>CSS-Sender …</span></span>
+  <span class="pill" id="p-lora" hidden><i></i><span>CSS transmitter …</span></span>
   <button id="theme" class="icon-btn" type="button"></button>
-  <button id="open-settings" class="icon-btn" type="button" title="Einstellungen: Verbindungen, Erkennung, Relais" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button>
+  <button id="lang" class="icon-btn" type="button"></button>
+  <button id="open-settings" class="icon-btn" type="button" title="Settings: connections, recognition, repeaters" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button>
 </header>
 <main>
   <div class="tiles">
-    <div class="tile"><i class="ico hot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></i><b id="t-calls">–</b><span>Rufe erkannt</span></div>
-    <div class="tile"><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12v9"/><circle cx="12" cy="10" r="1.6"/><path d="M8 14a5.5 5.5 0 0 1 0-8M16 6a5.5 5.5 0 0 1 0 8M5 17a10 10 0 0 1 0-14M19 3a10 10 0 0 1 0 14"/></svg></i><b id="t-stations">–</b><span>Stationen gehört seit Start</span></div>
-    <div class="tile"><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></i><b id="t-last">–</b><span>Letzte Erkennung</span></div>
-    <div class="tile"><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></i><b id="t-up">–</b><span>Server läuft seit</span></div>
-    <div class="tile"><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M7 9l9-5"/><circle cx="8.5" cy="14.5" r="2.5"/><path d="M14 13h4M14 16h4"/></svg></i><b id="t-relay">–</b><span id="t-relay-sub">Station hört auf</span></div>
+    <div class="tile"><i class="ico hot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></i><b id="t-calls">–</b><span>Calls recognised</span></div>
+    <div class="tile"><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12v9"/><circle cx="12" cy="10" r="1.6"/><path d="M8 14a5.5 5.5 0 0 1 0-8M16 6a5.5 5.5 0 0 1 0 8M5 17a10 10 0 0 1 0-14M19 3a10 10 0 0 1 0 14"/></svg></i><b id="t-stations">–</b><span>Stations heard since start</span></div>
+    <div class="tile"><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></i><b id="t-last">–</b><span>Last recognition</span></div>
+    <div class="tile"><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></i><b id="t-up">–</b><span>Server running for</span></div>
+    <div class="tile"><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M7 9l9-5"/><circle cx="8.5" cy="14.5" r="2.5"/><path d="M14 13h4M14 16h4"/></svg></i><b id="t-relay">–</b><span id="t-relay-sub">Station listens on</span></div>
   </div>
 
   <section id="timeline">
-    <h2>Zeitleiste <span class="nav" role="group" aria-label="Zeitleiste verschieben"><button type="button" data-pan="0" title="Zurück zur aktuellen Zeit">Jetzt</button></span>
-      <span class="ranges" role="group" aria-label="Zeitraum">
-      <button type="button" data-h="1">1 h</button><button type="button" data-h="6">6 h</button><button type="button" data-h="24">24 h</button><button type="button" data-h="168">7 Tage</button><button type="button" data-h="720">30 Tage</button><button type="button" data-h="8760">12 Monate</button></span></h2>
-    <div class="tl-row"><button type="button" data-pan="-1" title="Früher" aria-label="Früher"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M10 1 2 8l8 7z"/></svg></button>
-    <div class="tl-names" aria-hidden="true"><span>Rufe</span><span>Rufzeichen</span><span>Träger</span><span>Pegel</span></div>
-    <div class="tl" role="img" aria-label="Rufe, Erkennungen, Träger und Audiopegel im gewählten Zeitraum">
+    <h2>Timeline <span class="nav" role="group" aria-label="Move the timeline"><button type="button" data-pan="0" title="Back to the current time">Now</button></span>
+      <span class="ranges" role="group" aria-label="Range">
+      <button type="button" data-h="1">1 h</button><button type="button" data-h="6">6 h</button><button type="button" data-h="24">24 h</button><button type="button" data-h="168">7 days</button><button type="button" data-h="720">30 days</button><button type="button" data-h="8760">12 months</button></span></h2>
+    <div class="tl-row"><button type="button" data-pan="-1" title="Earlier" aria-label="Earlier"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M10 1 2 8l8 7z"/></svg></button>
+    <div class="tl-names" aria-hidden="true"><span>Calls</span><span>Call signs</span><span>Carrier</span><span>Level</span></div>
+    <div class="tl" role="img" aria-label="Calls, recognitions, carrier and audio level in the chosen range">
       <div class="lane l-calls"></div><div class="lane l-feed"></div><div class="lane l-busy"></div><div class="lane l-level"></div>
       <div class="grid"></div><div class="marks"></div>
-    </div><button type="button" data-pan="1" title="Später" aria-label="Später"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="m2 1 8 7-8 7z"/></svg></button></div>
-    <div class="tl-legend"><span><i class="w"></i>Ruf ausgelöst</span><span class="only-marks"><i class="a"></i>Teilnehmer erkannt</span><span class="only-bins"><i class="c"></i>Erkennungen je Intervall</span><span class="only-marks"><i class="h"></i>anderes Rufzeichen, je Rufzeichen eine Farbe</span><span><i class="b"></i>Träger (Rauschsperre offen)</span><span><i class="l"></i>Audiopegel, Spitze, −60 bis 0 dB: grün, um −15 dB gelb, darüber rot</span><span id="tl-count"></span></div>
+    </div><button type="button" data-pan="1" title="Later" aria-label="Later"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="m2 1 8 7-8 7z"/></svg></button></div>
+    <div class="tl-legend"><span><i class="w"></i>Call triggered</span><span class="only-marks"><i class="a"></i>Subscriber recognised</span><span class="only-bins"><i class="c"></i>Recognitions per interval</span><span class="only-marks"><i class="h"></i>other call sign, one colour per call sign</span><span><i class="b"></i>Carrier (squelch open)</span><span><i class="l"></i>Audio level, peak, −60 to 0 dB: green, yellow around −15 dB, red above</span><span id="tl-count"></span></div>
   </section>
 
   <section id="calls">
-    <h2>Rufe <small id="n-calls"></small><button type="button" class="clear" data-list="calls" data-ask="Alle Rufe löschen? Sie verschwinden aus „Zuletzt gerufen“ und als einzelne Marken aus der Zeitleiste; die Anzahlen je Stunde bleiben. Rufe, die schon an die Apps gegangen sind, bleiben dort.">Löschen</button></h2>
-    <p>Zwei Rufzeichen innerhalb von 20 s, eines davon ein Teilnehmer. Die Zuordnung ist eine Schätzung, kein sicherer Ruf. Aufbewahrt für <span class="keep-days">7 Tage</span>.</p>
+    <h2>Calls <small id="n-calls"></small><button type="button" class="clear" data-list="calls" data-ask="Clear all calls? They disappear from “Last called” and as single marks from the timeline; the counts per hour stay. Calls that have already gone to the apps stay there.">Clear</button></h2>
+    <p>Two call signs within 20 s, one of them a subscriber. The match is an estimate, not a certain call. Kept for <span class="keep-days">7 days</span>.</p>
     <div class="scroll"><div class="calllist"></div>
-    <div class="empty">Noch kein Ruf erkannt.</div></div>
+    <div class="empty">No call recognised yet.</div></div>
   </section>
 
   <section id="heard">
-    <h2>Zuletzt gehört <small id="n-heard"></small><button type="button" class="clear" data-list="heard" data-ask="Die Liste „Zuletzt gehört“ leeren? Der Broadcast-Frame und die Liste für die Apps sind dann leer, bis wieder jemand gehört wird.">Löschen</button></h2>
-    <p>Die letzten 16 Stationen: der Inhalt des Broadcast-Frames.</p>
-    <div class="scroll"><table><thead><tr><th>Rufzeichen</th><th>Name</th><th class="num">×</th><th class="num">vor</th></tr></thead><tbody></tbody></table>
-    <div class="empty">Noch keine Station gehört.</div></div>
+    <h2>Last heard <small id="n-heard"></small><button type="button" class="clear" data-list="heard" data-ask="Clear the list “Last heard”? The broadcast frame and the list for the apps are then empty until somebody is heard again.">Clear</button></h2>
+    <p>The last 16 stations: the content of the broadcast frame.</p>
+    <div class="scroll"><table><thead><tr><th>Call sign</th><th>Name</th><th class="num">×</th><th class="num">ago</th></tr></thead><tbody></tbody></table>
+    <div class="empty">No station heard yet.</div></div>
     <p class="hex" id="bframe" style="margin:.7rem 0 0"></p>
   </section>
 
   <section id="feed">
-    <h2>Erkennungen <small id="n-feed"></small><button type="button" class="clear" data-list="recognitions" data-ask="Alle Erkennungen löschen? Sie lassen sich nicht wiederherstellen. In der Zeitleiste verschwinden die einzelnen Marken; die Anzahlen je Stunde für 7 Tage, 30 Tage und 12 Monate bleiben.">Löschen</button></h2>
-    <p>Alles, was die Rufzeichen-Erkennung meldet, für <span class="keep-days">7 Tage</span>. Durchgestrichen: nicht in der Rufzeichenliste.</p>
-    <input id="feed-search" class="filter" type="search" placeholder="Suchen: Rufzeichen, Name oder Ort" aria-label="Erkennungen durchsuchen" autocomplete="off">
-    <div class="scroll"><table><thead><tr><th>Zeit</th><th>Rufzeichen</th><th>Name</th><th>Ort</th><th class="num">Sicherheit</th></tr></thead><tbody></tbody></table>
-    <div class="empty">Noch keine Erkennung.</div></div>
+    <h2>Recognitions <small id="n-feed"></small><button type="button" class="clear" data-list="recognitions" data-ask="Clear all recognitions? They cannot be restored. In the timeline the single marks disappear; the counts per hour for 7 days, 30 days and 12 months stay.">Clear</button></h2>
+    <p>Everything the call sign recognition reports, for <span class="keep-days">7 days</span>. Struck through: not in the register of call signs.</p>
+    <input id="feed-search" class="filter" type="search" placeholder="Search: call sign, name or location" aria-label="Search the recognitions" autocomplete="off">
+    <div class="scroll"><table><thead><tr><th>Time</th><th>Call sign</th><th>Name</th><th>Location</th><th class="num">Confidence</th></tr></thead><tbody></tbody></table>
+    <div class="empty">No recognition yet.</div></div>
     <div id="feed-more" class="more"></div>
   </section>
 
   <section id="subs">
-    <h2>Teilnehmer <small id="n-subs"></small></h2>
-    <p>Rufzeichen, für die ein Ruf ausgelöst wird. Teilnehmer registrieren sich in der App.</p>
+    <h2>Subscribers <small id="n-subs"></small></h2>
+    <p>Call signs for which a call is triggered. Subscribers register in the app.</p>
     <div id="error" role="alert"></div>
-    <input id="sub-search" class="filter" type="search" placeholder="Suchen: Rufzeichen oder Name" aria-label="Teilnehmer suchen" autocomplete="off">
-    <div class="scroll"><table hidden><thead><tr><th>Rufzeichen</th><th>Name</th><th></th></tr></thead><tbody></tbody></table>
-    <div class="empty">Noch kein Teilnehmer registriert.</div></div>
+    <input id="sub-search" class="filter" type="search" placeholder="Search: call sign or name" aria-label="Search the subscribers" autocomplete="off">
+    <div class="scroll"><table hidden><thead><tr><th>Call sign</th><th>Name</th><th></th></tr></thead><tbody></tbody></table>
+    <div class="empty">No subscriber registered yet.</div></div>
     <div id="sub-more" class="more" role="status"></div>
-    <div class="legend" aria-label="Legende"><span><i class="reach online"></i>App verbunden</span><span><i class="reach push"></i>nur per Push erreichbar</span><span><i class="reach offline"></i>App nicht verbunden</span><span><b class="tag">App</b>über die App registriert</span></div>
-    <form id="sim" hidden style="margin-top:1.1rem"><input id="simcall" maxlength="9" placeholder="Test-Rufzeichen" aria-label="Test-Erkennung einspeisen" autocomplete="off"><button>Test einspeisen</button></form>
+    <div class="legend" aria-label="Legend"><span><i class="reach online"></i>App connected</span><span><i class="reach push"></i>reachable by push only</span><span><i class="reach offline"></i>App not connected</span><span><b class="tag">App</b>registered through the app</span></div>
+    <form id="sim" hidden style="margin-top:1.1rem"><input id="simcall" maxlength="9" placeholder="Test call sign" aria-label="Feed in a test recognition" autocomplete="off"><button>Feed in test</button></form>
   </section>
   <section id="lora">
-    <h2>CSS-Sender <small id="lora-state"></small><button type="button" id="lora-settings">Einstellungen</button></h2>
-    <p>Sendet zu jeder Minute den Beacon, dahinter die Rufe und den Broadcast, zusätzlich zur App. Zwischen den Frames hört der Funkchip mit.</p>
+    <h2>CSS transmitter <small id="lora-state"></small><button type="button" id="lora-settings">Settings</button></h2>
+    <p>Transmits the beacon every minute, followed by the calls and the broadcast, in addition to the app. Between the frames the radio chip listens.</p>
     <div class="warn" id="lora-warn" hidden></div>
-    <div class="empty" id="lora-off">Der CSS-Sender ist ausgeschaltet. Einschalten unter Einstellungen, Reiter „CSS-Sender“.</div>
+    <div class="empty" id="lora-off">The CSS transmitter is switched off. Switch it on under Settings, tab “CSS transmitter”.</div>
     <div id="lora-on" hidden>
       <div class="cols">
-        <h3>Funk</h3><h3>Takt und Sendezeit</h3><h3>Zähler und Empfang</h3>
+        <h3>Radio</h3><h3>Timing and airtime</h3><h3>Counters and reception</h3>
         <dl class="facts" id="lora-radio"></dl><dl class="facts" id="lora-clock"></dl><dl class="facts" id="lora-counts"></dl>
       </div>
       <div class="graphs">
-        <figure><figcaption>Diese Minute <span id="lg-now"></span></figcaption><svg id="lg-minute" viewBox="0 0 400 100" role="img" aria-label="Die laufende Minute mit dem eigenen Zeitschlitz und den gesendeten Frames"></svg></figure>
-        <figure><figcaption>Sendezeit je Minute <span id="lg-air"></span></figcaption><svg id="lg-airtime" viewBox="0 0 400 100" role="img" aria-label="Sendezeit je Minute nach Art des Frames"></svg></figure>
-        <figure><figcaption>Rauschpegel <span id="lg-noise-now"></span></figcaption><svg id="lg-noise" viewBox="0 0 400 100" role="img" aria-label="Rauschpegel auf der Frequenz"></svg></figure>
+        <figure><figcaption>This minute <span id="lg-now"></span></figcaption><svg id="lg-minute" viewBox="0 0 400 100" role="img" aria-label="The running minute with the station's own time slot and the frames sent"></svg></figure>
+        <figure><figcaption>Airtime per minute <span id="lg-air"></span></figcaption><svg id="lg-airtime" viewBox="0 0 400 100" role="img" aria-label="Airtime per minute by kind of frame"></svg></figure>
+        <figure><figcaption>Noise level <span id="lg-noise-now"></span></figcaption><svg id="lg-noise" viewBox="0 0 400 100" role="img" aria-label="Noise level on the frequency"></svg></figure>
       </div>
-      <div class="tl-legend"><span><i style="background:var(--tl-count)"></i>Beacon</span><span><i style="background:var(--accent)"></i>Ruf</span><span><i style="background:var(--violet)"></i>Broadcast</span><span><i style="background:var(--carrier)"></i>Rauschpegel</span><span><i style="background:var(--ok)"></i>Sendezeit gegen die Grenze</span></div>
-      <div class="scroll" id="lora-log"><table><thead><tr><th>Zeit</th><th></th><th>Frame</th><th>Inhalt</th><th class="num">Bytes</th><th class="num">Dauer</th><th class="num">Pegel</th></tr></thead><tbody></tbody></table>
-      <div class="empty">Noch kein Frame gesendet oder empfangen.</div></div>
-      <form id="lora-test"><input id="lora-target" maxlength="9" placeholder="Rufzeichen" aria-label="Rufzeichen für den Testruf über den CSS-Sender" autocomplete="off"><button>Testruf per Funk senden</button><span id="lora-note" role="status"></span></form>
+      <div class="tl-legend"><span><i style="background:var(--tl-count)"></i>Beacon</span><span><i style="background:var(--accent)"></i>Call</span><span><i style="background:var(--violet)"></i>Broadcast</span><span><i style="background:var(--carrier)"></i>Noise level</span><span><i style="background:var(--ok)"></i>Airtime against the limit</span></div>
+      <div class="scroll" id="lora-log"><table><thead><tr><th>Time</th><th></th><th>Frame</th><th>Content</th><th class="num">Bytes</th><th class="num">Duration</th><th class="num">Level</th></tr></thead><tbody></tbody></table>
+      <div class="empty">No frame sent or received yet.</div></div>
+      <form id="lora-test"><input id="lora-target" maxlength="9" placeholder="Call sign" aria-label="Call sign for the test call through the CSS transmitter" autocomplete="off"><button>Send test call over the air</button><span id="lora-note" role="status"></span></form>
     </div>
   </section>
 </main>
 <dialog id="settings" aria-labelledby="settings-title">
-  <div class="dlg-head"><h2 id="settings-title">Einstellungen</h2><button type="button" id="close-settings" aria-label="Schließen">×</button></div>
+  <div class="dlg-head"><h2 id="settings-title">Settings</h2><button type="button" id="close-settings" aria-label="Close">×</button></div>
   <div class="tabs" role="tablist">
-    <button type="button" role="tab" data-tab="conn" aria-selected="true">Verbindungen</button>
-    <button type="button" role="tab" data-tab="relay" aria-selected="false">Relais</button>
-    <button type="button" role="tab" data-tab="lorase" aria-selected="false">CSS-Sender</button>
-    <button type="button" role="tab" data-tab="privacy" aria-selected="false">Datenschutz</button>
+    <button type="button" role="tab" data-tab="conn" aria-selected="true">Connections</button>
+    <button type="button" role="tab" data-tab="relay" aria-selected="false">Repeaters</button>
+    <button type="button" role="tab" data-tab="lorase" aria-selected="false">CSS transmitter</button>
+    <button type="button" role="tab" data-tab="privacy" aria-selected="false">Privacy</button>
     <button type="button" role="tab" data-tab="hw" aria-selected="false">Hardware</button>
     <button type="button" role="tab" data-tab="about" aria-selected="false">Info</button>
   </div>
   <div id="conn" role="tabpanel">
-    <h3>Verbindungen</h3>
-    <p>Wer die Rufzeichen erkennt und an welchen Server in der DMZ gemeldet wird. Speichern verbindet sofort neu.</p>
+    <h3>Connections</h3>
+    <p>Who recognises the call signs and which server in the DMZ they are reported to. Saving reconnects at once.</p>
     <form id="conn-form">
-      <label for="conn-source">Spracherkennung</label><select id="conn-source"><option value="tmv71">tmv71-remote (am TM-V71)</option><option value="audio">Eigene Erkennung am Audio-Eingang</option></select>
-      <div class="warn" id="conn-audio-missing" hidden>Die eigene Erkennung ist auf diesem Rechner noch nicht eingerichtet. Dazu den Installer mit <code>--audio</code> ausführen.</div>
-      <label for="conn-tmv71" data-for="tmv71">Funkgerät (tmv71-remote)</label><input id="conn-tmv71" data-for="tmv71" maxlength="300" placeholder="wss://127.0.0.1:8443/ws/callsign?client=hambird" autocomplete="off" spellcheck="false">
-      <label for="conn-device" data-for="audio">Audio-Eingang</label><input id="conn-device" data-for="audio" maxlength="80" list="conn-devices" placeholder="z. B. plughw:1,0" autocomplete="off" spellcheck="false"><datalist id="conn-devices"></datalist>
-      <label for="conn-frequency" data-for="audio">Frequenz des Empfängers</label><input id="conn-frequency" data-for="audio" maxlength="9" inputmode="decimal" placeholder="MHz, z. B. 439.425" autocomplete="off">
-      <label for="conn-hub">DMZ-Server (Hub)</label><input id="conn-hub" maxlength="300" placeholder="wss://svr.hambird.de/ws/station, leer: kein Hub" autocomplete="off" spellcheck="false">
-      <label for="conn-key">Stationsschlüssel</label><input id="conn-key" type="password" maxlength="200" autocomplete="new-password" spellcheck="false">
-      <div class="row"><button>Speichern</button><label><input type="checkbox" id="conn-clear"> Schlüssel löschen</label><span id="conn-note" role="status"></span></div>
+      <label for="conn-source">Speech recognition</label><select id="conn-source"><option value="tmv71">tmv71-remote (at the TM-V71)</option><option value="audio">Own recognition at the audio input</option></select>
+      <div class="warn" id="conn-audio-missing" hidden>The server's own recognition is not set up on this machine yet. Run the installer with <code>--audio</code> to set it up.</div>
+      <label for="conn-tmv71" data-for="tmv71">Radio (tmv71-remote)</label><input id="conn-tmv71" data-for="tmv71" maxlength="300" placeholder="wss://127.0.0.1:8443/ws/callsign?client=hambird" autocomplete="off" spellcheck="false">
+      <label for="conn-device" data-for="audio">Audio input</label><input id="conn-device" data-for="audio" maxlength="80" list="conn-devices" placeholder="e.g. plughw:1,0" autocomplete="off" spellcheck="false"><datalist id="conn-devices"></datalist>
+      <label for="conn-frequency" data-for="audio">Frequency of the receiver</label><input id="conn-frequency" data-for="audio" maxlength="9" inputmode="decimal" placeholder="MHz, e.g. 439.425" autocomplete="off">
+      <label for="conn-hub">DMZ server (hub)</label><input id="conn-hub" maxlength="300" placeholder="wss://svr.hambird.de/ws/station, empty: no hub" autocomplete="off" spellcheck="false">
+      <label for="conn-key">Station key</label><input id="conn-key" type="password" maxlength="200" autocomplete="new-password" spellcheck="false">
+      <label for="c-region">Country of the call signs</label><select id="c-region"><option value="de">Germany (Bundesnetzagentur)</option><option value="us">USA (FCC)</option></select>
+      <div class="row"><button>Save</button><label><input type="checkbox" id="conn-clear"> Delete the key</label><span id="conn-note" role="status"></span></div>
     </form>
     <div id="reg">
-      <h3>Rufzeichenliste</h3>
-      <p>Nur Rufzeichen aus der Liste der Bundesnetzagentur zählen als Erkennung; aus ihr kommt auch der Name. Die eigene Erkennung braucht die Liste auf diesem Rechner. Das Laden holt die PDF-Datei (etwa 10 MB) von bundesnetzagentur.de und dauert einige Minuten; gespeichert werden nur Rufzeichen, Klasse und Name.</p>
+      <h3>Register of call signs</h3>
+      <p id="reg-text">Only call signs from the Bundesnetzagentur's list count as a recognition; the name comes from it as well. The server's own recognition needs the list on this machine. Loading fetches the PDF file (about 10 MB) from bundesnetzagentur.de and takes a few minutes; only call sign, class and name are stored.</p>
       <div class="row"><span id="reg-state"></span></div>
-      <div class="row" style="margin-top:.6rem"><button type="button" id="reg-load">Liste von der Bundesnetzagentur laden</button><span id="reg-note" role="status"></span></div>
+      <div class="row" style="margin-top:.6rem"><button type="button" id="reg-load">Load the list from the Bundesnetzagentur</button><span id="reg-note" role="status"></span></div>
     </div>
   </div>
   <div id="relay" role="tabpanel" hidden>
-    <h3>Relais <small id="relay-now"></small></h3>
-    <p>Die Frequenz kommt vom Funkgerät. Diese Tabelle nennt dazu das Relais; Name und Frequenz erscheinen auf hambird.de und in der App.</p>
-    <form id="relay-form"><input id="relay-freq" maxlength="9" inputmode="decimal" placeholder="MHz, z. B. 439.425" aria-label="Frequenz in MHz" autocomplete="off"><input id="relay-call" maxlength="9" placeholder="Relais, z. B. DB0SP" aria-label="Rufzeichen des Relais" autocomplete="off"><button>Eintragen</button></form>
+    <h3>Repeaters <small id="relay-now"></small></h3>
+    <p>The frequency comes from the radio. This table gives the repeater for it; name and frequency appear on hambird.de and in the app.</p>
+    <form id="relay-form"><input id="relay-freq" maxlength="9" inputmode="decimal" placeholder="MHz, e.g. 439.425" aria-label="Frequency in MHz" autocomplete="off"><input id="relay-call" maxlength="9" placeholder="Repeater, e.g. DB0SP" aria-label="Call sign of the repeater" autocomplete="off"><button>Add</button></form>
     <div id="relay-error" role="alert"></div>
-    <div class="scroll"><table hidden><thead><tr><th>Frequenz</th><th>Relais</th><th></th></tr></thead><tbody></tbody></table>
-    <div class="empty">Noch kein Relais eingetragen.</div></div>
+    <div class="scroll"><table hidden><thead><tr><th>Frequency</th><th>Repeater</th><th></th></tr></thead><tbody></tbody></table>
+    <div class="empty">No repeater entered yet.</div></div>
   </div>
   <div id="lorase" role="tabpanel" hidden>
     <form id="lora-form">
-      <h3>CSS-Sender</h3>
-      <p>Ein SX1262 oder SX1268 am SPI-Bus dieses Rechners sendet Beacon, Rufe und Broadcast nach dem HamBird-Protokoll: Chirp Spread Spectrum (CSS), die Modulation, die der Chip „LoRa“ nennt. Ein LoRa-Netzprotokoll wie LoRaWAN oder MeshCore ist es nicht. Speichern richtet den Funkchip sofort neu ein. Frequenz, Leistung und Sendezeit müssen zu deiner Genehmigung und zum Band passen: gesendet wird genau das, was hier steht.</p>
-      <label class="check"><input type="checkbox" id="lo-enabled"> <span>CSS-Sender einschalten</span></label>
-      <label class="check"><input type="checkbox" id="lo-transmit"> <span>Senden <small>(aus: nur mithören)</small></span></label>
-      <label class="check"><input type="checkbox" id="lo-beacon"> <span>Beacon jede Minute <small>(ohne Beacon geht auch kein Ruf hinaus: Empfänger hören nur dahinter)</small></span></label>
-      <label class="check"><input type="checkbox" id="lo-listen"> <span>Zwischen den Frames mithören <small>(zeigt fremde Frames und den Rauschpegel)</small></span></label>
-      <h3>Funk</h3>
-      <label for="lo-frequency">Frequenz (MHz)</label><input id="lo-frequency" inputmode="decimal" maxlength="9" autocomplete="off">
-      <label for="lo-power">Leistung am Chip (dBm)</label><input id="lo-power" type="number" min="-9" max="22" step="1">
-      <label for="lo-sf">Spreizfaktor</label><select id="lo-sf"><option value="5">SF5</option><option value="6">SF6</option><option value="7">SF7</option><option value="8">SF8</option><option value="9">SF9</option><option value="10">SF10</option><option value="11">SF11</option><option value="12">SF12</option></select>
-      <label for="lo-bw">Bandbreite</label><select id="lo-bw"><option value="7800">7,8 kHz</option><option value="10400">10,4 kHz</option><option value="15600">15,6 kHz</option><option value="20800">20,8 kHz</option><option value="31250">31,25 kHz</option><option value="41700">41,7 kHz</option><option value="62500">62,5 kHz</option><option value="125000">125 kHz</option><option value="250000">250 kHz</option><option value="500000">500 kHz</option></select>
-      <label for="lo-cr">Coderate</label><select id="lo-cr"><option value="5">4/5</option><option value="6">4/6</option><option value="7">4/7</option><option value="8">4/8</option></select>
-      <label for="lo-preamble">Präambel (Symbole)</label><input id="lo-preamble" type="number" min="6" max="64" step="1">
-      <label for="lo-net">Netz-ID (Sync, hex)</label><input id="lo-net" maxlength="2" autocomplete="off" spellcheck="false">
-      <h3>Protokoll</h3>
-      <label for="lo-sender">Sender-ID (0 bis 15)</label><input id="lo-sender" type="number" min="0" max="15" step="1">
-      <label for="lo-slot">Zeitschlitz (0 bis 15)</label><input id="lo-slot" type="number" min="0" max="15" step="1">
-      <label for="lo-repeats">Ruf senden in so vielen Minuten</label><input id="lo-repeats" type="number" min="1" max="10" step="1">
-      <label for="lo-broadcast">Broadcast alle … Minuten (0: nie)</label><input id="lo-broadcast" type="number" min="0" max="1440" step="1">
-      <label for="lo-duty">Sendezeit höchstens (% je Stunde)</label><input id="lo-duty" type="number" min="0.1" max="100" step="0.1">
-      <details><summary>Anschlüsse des Funkmoduls</summary><div>
-        <p>BCM-Nummern der GPIO-Leitungen; −1: nicht vorhanden. Vorbelegt für den Waveshare SX1262 LoRa HAT.</p>
-        <label for="lo-spi_bus">SPI-Bus</label><input id="lo-spi_bus" type="number" min="0" max="6" step="1">
-        <label for="lo-spi_device">SPI-Gerät</label><input id="lo-spi_device" type="number" min="0" max="3" step="1">
-        <label for="lo-gpio_chip">GPIO-Chip</label><input id="lo-gpio_chip" maxlength="20" autocomplete="off" spellcheck="false">
+      <h3>CSS transmitter</h3>
+      <p>An SX1262 or SX1268 on this machine's SPI bus transmits beacon, calls and broadcast by the HamBird protocol: chirp spread spectrum (CSS), the modulation the chip calls “LoRa”. It is not a LoRa network protocol such as LoRaWAN or MeshCore. Saving sets up the radio chip again at once. Frequency, power and airtime must match your licence and the band: exactly what is written here is transmitted.</p>
+      <label class="check"><input type="checkbox" id="lo-enabled"> <span>Switch on the CSS transmitter</span></label>
+      <label class="check"><input type="checkbox" id="lo-transmit"> <span>Transmit <small>(off: listen only)</small></span></label>
+      <label class="check"><input type="checkbox" id="lo-beacon"> <span>Beacon every minute <small>(without the beacon no call goes out either: receivers listen only after it)</small></span></label>
+      <label class="check"><input type="checkbox" id="lo-listen"> <span>Listen between the frames <small>(shows other stations' frames and the noise level)</small></span></label>
+      <h3>Radio</h3>
+      <label for="lo-frequency">Frequency (MHz)</label><input id="lo-frequency" inputmode="decimal" maxlength="9" autocomplete="off">
+      <label for="lo-power">Power at the chip (dBm)</label><input id="lo-power" type="number" min="-9" max="22" step="1">
+      <label for="lo-sf">Spreading factor</label><select id="lo-sf"><option value="5">SF5</option><option value="6">SF6</option><option value="7">SF7</option><option value="8">SF8</option><option value="9">SF9</option><option value="10">SF10</option><option value="11">SF11</option><option value="12">SF12</option></select>
+      <label for="lo-bw">Bandwidth</label><select id="lo-bw"><option value="7800">7.8 kHz</option><option value="10400">10.4 kHz</option><option value="15600">15.6 kHz</option><option value="20800">20.8 kHz</option><option value="31250">31.25 kHz</option><option value="41700">41.7 kHz</option><option value="62500">62.5 kHz</option><option value="125000">125 kHz</option><option value="250000">250 kHz</option><option value="500000">500 kHz</option></select>
+      <label for="lo-cr">Coding rate</label><select id="lo-cr"><option value="5">4/5</option><option value="6">4/6</option><option value="7">4/7</option><option value="8">4/8</option></select>
+      <label for="lo-preamble">Preamble (symbols)</label><input id="lo-preamble" type="number" min="6" max="64" step="1">
+      <label for="lo-net">Network ID (sync, hex)</label><input id="lo-net" maxlength="2" autocomplete="off" spellcheck="false">
+      <h3>Protocol</h3>
+      <label for="lo-sender">Transmitter ID (0 to 15)</label><input id="lo-sender" type="number" min="0" max="15" step="1">
+      <label for="lo-slot">Time slot (0 to 15)</label><input id="lo-slot" type="number" min="0" max="15" step="1">
+      <label for="lo-repeats">Send a call in this many minutes</label><input id="lo-repeats" type="number" min="1" max="10" step="1">
+      <label for="lo-broadcast">Broadcast every … minutes (0: never)</label><input id="lo-broadcast" type="number" min="0" max="1440" step="1">
+      <label for="lo-duty">Airtime at most (% per hour)</label><input id="lo-duty" type="number" min="0.1" max="100" step="0.1">
+      <details><summary>Connections of the radio module</summary><div>
+        <p>BCM numbers of the GPIO lines; −1: not present. Preset for the Waveshare SX1262 LoRa HAT.</p>
+        <label for="lo-spi_bus">SPI bus</label><input id="lo-spi_bus" type="number" min="0" max="6" step="1">
+        <label for="lo-spi_device">SPI device</label><input id="lo-spi_device" type="number" min="0" max="3" step="1">
+        <label for="lo-gpio_chip">GPIO chip</label><input id="lo-gpio_chip" maxlength="20" autocomplete="off" spellcheck="false">
         <label for="lo-cs">Chip Select (NSS)</label><input id="lo-cs" type="number" min="-1" max="53" step="1">
         <label for="lo-reset">Reset</label><input id="lo-reset" type="number" min="-1" max="53" step="1">
         <label for="lo-busy">Busy</label><input id="lo-busy" type="number" min="-1" max="53" step="1">
-        <label for="lo-txen">TX-Freigabe (TXEN)</label><input id="lo-txen" type="number" min="-1" max="53" step="1">
-        <label for="lo-rxen">RX-Freigabe (RXEN)</label><input id="lo-rxen" type="number" min="-1" max="53" step="1">
-        <label for="lo-tcxo">TCXO an DIO3</label><select id="lo-tcxo"><option value="0">keiner (Quarz)</option><option value="1.6">1,6 V</option><option value="1.7">1,7 V</option><option value="1.8">1,8 V</option><option value="2.2">2,2 V</option><option value="2.4">2,4 V</option><option value="2.7">2,7 V</option><option value="3.0">3,0 V</option><option value="3.3">3,3 V</option></select>
-        <label class="check"><input type="checkbox" id="lo-dio2_rf"> <span>DIO2 schaltet die Antenne um</span></label>
+        <label for="lo-txen">TX enable (TXEN)</label><input id="lo-txen" type="number" min="-1" max="53" step="1">
+        <label for="lo-rxen">RX enable (RXEN)</label><input id="lo-rxen" type="number" min="-1" max="53" step="1">
+        <label for="lo-tcxo">TCXO on DIO3</label><select id="lo-tcxo"><option value="0">none (crystal)</option><option value="1.6">1.6 V</option><option value="1.7">1.7 V</option><option value="1.8">1.8 V</option><option value="2.2">2.2 V</option><option value="2.4">2.4 V</option><option value="2.7">2.7 V</option><option value="3.0">3.0 V</option><option value="3.3">3.3 V</option></select>
+        <label class="check"><input type="checkbox" id="lo-dio2_rf"> <span>DIO2 switches the antenna</span></label>
       </div></details>
-      <div class="row"><button>Speichern</button><button type="button" class="plain" id="lo-protocol">Werte des Protokolls einsetzen</button><span id="lorase-note" role="status"></span></div>
+      <div class="row"><button>Save</button><button type="button" class="plain" id="lo-protocol">Fill in the protocol's values</button><span id="lorase-note" role="status"></span></div>
     </form>
   </div>
   <div id="privacy" role="tabpanel" hidden>
-    <h3>Datenschutz</h3>
-    <p>Die Apps zeigen zu einem Rufzeichen den Namen. Er kommt von diesem Rechner: der Server in der DMZ hat keine eigene Rufzeichenliste und bekommt nur den Vornamen.</p>
-    <label class="check"><input type="checkbox" id="privacy-names"> <span>Auch den Nachnamen zur App übertragen</span></label>
-    <p class="hint">Eingeschaltet geht der volle Name aus der Rufzeichenliste an den Server in der DMZ und von dort an die Apps der Teilnehmer: bei „Gehört“, bei Rufen und beim eigenen Rufzeichen. Das gilt ab dem Umschalten; bereits zugestellte Rufe bleiben, wie sie sind.</p>
+    <h3>Privacy</h3>
+    <p>The apps show the name that goes with a call sign. It comes from this machine: the server in the DMZ has no register of call signs of its own and gets only the first name.</p>
+    <label class="check"><input type="checkbox" id="privacy-names"> <span>Transmit the surname to the app as well</span></label>
+    <p class="hint">When switched on, the full name from the register of call signs goes to the server in the DMZ and from there to the subscribers' apps: under “Heard”, with calls and with the subscriber's own call sign. This applies from the moment of switching; calls already delivered stay as they are.</p>
     <div id="privacy-note" role="status"></div>
-    <label class="keep" for="privacy-keep"><span>Erkennungen und Rufe aufbewahren für</span> <input type="number" id="privacy-keep" min="1" max="365" step="1" inputmode="numeric"> <span>Tage</span></label>
-    <p class="hint">Gilt für die Listen „Erkennungen“ und „Rufe“ auf diesem Rechner, mit Rufzeichen und Namen; 1 bis 365 Tage. Eine kürzere Frist löscht Älteres sofort. Die Zeitleiste behält davon unabhängig nur die Anzahl je Stunde, für ein Jahr.</p>
+    <label class="keep" for="privacy-keep"><span>Keep recognitions and calls for</span> <input type="number" id="privacy-keep" min="1" max="365" step="1" inputmode="numeric"> <span>days</span></label>
+    <p class="hint">Applies to the lists “Recognitions” and “Calls” on this machine, with call signs and names; 1 to 365 days. A shorter period deletes older entries at once. Independently of that, the timeline keeps only the count per hour, for one year.</p>
     <div id="keep-note" role="status"></div>
-    <p class="hint">Die Spracherkennung läuft offline mit Vosk auf diesem Rechner bzw. in tmv71-remote: ohne Cloud und ohne KI-Dienst eines Anbieters. Der Funkverkehr wird dafür weder gespeichert noch weitergegeben; gespeichert werden nur die erkannten Rufzeichen.</p>
+    <p class="hint">The speech recognition runs offline with Vosk on this machine or in tmv71-remote: without a cloud and without any provider's AI service. The radio traffic is neither stored nor passed on for it; only the recognised call signs are stored.</p>
   </div>
   <div id="hw" role="tabpanel" hidden>
     <h3>Hardware</h3>
-    <p>Der Rechner, auf dem der HamBird-Server läuft. Die Werte werden alle fünf Sekunden neu gelesen, solange dieser Reiter offen ist.</p>
+    <p>The machine the HamBird server runs on. The values are read again every five seconds while this tab is open.</p>
     <dl class="facts" id="hw-facts"></dl>
   </div>
   <div id="about" role="tabpanel" hidden>
     <h3>Info</h3>
-    <p>HamBird-Server mit Dashboard: leitet aus erkannten Rufzeichen Rufe ab und meldet sie an den Server in der DMZ.</p>
+    <p>HamBird server with dashboard: derives calls from recognised call signs and reports them to the server in the DMZ.</p>
     <dl class="facts" id="about-facts"></dl>
   </div>
 </dialog>
-<footer>Liest am Funkgerät nur mit und ändert nichts an tmv71-remote. Auf Sendung geht nur der CSS-Sender, wenn er eingeschaltet ist. Nur fürs LAN, ohne Anmeldung.</footer>
+<footer>Only listens at the radio and changes nothing in tmv71-remote. Only the CSS transmitter goes on air, when it is switched on. For the LAN only, without login.</footer>
 
 <script>
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-const clock = ts => new Date(ts * 1000).toLocaleTimeString("de-DE");
+// Language: the page is written in English; German comes from the dictionary DE. A key may carry a context ("7 days|in").
+const DE = {
+  // header and tiles
+  "Connecting …": "Verbindung …", "Recognition …": "Erkennung …", "CSS transmitter …": "CSS-Sender …", "Settings: connections, recognition, repeaters": "Einstellungen: Verbindungen, Erkennung, Relais",
+  "Settings": "Einstellungen", "Colour scheme: {0} (click to change)": "Farbschema: {0} (klicken zum Wechseln)", "Automatic": "Automatisch", "Light": "Hell", "Dark": "Dunkel",
+  "Dashboard connected": "Dashboard verbunden", "Dashboard disconnected": "Dashboard getrennt", "Audio input running": "Audio-Eingang läuft", "Audio input missing": "Audio-Eingang fehlt",
+  "tmv71-remote connected": "tmv71-remote verbunden", "tmv71-remote not reachable": "tmv71-remote nicht erreichbar", "Recognition unknown": "Erkennung unbekannt", "Recognition running": "Erkennung läuft",
+  "Recognition not ready": "Erkennung nicht bereit", "Recognition off": "Erkennung aus", "svr.hambird.de connected": "svr.hambird.de verbunden", "svr.hambird.de not reachable": "svr.hambird.de nicht erreichbar",
+  "Calls recognised": "Rufe erkannt", "Stations heard since start": "Stationen gehört seit Start", "Last recognition": "Letzte Erkennung", "Server running for": "Server läuft seit",
+  "Station listens on": "Station hört auf", "{0} ago": "vor {0}", "{0} of {1}": "{0} von {1}", "{0}%": "{0} %", "{0} day": "{0} Tag", "{0} days": "{0} Tage", "{0} days {1} h": "{0} Tage {1} h", "|clock": " Uhr",
+  // timeline
+  "Timeline": "Zeitleiste", "Move the timeline": "Zeitleiste verschieben", "Back to the current time": "Zurück zur aktuellen Zeit", "Now": "Jetzt", "now": "jetzt", "Range": "Zeitraum", "7 days": "7 Tage",
+  "30 days": "30 Tage", "12 months": "12 Monate", "7 days|in": "7 Tagen", "30 days|in": "30 Tagen", "12 months|in": "12 Monaten", "Earlier": "Früher", "Later": "Später", "Calls": "Rufe", "Call sign": "Rufzeichen",
+  "Call signs": "Rufzeichen", "Carrier": "Träger", "Level": "Pegel", "Calls, recognitions, carrier and audio level in the chosen range": "Rufe, Erkennungen, Träger und Audiopegel im gewählten Zeitraum",
+  "Call triggered": "Ruf ausgelöst", "Subscriber recognised": "Teilnehmer erkannt", "Recognitions per interval": "Erkennungen je Intervall",
+  "other call sign, one colour per call sign": "anderes Rufzeichen, je Rufzeichen eine Farbe", "Carrier (squelch open)": "Träger (Rauschsperre offen)",
+  "Audio level, peak, −60 to 0 dB: green, yellow around −15 dB, red above": "Audiopegel, Spitze, −60 bis 0 dB: grün, um −15 dB gelb, darüber rot", "{0} call": "{0} Ruf", "{0} calls": "{0} Rufe",
+  "{0} recognition": "{0} Erkennung", "{0} recognitions": "{0} Erkennungen", "{0} in {1} up to {2}": "{0} in {1} bis {2}", "Call for {0} from {1}": "Ruf für {0} von {1}", "Carrier {0}": "Träger {0}",
+  "Carrier {0} ({1}%)": "Träger {0} ({1} %)", "No audio level known": "Kein Audiopegel bekannt", "Audio level now: {0} dB": "Audiopegel jetzt: {0} dB", "Carrier: not known": "Träger: nicht bekannt",
+  "Carrier: present now": "Träger: jetzt da", "Carrier: none now": "Träger: jetzt keiner",
+  // calls, stations heard, recognitions
+  "Clear": "Löschen", "Clearing failed.": "Löschen ist fehlgeschlagen.", "from": "von", "Minute {0}": "Minute {0}", ", then: {0}": ", folgt: {0}", "firmware": "Firmware", "Call frame {0}": "Call-Frame {0}", "Broadcast frame: {0}": "Broadcast-Frame: {0}",
+  "Clear all calls? They disappear from “Last called” and as single marks from the timeline; the counts per hour stay. Calls that have already gone to the apps stay there.":
+    "Alle Rufe löschen? Sie verschwinden aus „Zuletzt gerufen“ und als einzelne Marken aus der Zeitleiste; die Anzahlen je Stunde bleiben. Rufe, die schon an die Apps gegangen sind, bleiben dort.",
+  "Two call signs within 20 s, one of them a subscriber. The match is an estimate, not a certain call. Kept for":
+    "Zwei Rufzeichen innerhalb von 20 s, eines davon ein Teilnehmer. Die Zuordnung ist eine Schätzung, kein sicherer Ruf. Aufbewahrt für",
+  "No call recognised yet.": "Noch kein Ruf erkannt.", "Last heard": "Zuletzt gehört",
+  "Clear the list “Last heard”? The broadcast frame and the list for the apps are then empty until somebody is heard again.":
+    "Die Liste „Zuletzt gehört“ leeren? Der Broadcast-Frame und die Liste für die Apps sind dann leer, bis wieder jemand gehört wird.",
+  "The last 16 stations: the content of the broadcast frame.": "Die letzten 16 Stationen: der Inhalt des Broadcast-Frames.", "ago": "vor", "No station heard yet.": "Noch keine Station gehört.",
+  "Recognitions": "Erkennungen",
+  "Clear all recognitions? They cannot be restored. In the timeline the single marks disappear; the counts per hour for 7 days, 30 days and 12 months stay.":
+    "Alle Erkennungen löschen? Sie lassen sich nicht wiederherstellen. In der Zeitleiste verschwinden die einzelnen Marken; die Anzahlen je Stunde für 7 Tage, 30 Tage und 12 Monate bleiben.",
+  "Everything the call sign recognition reports, for": "Alles, was die Rufzeichen-Erkennung meldet, für", ". Struck through: not in the register of call signs.": ". Durchgestrichen: nicht in der Rufzeichenliste.",
+  "Search: call sign, name or location": "Suchen: Rufzeichen, Name oder Ort", "Search the recognitions": "Erkennungen durchsuchen", "Time": "Zeit", "Location": "Ort", "Confidence": "Sicherheit",
+  "No recognition yet.": "Noch keine Erkennung.", "No recognition matches the search.": "Keine Erkennung passt zur Suche.",
+  "The newest {0} of {1} – narrow the search to see more.": "Die neuesten {0} von {1} – Suche eingrenzen, um weitere zu sehen.", "not in the register of call signs": "nicht in der Rufzeichenliste",
+  // subscribers
+  "Subscribers": "Teilnehmer", "Subscriber": "Teilnehmer",
+  "Call signs for which a call is triggered. Subscribers register in the app.":
+    "Rufzeichen, für die ein Ruf ausgelöst wird. Teilnehmer registrieren sich in der App.",
+  "Search: call sign or name": "Suchen: Rufzeichen oder Name", "Search the subscribers": "Teilnehmer suchen", "No subscriber registered yet.": "Noch kein Teilnehmer registriert.",
+  "No subscriber matches the search.": "Kein Teilnehmer passt zur Suche.", "The first {0} of {1} – narrow the search to see more.": "Die ersten {0} von {1} – Suche eingrenzen, um weitere zu sehen.",
+  "Legend": "Legende", "App connected": "App verbunden", "reachable by push only": "nur per Push erreichbar", "App not connected": "App nicht verbunden",
+  "App not connected, reachable by push": "App nicht verbunden, per Push erreichbar", "registered through the app": "über die App registriert", "Test call sign": "Test-Rufzeichen",
+  "Feed in a test recognition": "Test-Erkennung einspeisen", "Feed in test": "Test einspeisen", "today": "heute", "yesterday": "gestern", "App online now": "App jetzt online",
+  "Last online: {0}": "Zuletzt online: {0}", "App has never been connected": "App war noch nie verbunden", "Last called: {0} by {1}": "Zuletzt gerufen: {0} von {1}", "Not called yet": "Noch nicht gerufen",
+  "Delete {0}, including the registration on svr.hambird.de": "{0} löschen, auch die Registrierung auf svr.hambird.de", "Remove {0}": "{0} entfernen", "Test call": "Testruf",
+  "Send a test call to {0}: the app reports it as a test": "Testruf an {0} senden: die App meldet ihn als Test",
+  "Delete {0}?\n\nThe registration is deleted on svr.hambird.de as well, with all devices and the calls waiting. The app has to register again afterwards.":
+    "{0} löschen?\n\nDie Registrierung wird auch auf svr.hambird.de gelöscht, mit allen Geräten und den wartenden Rufen. Die App muss sich danach neu registrieren.",
+  "Not deleted: svr.hambird.de is not connected.": "Nicht gelöscht: svr.hambird.de ist nicht verbunden.", "Deleting failed.": "Löschen fehlgeschlagen.", "Test call to {0} …": "Testruf an {0} …",
+  "Test call to {0} handed to svr.hambird.de at {1}. The app reports it when it is connected.":
+    "Testruf an {0} um {1} an svr.hambird.de übergeben. Die App meldet ihn, wenn sie verbunden ist.",
+  "Test call not sent: svr.hambird.de cannot be reached.": "Testruf nicht gesendet: svr.hambird.de ist nicht erreichbar.",
+  "Test call not possible: this server is not connected to svr.hambird.de.":
+    "Testruf nicht möglich: Dieser Server ist nicht mit svr.hambird.de verbunden.",
+  "Test call not sent (error {0}).": "Testruf nicht gesendet (Fehler {0}).", "Test call not sent: server cannot be reached.": "Testruf nicht gesendet: Server nicht erreichbar.",
+  "This call sign is not in the Bundesnetzagentur's register of call signs.":
+    "Dieses Rufzeichen steht nicht in der Rufzeichenliste der Bundesnetzagentur.",
+  "This call sign is not in the FCC's register of call signs.": "Dieses Rufzeichen steht nicht in der Rufzeichenliste der FCC.",
+  "Not a valid call sign (A–Z, 0–9, at most 9 characters).": "Kein gültiges Rufzeichen (A–Z, 0–9, höchstens 9 Zeichen).",
+  // CSS transmitter: the section on the dashboard
+  "CSS transmitter": "CSS-Sender",
+  "Transmits the beacon every minute, followed by the calls and the broadcast, in addition to the app. Between the frames the radio chip listens.":
+    "Sendet zu jeder Minute den Beacon, dahinter die Rufe und den Broadcast, zusätzlich zur App. Zwischen den Frames hört der Funkchip mit.",
+  "The CSS transmitter is switched off. Switch it on under Settings, tab “CSS transmitter”.":
+    "Der CSS-Sender ist ausgeschaltet. Einschalten unter Einstellungen, Reiter „CSS-Sender“.",
+  "Radio": "Funk", "Timing and airtime": "Takt und Sendezeit", "Counters and reception": "Zähler und Empfang", "This minute": "Diese Minute",
+  "The running minute with the station's own time slot and the frames sent": "Die laufende Minute mit dem eigenen Zeitschlitz und den gesendeten Frames", "Airtime per minute": "Sendezeit je Minute",
+  "Airtime per minute by kind of frame": "Sendezeit je Minute nach Art des Frames", "Noise level": "Rauschpegel", "Noise level on the frequency": "Rauschpegel auf der Frequenz", "Call": "Ruf",
+  "Airtime against the limit": "Sendezeit gegen die Grenze", "Content": "Inhalt", "Duration": "Dauer", "No frame sent or received yet.": "Noch kein Frame gesendet oder empfangen.",
+  "Call sign for the test call through the CSS transmitter": "Rufzeichen für den Testruf über den CSS-Sender", "Send test call over the air": "Testruf per Funk senden", "Firmware start": "Firmware-Start",
+  "Firmware data": "Firmware-Daten", "unknown": "unbekannt", "ready": "bereit", "synthesiser": "Synthesizer", "listening": "hört mit", "transmitting": "sendet", "Slot {0}": "Schlitz {0}", "sent": "gesendet",
+  "received": "empfangen", "16 time slots · second {0}": "16 Zeitschlitze · Sekunde {0}", "{0}% of the hour, limit {1}%": "{0} % der Stunde, Grenze {1} %",
+  "{0} s in 60 min · last 30 min": "{0} s in 60 min · letzte 30 min", "Too few readings yet": "Noch zu wenig Messwerte", "Listening is off": "Mithören ist aus", "30 min ago": "vor 30 min",
+  "received at {0} dBm": "empfangen mit {0} dBm", "CSS: error": "CSS: Fehler", "CSS starting": "CSS startet", "CSS on air": "CSS sendet",
+  "CSS listening only": "CSS hört nur", "off": "aus", "error": "Fehler", "starting": "startet",
+  "Radio chip does not respond: {0}. Retrying every 15 seconds.": "Funkchip nicht ansprechbar: {0}. Neuer Versuch alle 15 Sekunden.",
+  "Test operation on {0}: the HamBird frequency is {1}, receivers there do not hear this transmitter.":
+    "Testbetrieb auf {0}: Die HamBird-Frequenz ist {1}, Empfänger dort hören diesen Sender nicht.",
+  "The system clock follows no time server: the beacon then carries an inaccurate time.":
+    "Die Systemuhr folgt keinem Zeitserver: Der Beacon trägt dann eine ungenaue Zeit.",
+  "The airtime limit of {0}% per hour is reached; nothing is transmitted.":
+    "Die Sendezeit-Grenze von {0} % je Stunde ist erreicht, es wird nicht gesendet.",
+  "Radio chip": "Funkchip", "State": "Zustand", "Frequency": "Frequenz", "Preamble": "Präambel", "{0} symbols · {1} ms per symbol": "{0} Symbole · {1} ms je Symbol", "Network ID": "Netz-ID", "Power": "Leistung",
+  "{0} dBm ({1} mW at the chip)": "{0} dBm ({1} mW am Chip)", "Transmitter ID · slot": "Sender-ID · Schlitz", "{0} · {1} (second {2})": "{0} · {1} (Sekunde {2})", "Next beacon": "Nächster Beacon",
+  "Last beacon": "Letzter Beacon", "Start offset": "Start-Abweichung", "System clock": "Systemuhr", "follows a time server": "folgt einem Zeitserver", "not synchronised": "nicht synchron",
+  "Airtime last hour": "Sendezeit letzte Stunde", "{0} s · {1}% (limit {2}%)": "{0} s · {1} % (Grenze {2} %)", "Duration per frame": "Dauer je Frame",
+  "Beacon {0} · call {1} · broadcast up to {2}": "Beacon {0} · Ruf {1} · Broadcast bis {2}", "Calls in the queue": "Rufe in der Warteschlange", "{0} from {1} ({2}× left)": "{0} von {1} (noch {2}×)", "none": "keine",
+  "every {0} min if somebody was heard": "alle {0} min, wenn jemand gehört wurde", "Beacons sent": "Beacons gesendet", "Calls sent": "Rufe gesendet", "Broadcasts sent": "Broadcasts gesendet",
+  "Frames received": "Frames empfangen", "Received with errors": "Empfang mit Fehler", "Chip errors": "Fehler des Chips", "In operation since": "In Betrieb seit", "↑ sent": "↑ gesendet", "↓ received": "↓ empfangen",
+  "{0} · transmitter {1}, slot {2}": "{0} · Sender {1}, Schlitz {2}",
+  "Test call to {0} from TEST goes out at {1}, once and over the air only, not to the app.":
+    "Testruf an {0} von TEST geht um {1} hinaus, einmal und nur über Funk, nicht an die App.",
+  "Not a valid call sign.": "Kein gültiges Rufzeichen.", "The transmitter is not running or transmitting is off.": "Der Sender läuft nicht oder Senden ist aus.", "Failed ({0})": "Fehlgeschlagen ({0})",
+  // settings: connections and the register of call signs
+  "Close": "Schließen", "Connections": "Verbindungen", "Repeaters": "Relais", "Repeater": "Relais", "Privacy": "Datenschutz",
+  "Who recognises the call signs and which server in the DMZ they are reported to. Saving reconnects at once.":
+    "Wer die Rufzeichen erkennt und an welchen Server in der DMZ gemeldet wird. Speichern verbindet sofort neu.",
+  "Speech recognition": "Spracherkennung", "tmv71-remote (at the TM-V71)": "tmv71-remote (am TM-V71)", "Own recognition at the audio input": "Eigene Erkennung am Audio-Eingang",
+  "The server's own recognition is not set up on this machine yet. Run the installer with":
+    "Die eigene Erkennung ist auf diesem Rechner noch nicht eingerichtet. Dazu den Installer mit",
+  "to set it up.": "ausführen.", "Radio (tmv71-remote)": "Funkgerät (tmv71-remote)", "Audio input": "Audio-Eingang", "e.g. plughw:1,0": "z. B. plughw:1,0", "Frequency of the receiver": "Frequenz des Empfängers",
+  "MHz, e.g. 439.425": "MHz, z. B. 439.425", "DMZ server (hub)": "DMZ-Server (Hub)", "wss://svr.hambird.de/ws/station, empty: no hub": "wss://svr.hambird.de/ws/station, leer: kein Hub",
+  "Station key": "Stationsschlüssel", "Save": "Speichern", "Delete the key": "Schlüssel löschen", "Country of the call signs": "Land der Rufzeichen", "Germany (Bundesnetzagentur)": "Deutschland (Bundesnetzagentur)",
+  "set, leave empty to keep it": "gesetzt, leer lassen zum Behalten", "none set yet": "noch keiner gesetzt", "Saving …": "Speichere …", "Saving failed": "Speichern fehlgeschlagen",
+  "Saving failed ({0})": "Speichern fehlgeschlagen ({0})", "Saving failed: {0}": "Speichern fehlgeschlagen: {0}", "Saved, reconnecting": "Gespeichert, verbinde neu",
+  "Server cannot be reached": "Server nicht erreichbar", "The address of the radio must start with ws:// or wss://.": "Die Adresse des Funkgeräts muss mit ws:// oder wss:// beginnen.",
+  "The address of the DMZ server must start with ws:// or wss://.": "Die Adresse des DMZ-Servers muss mit ws:// oder wss:// beginnen.",
+  "The station key must not contain spaces or special characters.": "Der Stationsschlüssel darf keine Leerzeichen oder Sonderzeichen enthalten.",
+  "That is not the name of an audio input (as arecord -L lists it).": "Das ist kein Name eines Audio-Eingangs (wie ihn arecord -L nennt).",
+  "Please give the frequency in MHz, for example 439.425.": "Die Frequenz bitte in MHz angeben, zum Beispiel 439.425.", "Register of call signs": "Rufzeichenliste",
+  "Only call signs from the Bundesnetzagentur's list count as a recognition; the name comes from it as well. The server's own recognition needs the list on this machine. Loading fetches the PDF file (about 10 MB) from bundesnetzagentur.de and takes a few minutes; only call sign, class and name are stored.":
+    "Nur Rufzeichen aus der Liste der Bundesnetzagentur zählen als Erkennung; aus ihr kommt auch der Name. Die eigene Erkennung braucht die Liste auf diesem Rechner. Das Laden holt die PDF-Datei (etwa 10 MB) von bundesnetzagentur.de und dauert einige Minuten; gespeichert werden nur Rufzeichen, Klasse und Name.",
+  "Only call signs from the FCC's list count as a recognition; the name comes from it as well. The server's own recognition needs the list on this machine. Loading fetches the FCC's licence database (a download of about 200 MB) from fcc.gov and takes a few minutes; only call sign, class and name are stored.":
+    "Nur Rufzeichen aus der Liste der FCC zählen als Erkennung; aus ihr kommt auch der Name. Die eigene Erkennung braucht die Liste auf diesem Rechner. Das Laden holt die Lizenzdatenbank der FCC (ein Download von etwa 200 MB) von fcc.gov und dauert einige Minuten; gespeichert werden nur Rufzeichen, Klasse und Name.",
+  "Load the list from the Bundesnetzagentur": "Liste von der Bundesnetzagentur laden", "Load the list from the FCC": "Liste von der FCC laden",
+  "{0} call signs, as of {1}, loaded by this server": "{0} Rufzeichen, Stand {1}, selbst geladen", "{0} call signs, as of {1}, from tmv71-remote": "{0} Rufzeichen, Stand {1}, von tmv71-remote",
+  "No register of call signs present: every reading shaped like a call sign counts.":
+    "Keine Rufzeichenliste vorhanden: jede Lesung in Form eines Rufzeichens zählt.",
+  "The list is being loaded and read …": "Die Liste wird geladen und gelesen …", "Loading failed: {0}": "Laden fehlgeschlagen: {0}", "Done.": "Fertig.",
+  "The pypdf package is missing for this; the installer sets it up.": "Dafür fehlt das Paket pypdf; der Installer richtet es ein.", "The list is already being loaded.": "Die Liste wird bereits geladen.",
+  "Loading could not be started.": "Das Laden ließ sich nicht starten.",
+  // settings: repeaters
+  "The frequency comes from the radio. This table gives the repeater for it; name and frequency appear on hambird.de and in the app.":
+    "Die Frequenz kommt vom Funkgerät. Diese Tabelle nennt dazu das Relais; Name und Frequenz erscheinen auf hambird.de und in der App.",
+  "Frequency in MHz": "Frequenz in MHz", "Repeater, e.g. DB0SP": "Relais, z. B. DB0SP", "Call sign of the repeater": "Rufzeichen des Relais", "Add": "Eintragen",
+  "No repeater entered yet.": "Noch kein Relais eingetragen.", "Frequency of the radio unknown": "Frequenz des Funkgeräts unbekannt", "no repeater entered": "kein Relais eingetragen",
+  "Remove {0} MHz": "{0} MHz entfernen", "Call sign or frequency invalid. Frequency in MHz, e.g. 439.425.": "Rufzeichen oder Frequenz ungültig. Frequenz in MHz, z. B. 439.425.",
+  // settings: CSS transmitter
+  "An SX1262 or SX1268 on this machine's SPI bus transmits beacon, calls and broadcast by the HamBird protocol: chirp spread spectrum (CSS), the modulation the chip calls “LoRa”. It is not a LoRa network protocol such as LoRaWAN or MeshCore. Saving sets up the radio chip again at once. Frequency, power and airtime must match your licence and the band: exactly what is written here is transmitted.":
+    "Ein SX1262 oder SX1268 am SPI-Bus dieses Rechners sendet Beacon, Rufe und Broadcast nach dem HamBird-Protokoll: Chirp Spread Spectrum (CSS), die Modulation, die der Chip „LoRa“ nennt. Ein LoRa-Netzprotokoll wie LoRaWAN oder MeshCore ist es nicht. Speichern richtet den Funkchip sofort neu ein. Frequenz, Leistung und Sendezeit müssen zu deiner Genehmigung und zum Band passen: gesendet wird genau das, was hier steht.",
+  "Switch on the CSS transmitter": "CSS-Sender einschalten", "Transmit": "Senden", "(off: listen only)": "(aus: nur mithören)", "Beacon every minute": "Beacon jede Minute",
+  "(without the beacon no call goes out either: receivers listen only after it)":
+    "(ohne Beacon geht auch kein Ruf hinaus: Empfänger hören nur dahinter)",
+  "Listen between the frames": "Zwischen den Frames mithören", "(shows other stations' frames and the noise level)": "(zeigt fremde Frames und den Rauschpegel)", "Frequency (MHz)": "Frequenz (MHz)",
+  "Power at the chip (dBm)": "Leistung am Chip (dBm)", "Spreading factor": "Spreizfaktor", "Bandwidth": "Bandbreite", "7.8 kHz": "7,8 kHz", "10.4 kHz": "10,4 kHz", "15.6 kHz": "15,6 kHz", "20.8 kHz": "20,8 kHz",
+  "31.25 kHz": "31,25 kHz", "41.7 kHz": "41,7 kHz", "62.5 kHz": "62,5 kHz", "Coding rate": "Coderate", "Preamble (symbols)": "Präambel (Symbole)", "Network ID (sync, hex)": "Netz-ID (Sync, hex)",
+  "Protocol": "Protokoll", "Transmitter ID (0 to 15)": "Sender-ID (0 bis 15)", "Time slot (0 to 15)": "Zeitschlitz (0 bis 15)", "Send a call in this many minutes": "Ruf senden in so vielen Minuten",
+  "Broadcast every … minutes (0: never)": "Broadcast alle … Minuten (0: nie)", "Airtime at most (% per hour)": "Sendezeit höchstens (% je Stunde)", "Connections of the radio module": "Anschlüsse des Funkmoduls",
+  "BCM numbers of the GPIO lines; −1: not present. Preset for the Waveshare SX1262 LoRa HAT.":
+    "BCM-Nummern der GPIO-Leitungen; −1: nicht vorhanden. Vorbelegt für den Waveshare SX1262 LoRa HAT.",
+  "SPI bus": "SPI-Bus", "SPI device": "SPI-Gerät", "GPIO chip": "GPIO-Chip", "TX enable (TXEN)": "TX-Freigabe (TXEN)", "RX enable (RXEN)": "RX-Freigabe (RXEN)", "TCXO on DIO3": "TCXO an DIO3",
+  "none (crystal)": "keiner (Quarz)", "1.6 V": "1,6 V", "1.7 V": "1,7 V", "1.8 V": "1,8 V", "2.2 V": "2,2 V", "2.4 V": "2,4 V", "2.7 V": "2,7 V", "3.0 V": "3,0 V", "3.3 V": "3,3 V",
+  "DIO2 switches the antenna": "DIO2 schaltet die Antenne um", "Fill in the protocol's values": "Werte des Protokolls einsetzen",
+  "SF9, 125 kHz, 4/5, 8 symbols, network ID 2B filled in. The frequency of the protocol is 434.900 MHz. Not saved yet.":
+    "SF9, 125 kHz, 4/5, 8 Symbole, Netz-ID 2B eingesetzt. Die Frequenz des Protokolls ist 434,900 MHz. Noch nicht gespeichert.",
+  "Frequency: 150 to 960 MHz.": "Frequenz: 150 bis 960 MHz.", "Power: −9 to 22 dBm.": "Leistung: −9 bis 22 dBm.", "Network ID: two hex digits, 00 to FF.": "Netz-ID: zwei Hex-Ziffern, 00 bis FF.",
+  "Preamble: 6 to 64 symbols.": "Präambel: 6 bis 64 Symbole.", "Transmitter ID: 0 to 15.": "Sender-ID: 0 bis 15.", "Time slot: 0 to 15.": "Zeitschlitz: 0 bis 15.",
+  "Call repetition: 1 to 10 minutes.": "Ruf-Wiederholung: 1 bis 10 Minuten.", "Broadcast: 0 to 1440 minutes.": "Broadcast: 0 bis 1440 Minuten.", "Airtime: 0.1 to 100%.": "Sendezeit: 0,1 bis 100 %.",
+  "GPIO chip: /dev/gpiochip and a number.": "GPIO-Chip: /dev/gpiochip und eine Nummer.", "Saved, the radio chip is being set up again.": "Gespeichert, der Funkchip wird neu eingerichtet.",
+  "Saved, the CSS transmitter is off.": "Gespeichert, der CSS-Sender ist aus.",
+  // settings: privacy
+  "The apps show the name that goes with a call sign. It comes from this machine: the server in the DMZ has no register of call signs of its own and gets only the first name.":
+    "Die Apps zeigen zu einem Rufzeichen den Namen. Er kommt von diesem Rechner: der Server in der DMZ hat keine eigene Rufzeichenliste und bekommt nur den Vornamen.",
+  "Transmit the surname to the app as well": "Auch den Nachnamen zur App übertragen",
+  "When switched on, the full name from the register of call signs goes to the server in the DMZ and from there to the subscribers' apps: under “Heard”, with calls and with the subscriber's own call sign. This applies from the moment of switching; calls already delivered stay as they are.":
+    "Eingeschaltet geht der volle Name aus der Rufzeichenliste an den Server in der DMZ und von dort an die Apps der Teilnehmer: bei „Gehört“, bei Rufen und beim eigenen Rufzeichen. Das gilt ab dem Umschalten; bereits zugestellte Rufe bleiben, wie sie sind.",
+  "Keep recognitions and calls for": "Erkennungen und Rufe aufbewahren für", "days": "Tage",
+  "Applies to the lists “Recognitions” and “Calls” on this machine, with call signs and names; 1 to 365 days. A shorter period deletes older entries at once. Independently of that, the timeline keeps only the count per hour, for one year.":
+    "Gilt für die Listen „Erkennungen“ und „Rufe“ auf diesem Rechner, mit Rufzeichen und Namen; 1 bis 365 Tage. Eine kürzere Frist löscht Älteres sofort. Die Zeitleiste behält davon unabhängig nur die Anzahl je Stunde, für ein Jahr.",
+  "The speech recognition runs offline with Vosk on this machine or in tmv71-remote: without a cloud and without any provider's AI service. The radio traffic is neither stored nor passed on for it; only the recognised call signs are stored.":
+    "Die Spracherkennung läuft offline mit Vosk auf diesem Rechner bzw. in tmv71-remote: ohne Cloud und ohne KI-Dienst eines Anbieters. Der Funkverkehr wird dafür weder gespeichert noch weitergegeben; gespeichert werden nur die erkannten Rufzeichen.",
+  "Saved: the full name is transmitted.": "Gespeichert: der volle Name wird übertragen.", "Saved: only the first name is transmitted.": "Gespeichert: nur der Vorname wird übertragen.",
+  "Please enter 1 to 365 days.": "Bitte 1 bis 365 Tage.",
+  "Shorten the period to {0}? Older recognitions and calls are deleted at once.":
+    "Frist auf {0} verkürzen? Ältere Erkennungen und Rufe werden sofort gelöscht.",
+  "Saved: kept for {0}.": "Gespeichert: Aufbewahrung {0}.",
+  // settings: hardware and info, footer
+  "The machine the HamBird server runs on. The values are read again every five seconds while this tab is open.":
+    "Der Rechner, auf dem der HamBird-Server läuft. Die Werte werden alle fünf Sekunden neu gelesen, solange dieser Reiter offen ist.",
+  "Machine": "Rechner", "Host name": "Name im Netz", "Operating system": "Betriebssystem", "Processor cores": "Prozessorkerne", "Load (1, 5, 15 min)": "Last (1, 5, 15 min)", "CPU temperature": "CPU-Temperatur",
+  "Memory": "Arbeitsspeicher", "{0} of {1} used": "{0} von {1} belegt", "of which HamBird server": "davon HamBird-Server", "Disk (data)": "Datenträger (Daten)", "{0} of {1} free": "{0} von {1} frei",
+  "Machine running for": "Rechner läuft seit", "Power supply": "Stromversorgung", "Undervoltage": "Unterspannung", "OK": "in Ordnung", "Version": "Programmversion", "Source code": "Quelltext", "Author": "Autor",
+  "HamBird server with dashboard: derives calls from recognised call signs and reports them to the server in the DMZ.":
+    "HamBird-Server mit Dashboard: leitet aus erkannten Rufzeichen Rufe ab und meldet sie an den Server in der DMZ.",
+  "Only listens at the radio and changes nothing in tmv71-remote. Only the CSS transmitter goes on air, when it is switched on. For the LAN only, without login.":
+    "Liest am Funkgerät nur mit und ändert nichts an tmv71-remote. Auf Sendung geht nur der CSS-Sender, wenn er eingeschaltet ist. Nur fürs LAN, ohne Anmeldung.",
+};
+// ?lang=de|en in the address wins and is not stored; then the choice remembered in this browser, then the browser's language
+let lang = (() => { const p = new URLSearchParams(location.search).get("lang"); if (p === "de" || p === "en") return p;
+  let s = null; try { s = localStorage.getItem("hambird-lang"); } catch (e) {}
+  return s === "de" || s === "en" ? s : /^de/i.test(navigator.language || "") ? "de" : "en"; })();
+const t = (s, ctx) => lang === "de" ? DE[s + "|" + ctx] ?? DE[s] ?? s : s;
+const tf = (s, ...v) => t(s).replace(/\{(\d)\}/g, (m, i) => v[i]);            // a whole sentence with {0}, {1} for its values
+const LOCALE = () => lang === "de" ? "de-DE" : "en-GB";
+const num = x => lang === "de" ? String(x).replace(".", ",") : String(x);      // decimal comma in German
+// The text that stands in the HTML: every text node and every title, label and placeholder is remembered in English
+// before the script draws anything, and set again in the language chosen. What the script draws goes through t().
+const I18N = [];
+(function walk(n) { for (const c of n.childNodes) {
+  if (c.nodeType === 3) { if (c.data.trim()) I18N.push({node: c, text: c.data}); }
+  else if (c.nodeType === 1 && !/^(script|style)$/i.test(c.tagName)) {
+    for (const a of ["title", "aria-label", "placeholder", "alt"]) if ((c.getAttribute(a) || "").trim()) I18N.push({node: c, attr: a, text: c.getAttribute(a)});
+    walk(c); } } })(document.documentElement);
+function translate() {
+  document.documentElement.lang = lang;
+  for (const e of I18N) { const k = e.text.trim(), v = e.text.replace(k, () => t(k)); if (e.attr) e.node.setAttribute(e.attr, v); else e.node.data = v; }
+}
+translate();
+const clock = ts => new Date(ts * 1000).toLocaleTimeString(LOCALE());
 // For the lists that reach back days: the time alone for today, with the date in front for older entries
-const stamp = ts => { const d = new Date(ts * 1000); return (d.toDateString() === new Date().toDateString() ? "" : d.toLocaleDateString("de-DE", {day: "2-digit", month: "2-digit"}) + " ") + clock(ts); };
-const ago = s => s < 0 ? "–" : s < 60 ? Math.round(s) + " s" : s < 3600 ? Math.round(s / 60) + " min" : s < 86400 ? (s / 3600).toFixed(1).replace(".", ",") + " h" : Math.round(s / 86400) + " d";
+const stamp = ts => { const d = new Date(ts * 1000); return (d.toDateString() === new Date().toDateString() ? "" : d.toLocaleDateString(LOCALE(), {day: "2-digit", month: "2-digit"}) + " ") + clock(ts); };
+const ago = s => s < 0 ? "–" : s < 60 ? Math.round(s) + " s" : s < 3600 ? Math.round(s / 60) + " min" : s < 86400 ? num((s / 3600).toFixed(1)) + " h" : Math.round(s / 86400) + " d";
 let state = null, skew = 0;
 
 function pill(id, cls, text) { const p = $(id); p.className = "pill " + cls; p.lastElementChild.textContent = text; }
@@ -516,15 +720,15 @@ function row(cells, cls) { const tr = el("tr", cls); for (const c of cells) tr.a
 const avatarHue = call => [...call].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 function avatar(call) { const c = call.split("/")[0], m = c.match(/^.*\d(.+)$/);
   const a = el("i", "avatar", (m ? m[1] : c).slice(0, 2)); a.style.setProperty("--hue", avatarHue(call)); a.setAttribute("aria-hidden", "true"); return a; }
-function callCell(call, sub, tag) { const td = el("td"); td.append(avatar(call), el("span", "call" + (sub ? " sub" : ""), call)); if (sub && tag) td.append(el("span", "tag", "Teilnehmer")); return td; }
+function callCell(call, sub, tag) { const td = el("td"); td.append(avatar(call), el("span", "call" + (sub ? " sub" : ""), call)); if (sub && tag) td.append(el("span", "tag", t("Subscriber"))); return td; }
 let seenCall = null;
-const MODES = ["auto", "light", "dark"], MODE_NAMES = {auto: "Automatisch", light: "Hell", dark: "Dunkel"};
+const MODES = ["auto", "light", "dark"], MODE_NAMES = {auto: "Automatic", light: "Light", dark: "Dark"};
 const MODE_ICONS = {      // half disc: follows the system; sun: light; moon: dark
   auto: '<circle cx="12" cy="12" r="8.2"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor"/>',
   light: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/>',
   dark: '<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>'};
 function showMode() { const m = document.documentElement.dataset.mode, b = $("#theme");
-  b.innerHTML = '<svg viewBox="0 0 24 24">' + MODE_ICONS[m] + "</svg>"; b.title = "Farbschema: " + MODE_NAMES[m] + " (klicken zum Wechseln)"; b.setAttribute("aria-label", b.title); }
+  b.innerHTML = '<svg viewBox="0 0 24 24">' + MODE_ICONS[m] + "</svg>"; b.title = tf("Colour scheme: {0} (click to change)", t(MODE_NAMES[m])); b.setAttribute("aria-label", b.title); }
 $("#open-settings").onclick = () => { $("#settings").showModal(); machine(); };
 // The tabs of the settings; Hardware and Info are read from the server while they are shown.
 let tab = "conn", sys = null;
@@ -534,8 +738,8 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#settings [role=tabpanel]").forEach(x => x.hidden = x.id !== tab);
   machine();
 });
-const bytes = n => n >= 2 ** 30 ? (n / 2 ** 30).toFixed(1).replace(".", ",") + " GB" : Math.round(n / 2 ** 20) + " MB";
-const span = s => s >= 86400 ? Math.floor(s / 86400) + " Tage " + Math.floor(s % 86400 / 3600) + " h" : Math.floor(s / 3600) + " h " + Math.floor(s % 3600 / 60) + " min";
+const bytes = n => n >= 2 ** 30 ? num((n / 2 ** 30).toFixed(1)) + " GB" : Math.round(n / 2 ** 20) + " MB";
+const span = s => s >= 86400 ? tf("{0} days {1} h", Math.floor(s / 86400), Math.floor(s % 86400 / 3600)) : Math.floor(s / 3600) + " h " + Math.floor(s % 3600 / 60) + " min";
 function facts(node, rows) {
   node.replaceChildren(...rows.filter(r => r[1] !== undefined && r[1] !== "").flatMap(([k, v, cls]) => {
     const dd = el("dd", cls || ""); if (v instanceof Node) dd.append(v); else dd.textContent = v;
@@ -544,36 +748,47 @@ function facts(node, rows) {
 async function machine() {
   if (!$("#settings").open || (tab !== "hw" && tab !== "about")) return;
   try { sys = await (await fetch("/api/system")).json(); } catch { return; }
+  showMachine();
+}
+function showMachine() {
+  if (!sys) return;
   const m = sys.memory, d = sys.disk;
   facts($("#hw-facts"), [
-    ["Rechner", sys.model], ["Name im Netz", sys.host], ["Betriebssystem", sys.os], ["Kernel", sys.kernel + " · " + sys.machine],
-    ["Prozessorkerne", String(sys.cpus)], ["Last (1, 5, 15 min)", sys.load && sys.load.map(x => String(x).replace(".", ",")).join(" · ")],
-    ["CPU-Temperatur", sys.cpu_temp !== undefined ? String(sys.cpu_temp).replace(".", ",") + " °C" : "", sys.cpu_temp >= 75 ? "bad" : ""],
-    ["Arbeitsspeicher", m && bytes(m.total - m.available) + " von " + bytes(m.total) + " belegt"],
-    ["davon HamBird-Server", sys.server_memory && bytes(sys.server_memory)],
-    ["Datenträger (Daten)", d && bytes(d.free) + " von " + bytes(d.total) + " frei", d && d.free < 2 ** 29 ? "bad" : ""],
-    ["Rechner läuft seit", sys.uptime !== undefined ? span(sys.uptime) : ""],
-    ["Stromversorgung", sys.undervoltage === undefined ? "" : sys.undervoltage ? "Unterspannung" : "in Ordnung", sys.undervoltage ? "bad" : ""],
+    [t("Machine"), sys.model], [t("Host name"), sys.host], [t("Operating system"), sys.os], ["Kernel", sys.kernel + " · " + sys.machine],
+    [t("Processor cores"), String(sys.cpus)], [t("Load (1, 5, 15 min)"), sys.load && sys.load.map(x => num(x)).join(" · ")],
+    [t("CPU temperature"), sys.cpu_temp !== undefined ? num(sys.cpu_temp) + " °C" : "", sys.cpu_temp >= 75 ? "bad" : ""],
+    [t("Memory"), m && tf("{0} of {1} used", bytes(m.total - m.available), bytes(m.total))],
+    [t("of which HamBird server"), sys.server_memory && bytes(sys.server_memory)],
+    [t("Disk (data)"), d && tf("{0} of {1} free", bytes(d.free), bytes(d.total)), d && d.free < 2 ** 29 ? "bad" : ""],
+    [t("Machine running for"), sys.uptime !== undefined ? span(sys.uptime) : ""],
+    [t("Power supply"), sys.undervoltage === undefined ? "" : t(sys.undervoltage ? "Undervoltage" : "OK"), sys.undervoltage ? "bad" : ""],
   ]);
   const link = el("a", "", sys.source.replace("https://", "")); link.href = sys.source; link.target = "_blank"; link.rel = "noopener";
-  facts($("#about-facts"), [["Programmversion", "HamBird-Server " + sys.version], ["Quelltext", link], ["Python", sys.python], ["Autor", "DJ0SH"]]);
+  facts($("#about-facts"), [[t("Version"), "HamBird-Server " + sys.version], [t("Source code"), link], ["Python", sys.python], [t("Author"), "DJ0SH"]]);
 }
 setInterval(machine, 5000);
 $("#reg-load").onclick = async () => {
   const note = $("#reg-note"); note.className = ""; note.textContent = "";
   const r = await fetch("/api/register/load", {method: "POST"}).catch(() => null);
-  if (!r || !r.ok) { note.className = "bad"; note.textContent = r && r.status === 501 ? "Dafür fehlt das Paket pypdf; der Installer richtet es ein." : r && r.status === 409 ? "Die Liste wird bereits geladen." : "Das Laden ließ sich nicht starten."; }
+  if (!r || !r.ok) { note.className = "bad"; note.textContent = t(r && r.status === 501 ? "The pypdf package is missing for this; the installer sets it up." : r && r.status === 409 ? "The list is already being loaded." : "Loading could not be started."); }
 };
+// The register of call signs comes from the Bundesnetzagentur, or from the FCC where the station's country is the USA
+const usa = () => !!state && !!state.connection && state.connection.region === "us";
+let regBusy = false;
 function register(s) {
   const g = s.register; if (!g) return;
+  $("#reg-text").textContent = t(usa()
+    ? "Only call signs from the FCC's list count as a recognition; the name comes from it as well. The server's own recognition needs the list on this machine. Loading fetches the FCC's licence database (a download of about 200 MB) from fcc.gov and takes a few minutes; only call sign, class and name are stored."
+    : "Only call signs from the Bundesnetzagentur's list count as a recognition; the name comes from it as well. The server's own recognition needs the list on this machine. Loading fetches the PDF file (about 10 MB) from bundesnetzagentur.de and takes a few minutes; only call sign, class and name are stored.");
+  $("#reg-load").textContent = t(usa() ? "Load the list from the FCC" : "Load the list from the Bundesnetzagentur");
   $("#reg-state").textContent = g.count
-    ? g.count.toLocaleString("de-DE") + " Rufzeichen, Stand " + new Date(g.date * 1000).toLocaleDateString("de-DE") + (g.own ? ", selbst geladen" : ", von tmv71-remote")
-    : "Keine Rufzeichenliste vorhanden: jede Lesung in Form eines Rufzeichens zählt.";
+    ? tf(g.own ? "{0} call signs, as of {1}, loaded by this server" : "{0} call signs, as of {1}, from tmv71-remote", g.count.toLocaleString(LOCALE()), new Date(g.date * 1000).toLocaleDateString(LOCALE()))
+    : t("No register of call signs present: every reading shaped like a call sign counts.");
   $("#reg-load").disabled = g.busy;
   const note = $("#reg-note");
-  if (g.busy) { note.className = ""; note.textContent = "Die Liste wird geladen und gelesen …"; }
-  else if (g.error) { note.className = "bad"; note.textContent = "Laden fehlgeschlagen: " + g.error; }
-  else if (note.textContent.startsWith("Die Liste wird geladen")) note.textContent = "Fertig.";
+  if (g.busy) { regBusy = true; note.className = ""; note.textContent = t("The list is being loaded and read …"); }
+  else if (g.error) { regBusy = false; note.className = "bad"; note.textContent = tf("Loading failed: {0}", g.error); }
+  else if (regBusy) { regBusy = false; note.textContent = t("Done."); }
 }
 $("#close-settings").onclick = () => $("#settings").close();
 $("#settings").onclick = e => { if (e.target === $("#settings")) $("#settings").close(); };      // a click beside the dialog closes it
@@ -581,33 +796,49 @@ $("#theme").onclick = () => { const m = MODES[(MODES.indexOf(document.documentEl
   try { localStorage.setItem("hambird-theme", m); } catch (e) {} applyTheme(m); showMode(); };
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme(document.documentElement.dataset.mode));
 showMode();
+// The language button shows the flag of the language on screen; a click changes to the other one and draws everything again
+const FLAGS = {
+  de: '<svg viewBox="0 0 3 2" aria-hidden="true"><path fill="#000" d="M0 0h3v2H0z"/><path fill="#d00" d="M0 .667h3V2H0z"/><path fill="#ffce00" d="M0 1.333h3V2H0z"/></svg>',
+  en: '<svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><clipPath id="flag-uk"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><path fill="#012169" d="M0,0 v30 h60 v-30 z"/>'
+    + '<path stroke="#fff" stroke-width="6" d="M0,0 L60,30 M60,0 L0,30"/><path clip-path="url(#flag-uk)" stroke="#c8102e" stroke-width="4" d="M0,0 L60,30 M60,0 L0,30"/>'
+    + '<path stroke="#fff" stroke-width="10" d="M30,0 v30 M0,15 h60"/><path stroke="#c8102e" stroke-width="6" d="M30,0 v30 M0,15 h60"/></svg>'};
+function showLang() { const b = $("#lang"); b.innerHTML = FLAGS[lang];
+  b.title = lang === "de" ? "Sprache: Deutsch (klicken für English)" : "Language: English (click for Deutsch)"; b.setAttribute("aria-label", b.title); }
+function setLang(l) {
+  lang = l; translate(); showMode(); showLang(); showLink();
+  subsKey = feedKey = callsSeen = relayKey = loraFrames = "";            // the lists are drawn again; the forms keep what was typed, nothing in them is text
+  for (const id of ["#error", "#relay-error", "#conn-note", "#reg-note", "#privacy-note", "#keep-note", "#lora-note", "#lorase-note"]) $(id).textContent = "";
+  render(); drawTimeline(); showMachine();
+}
+$("#lang").onclick = () => { const l = lang === "de" ? "en" : "de"; try { localStorage.setItem("hambird-lang", l); } catch (e) {} setLang(l); };
+showLang();
 
 // Subscribers as a list that stays usable with thousands of entries: search, and only the first rows are drawn
 const SUBS_SHOWN = 200;
 let subsKey = "", subsNote = "", testNote = false;
-// Date and time of a moment, with "heute" or "gestern" where that is shorter to read
+// Date and time of a moment, with "today" or "yesterday" where that is shorter to read
 function lastSeen(ts) {
   const d = new Date(ts * 1000), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-  const days = Math.round((day(new Date()) - day(d)) / 86400000), time = d.toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"}) + " Uhr";
-  return (days === 0 ? "heute" : days === 1 ? "gestern" : d.toLocaleDateString("de-DE", {day: "2-digit", month: "2-digit", year: "numeric"})) + ", " + time;
+  const days = Math.round((day(new Date()) - day(d)) / 86400000), time = d.toLocaleTimeString(LOCALE(), {hour: "2-digit", minute: "2-digit"}) + t("", "clock");
+  return (days === 0 ? t("today") : days === 1 ? t("yesterday") : d.toLocaleDateString(LOCALE(), {day: "2-digit", month: "2-digit", year: "numeric"})) + ", " + time;
 }
-const REACH = {online: "App verbunden", push: "App nicht verbunden, per Push erreichbar", offline: "App nicht verbunden"};
+const REACH = {online: "App connected", push: "App not connected, reachable by push", offline: "App not connected"};
 // Removing a subscriber. One registered through the app is deleted on the hub too, so that is asked first.
 async function removeSubscriber(call, viaApp) {
-  if (viaApp && !confirm(call + " löschen?\n\nDie Registrierung wird auch auf svr.hambird.de gelöscht, mit allen Geräten und den wartenden Rufen. Die App muss sich danach neu registrieren.")) return;
+  if (viaApp && !confirm(tf("Delete {0}?\n\nThe registration is deleted on svr.hambird.de as well, with all devices and the calls waiting. The app has to register again afterwards.", call))) return;
   const r = await fetch("/api/subscribers/" + encodeURIComponent(call), {method: "DELETE"}).catch(() => null);
-  $("#error").textContent = r && r.ok ? "" : r && r.status === 503 ? "Nicht gelöscht: svr.hambird.de ist nicht verbunden." : "Löschen fehlgeschlagen.";
+  $("#error").textContent = r && r.ok ? "" : t(r && r.status === 503 ? "Not deleted: svr.hambird.de is not connected." : "Deleting failed.");
 }
 $("#sub-search").oninput = () => { if (state) subscribers(state); };
 function subscribers(s) {
   const all = s.subscribers, names = s.subscriber_names || {}, local = new Set(s.local_subscribers);
   const q = $("#sub-search").value.trim().toUpperCase();
   const hits = q ? all.filter(c => c.includes(q) || (names[c] || "").toUpperCase().includes(q)) : all;
-  $("#n-subs").textContent = q ? hits.length + " von " + all.length : all.length;
+  $("#n-subs").textContent = q ? tf("{0} of {1}", hits.length, all.length) : all.length;
   const empty = $("#subs .empty");
-  empty.hidden = hits.length > 0; empty.textContent = all.length ? "Kein Teilnehmer passt zur Suche." : "Noch kein Teilnehmer registriert.";
+  empty.hidden = hits.length > 0; empty.textContent = t(all.length ? "No subscriber matches the search." : "No subscriber registered yet.");
   $("#subs table").hidden = hits.length === 0;
-  subsNote = hits.length > SUBS_SHOWN ? "Die ersten " + SUBS_SHOWN + " von " + hits.length + " – Suche eingrenzen, um weitere zu sehen." : "";
+  subsNote = hits.length > SUBS_SHOWN ? tf("The first {0} of {1} – narrow the search to see more.", SUBS_SHOWN, hits.length) : "";
   if (!testNote) $("#sub-more").textContent = subsNote;
   const shown = hits.slice(0, SUBS_SHOWN);
   const reach = (s.hub && s.hub.presence) || {}, seen = (s.hub && s.hub.seen) || {};
@@ -619,17 +850,17 @@ function subscribers(s) {
     const tr = el("tr"), call = el("td"), act = el("td", "num");
     // can the app of this subscriber be reached right now? Only the hub knows, and only for registrations through the app
     // hovering over the row says when the app was last connected and when the subscriber was last called
-    tr.title = (!reach[c] ? "" : (reach[c] === "online" ? "App jetzt online" : seen[c] ? "Zuletzt online: " + lastSeen(seen[c]) : "App war noch nie verbunden") + "\n")
-      + (called[c] ? "Zuletzt gerufen: " + lastSeen(called[c].ts) + " von " + called[c].source : "Noch nicht gerufen");
-    if (reach[c]) { const d = el("span", "reach " + reach[c]); d.title = REACH[reach[c]]; d.setAttribute("role", "img"); d.setAttribute("aria-label", REACH[reach[c]]); call.append(d); }
+    tr.title = (!reach[c] ? "" : (reach[c] === "online" ? t("App online now") : seen[c] ? tf("Last online: {0}", lastSeen(seen[c])) : t("App has never been connected")) + "\n")
+      + (called[c] ? tf("Last called: {0} by {1}", lastSeen(called[c].ts), called[c].source) : t("Not called yet"));
+    if (reach[c]) { const d = el("span", "reach " + reach[c]); d.title = t(REACH[reach[c]]); d.setAttribute("role", "img"); d.setAttribute("aria-label", d.title); call.append(d); }
     call.append(el("span", "call sub", c));
     const viaApp = !local.has(c) || (s.hub.subscribers || []).includes(c);
-    if (viaApp) { const t = el("span", "tag", "App"); t.title = "über die App registriert"; act.append(t); }
-    const b = el("button", "x", "×"); b.type = "button"; b.title = c + (viaApp ? " löschen, auch die Registrierung auf svr.hambird.de" : " entfernen"); b.setAttribute("aria-label", b.title);
+    if (viaApp) { const tag = el("span", "tag", "App"); tag.title = t("registered through the app"); act.append(tag); }
+    const b = el("button", "x", "×"); b.type = "button"; b.title = tf(viaApp ? "Delete {0}, including the registration on svr.hambird.de" : "Remove {0}", c); b.setAttribute("aria-label", b.title);
     b.onclick = () => removeSubscriber(c, viaApp); act.append(b);
-    const test = el("button", "test", "Testruf"); test.type = "button"; test.title = "Testruf an " + c + " senden: die App meldet ihn als Test";
+    const test = el("button", "test", t("Test call")); test.type = "button"; test.title = tf("Send a test call to {0}: the app reports it as a test", c);
     test.onclick = () => testCall(c, test); act.prepend(test);
-    tr.append(call, el("td", names[c] ? "" : "dim", names[c] || "nicht in der Rufzeichenliste"), act); return tr; }));
+    tr.append(call, el("td", names[c] ? "" : "dim", names[c] || t("not in the register of call signs")), act); return tr; }));
 }
 
 // Recognitions: search, at most LIST_SHOWN rows, and drawn again only when something changed,
@@ -638,40 +869,40 @@ const LIST_SHOWN = 200;
 let feedKey = "", callsSeen = "";
 // Clear a whole list, after asking: recognitions and calls are deleted on the server's disk as well
 document.querySelectorAll("section h2 .clear").forEach(b => b.onclick = async () => {
-  if (!confirm(b.dataset.ask)) return;
+  if (!confirm(t(b.dataset.ask))) return;
   const r = await fetch("/api/lists/" + b.dataset.list, {method: "DELETE"}).catch(() => null);
-  if (!r || !r.ok) { alert("Löschen ist fehlgeschlagen."); return; }
+  if (!r || !r.ok) { alert(t("Clearing failed.")); return; }
   if (b.dataset.list !== "heard") loadTimeline();
 });
 $("#feed-search").oninput = () => { if (state) feed(state, new Set(state.subscribers)); };
 function feed(s, subs) {
   const q = $("#feed-search").value.trim().toUpperCase();
   const hits = q ? s.feed.filter(r => (r.call + " " + (r.name || "") + " " + (r.city || "")).toUpperCase().includes(q)) : s.feed;
-  $("#n-feed").textContent = q ? hits.length + " von " + s.feed.length : s.feed.length;
-  $("#feed-more").textContent = hits.length > LIST_SHOWN ? "Die neuesten " + LIST_SHOWN + " von " + hits.length + " – Suche eingrenzen, um weitere zu sehen." : "";
+  $("#n-feed").textContent = q ? tf("{0} of {1}", hits.length, s.feed.length) : s.feed.length;
+  $("#feed-more").textContent = hits.length > LIST_SHOWN ? tf("The newest {0} of {1} – narrow the search to see more.", LIST_SHOWN, hits.length) : "";
   const key = q + "/" + hits.length + "/" + (hits[0] ? hits[0].ts : 0) + "/" + s.subscribers.length;
   if (key === feedKey) return;
   feedKey = key;
   rows("#feed", hits.slice(0, LIST_SHOWN), r => row([stamp(r.ts), callCell(r.call, subs.has(r.call)), r.name || "", r.city || "",
     (() => { const td = el("td", "num"), w = el("span", "conf"), bar = el("i"); bar.style.setProperty("--w", Math.round(r.conf * 100) + "%");
-      w.append(bar, el("span", "", Math.round(r.conf * 100) + " %")); td.append(w); return td; })()], r.valid ? "" : "bad-row"));
-  $("#feed .empty").textContent = s.feed.length ? "Keine Erkennung passt zur Suche." : "Noch keine Erkennung.";
+      w.append(bar, el("span", "", tf("{0}%", Math.round(r.conf * 100)))); td.append(w); return td; })()], r.valid ? "" : "bad-row"));
+  $("#feed .empty").textContent = t(s.feed.length ? "No recognition matches the search." : "No recognition yet.");
 }
 
 // Timeline: single marks up to a day, counts per interval for weeks and months. The data comes
 // from /api/timeline, which reads what the server keeps on disk; the right edge is now.
-const TL_RANGES = [1, 6, 24, 168, 720, 8760], TL_NAMES = {1: "1 h", 6: "6 h", 24: "24 h", 168: "7 Tagen", 720: "30 Tagen", 8760: "12 Monaten"};
+const TL_RANGES = [1, 6, 24, 168, 720, 8760], TL_NAMES = {1: "1 h", 6: "6 h", 24: "24 h", 168: "7 days", 720: "30 days", 8760: "12 months"};
 // A test call to one subscriber: goes through the hub to the app, marked as a test, counted nowhere
 async function testCall(call, button) {
-  const out = $("#sub-more"); button.disabled = true; testNote = true; out.textContent = "Testruf an " + call + " …";
+  const out = $("#sub-more"); button.disabled = true; testNote = true; out.textContent = tf("Test call to {0} …", call);
   let text;
   try {
     const r = await fetch("/api/test-call", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({call})});
-    text = r.ok ? "Testruf an " + call + " um " + clock(Date.now() / 1000) + " an svr.hambird.de übergeben. Die App meldet ihn, wenn sie verbunden ist."
-      : r.status === 503 ? "Testruf nicht gesendet: svr.hambird.de ist nicht erreichbar."
-      : r.status === 409 ? "Testruf nicht möglich: Dieser Server ist nicht mit svr.hambird.de verbunden."
-      : "Testruf nicht gesendet (Fehler " + r.status + ").";
-  } catch (e) { text = "Testruf nicht gesendet: Server nicht erreichbar."; }
+    text = r.ok ? tf("Test call to {0} handed to svr.hambird.de at {1}. The app reports it when it is connected.", call, clock(Date.now() / 1000))
+      : r.status === 503 ? t("Test call not sent: svr.hambird.de cannot be reached.")
+      : r.status === 409 ? t("Test call not possible: this server is not connected to svr.hambird.de.")
+      : tf("Test call not sent (error {0}).", r.status);
+  } catch (e) { text = t("Test call not sent: server cannot be reached."); }
   out.textContent = text; setTimeout(() => { button.disabled = false; }, 3000);
   setTimeout(() => { testNote = false; out.textContent = subsNote; }, 12000);
 }
@@ -739,21 +970,21 @@ function drawTimeline() {
   const d = tlData; if (!d || !state) return;
   const span = d.to - d.from, pos = ts => ((ts - d.from) / span * 100).toFixed(2) + "%", subs = new Set(state.subscribers);
   const date = ts => new Date(ts * 1000);
-  const hm = ts => date(ts).toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"});
-  const dm = ts => date(ts).toLocaleDateString("de-DE", {day: "2-digit", month: "2-digit"});
+  const hm = ts => date(ts).toLocaleTimeString(LOCALE(), {hour: "2-digit", minute: "2-digit"});
+  const dm = ts => date(ts).toLocaleDateString(LOCALE(), {day: "2-digit", month: "2-digit"});
   // grid lines on round local times: minutes, hours, days or months
   const ticks = [];
   if (d.hours === 8760) { const t = date(d.from); t.setDate(1); t.setHours(0, 0, 0, 0);
-    for (t.setMonth(t.getMonth() + 1); t / 1000 < d.to; t.setMonth(t.getMonth() + 1)) ticks.push([t / 1000, t.toLocaleDateString("de-DE", {month: "short"}) + (t.getMonth() === 0 ? " " + t.getFullYear() : "")]);
+    for (t.setMonth(t.getMonth() + 1); t / 1000 < d.to; t.setMonth(t.getMonth() + 1)) ticks.push([t / 1000, t.toLocaleDateString(LOCALE(), {month: "short"}) + (t.getMonth() === 0 ? " " + t.getFullYear() : "")]);
   } else if (d.hours >= 168) { const every = d.hours === 168 ? 1 : 5, t = date(d.from); t.setHours(0, 0, 0, 0);
-    for (t.setDate(t.getDate() + 1); t / 1000 < d.to; t.setDate(t.getDate() + every)) ticks.push([t / 1000, (d.hours === 168 ? t.toLocaleDateString("de-DE", {weekday: "short"}) + " " : "") + dm(t / 1000)]);
+    for (t.setDate(t.getDate() + 1); t / 1000 < d.to; t.setDate(t.getDate() + every)) ticks.push([t / 1000, (d.hours === 168 ? t.toLocaleDateString(LOCALE(), {weekday: "short"}) + " " : "") + dm(t / 1000)]);
   } else { const step = d.hours === 1 ? 600 : d.hours === 6 ? 3600 : 4 * 3600, zone = date(d.to).getTimezoneOffset() * 60;
     for (let t = Math.ceil((d.from - zone) / step) * step + zone; t < d.to; t += step) ticks.push([t, hm(t)]);
   }
   const grid = [];
   for (const [t, text] of ticks) { const f = (t - d.from) / span; if (f < .04 || f > (d.live ? .95 : .86)) continue;
     const line = el("i"), label = el("b", "", text); line.style.left = label.style.left = pos(t); grid.push(line, label); }
-  const nowLabel = el("b", "now", d.live ? "jetzt" : d.hours >= 168 ? dm(d.to) : dm(d.to) + " " + hm(d.to));
+  const nowLabel = el("b", "now", d.live ? t("now") : d.hours >= 168 ? dm(d.to) : dm(d.to) + " " + hm(d.to));
   const nav = n => $('#timeline [data-pan="' + n + '"]'), fixed = d.oldest + span >= Date.now() / 1000;
   nav(-1).disabled = fixed || d.from <= d.oldest + 1; nav(1).disabled = nav(0).disabled = d.live; nowLabel.style.left = "100%"; grid.push(nowLabel);
   $("#timeline .grid").replaceChildren(...grid);
@@ -762,20 +993,20 @@ function drawTimeline() {
     const n = d.rec_bins.length, top = Math.max(1, ...d.rec_bins), w = (100 / n).toFixed(3) + "%";
     const when = i => { const t = d.from + i * d.step; return d.step >= 86400 ? dm(t) : dm(t) + " " + hm(t) + "–" + hm(t + d.step); };
     d.rec_bins.forEach((c, i) => { recs += c; if (!c) return; const m = el("i", "bar"); m.style.left = (i / n * 100).toFixed(3) + "%"; m.style.width = w;
-      m.style.height = Math.max(3, Math.round(c / top * 26)) + "px"; m.title = when(i) + " · " + c + (c === 1 ? " Erkennung" : " Erkennungen"); marks.push(m); });
+      m.style.height = Math.max(3, Math.round(c / top * 26)) + "px"; m.title = when(i) + " · " + tf(c === 1 ? "{0} recognition" : "{0} recognitions", c); marks.push(m); });
     d.call_bins.forEach((c, i) => { calls += c; if (!c) return; const m = el("i", "bar callbar"); m.style.left = (i / n * 100).toFixed(3) + "%"; m.style.width = w;
-      m.title = when(i) + " · " + c + (c === 1 ? " Ruf" : " Rufe"); marks.push(m); });
+      m.title = when(i) + " · " + tf(c === 1 ? "{0} call" : "{0} calls", c); marks.push(m); });
   } else {
     const hue = avatarHue;
     for (const r of d.recs) { const m = el("i", "rec" + (subs.has(r.call) ? " sub" : "") + (r.valid ? "" : " bad")); m.style.left = pos(r.ts); m.style.setProperty("--hue", hue(r.call));
-      m.title = clock(r.ts) + " · " + r.call + (r.name ? " · " + r.name : "") + (r.valid ? "" : " · nicht in der Rufzeichenliste"); marks.push(m); }
+      m.title = clock(r.ts) + " · " + r.call + (r.name ? " · " + r.name : "") + (r.valid ? "" : " · " + t("not in the register of call signs")); marks.push(m); }
     // the call signs under their marks, the newest first, as many as fit side by side
     const width = $("#timeline .tl").clientWidth || 1, room = 52; let edge = width;
     for (let k = d.recs.length - 1; k >= 0; k--) { const r = d.recs[k];       // at the edges a name moves inwards, to stay whole
       const x = Math.min(Math.max((r.ts - d.from) / span * width, room / 2), width - room / 2);
       if (x + room / 2 > edge) continue; edge = x - room / 2;
       const t = el("em", (subs.has(r.call) ? "sub" : "") + (r.valid ? "" : " bad"), r.call); t.style.left = (x / width * 100).toFixed(2) + "%"; t.style.setProperty("--hue", hue(r.call)); marks.push(t); }
-    for (const c of d.calls) { const m = el("i", "call"); m.style.left = pos(c.ts); m.title = clock(c.ts) + " · Ruf für " + c.target + " von " + c.source; marks.push(m); }
+    for (const c of d.calls) { const m = el("i", "call"); m.style.left = pos(c.ts); m.title = clock(c.ts) + " · " + tf("Call for {0} from {1}", c.target, c.source); marks.push(m); }
     recs = d.total; calls = d.calls.length;
   }
   // carrier: one piece per run of bins in which the squelch was open, the stronger the longer it was
@@ -787,11 +1018,11 @@ function drawTimeline() {
       if (ch.step >= 3600) {       // long ranges: one bar per interval, as high as the share of time with carrier
         const m = el("i", "busy share"), secs = Math.round(ch.busy[i] * ch.step); m.style.left = at(i); m.style.width = (100 / n).toFixed(3) + "%";
         m.style.height = Math.max(2, Math.round(Math.sqrt(ch.busy[i]) * 16)) + "px";
-        m.title = label(i, i + 1) + " · Träger " + (secs >= 90 ? Math.round(secs / 60) + " min" : secs + " s") + " (" + Math.round(ch.busy[i] * 100) + " %)"; marks.push(m); continue; }
+        m.title = label(i, i + 1) + " · " + tf("Carrier {0} ({1}%)", secs >= 90 ? Math.round(secs / 60) + " min" : secs + " s", Math.round(ch.busy[i] * 100)); marks.push(m); continue; }
       let j = i, sum = 0; while (j < n && ch.busy[j]) sum += ch.busy[j++];
       const m = el("i", "busy"), secs = Math.round(sum * ch.step); m.style.left = at(i); m.style.width = ((j - i) / n * 100).toFixed(3) + "%";
       m.style.opacity = (.25 + .75 * Math.sqrt(sum / (j - i))).toFixed(2);
-      m.title = label(i, j) + " · Träger " + (secs >= 90 ? Math.round(secs / 60) + " min" : secs + " s"); marks.push(m); i = j; }
+      m.title = label(i, j) + " · " + tf("Carrier {0}", secs >= 90 ? Math.round(secs / 60) + " min" : secs + " s"); marks.push(m); i = j; }
     // audio level: the peak of every bin as an area, from −60 dB at the bottom to 0 dB at the top
     const y = db => (100 - Math.max(0, Math.min(1, (db + 60) / 60)) * 100).toFixed(1); let path = "";
     for (let i = 0; i < n; i++) { if (ch.level[i] === null) continue;
@@ -801,12 +1032,13 @@ function drawTimeline() {
       // green up to −24 dB, yellow at −15 dB, red towards full scale
       svg.insertAdjacentHTML("beforeend", '<linearGradient id="tl-level" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0"><stop offset="0"/><stop offset=".6"/><stop offset=".75"/><stop offset="1"/></linearGradient>'); }
     svg.setAttribute("viewBox", "0 0 " + n + " 100"); svg.firstChild.setAttribute("d", path);
-    lane.title = ch.now_level === null || ch.now_level === undefined ? "Kein Audiopegel bekannt" : "Audiopegel jetzt: " + Math.round(ch.now_level) + " dB";
-    $("#timeline .l-busy").title = ch.now_busy === null || ch.now_busy === undefined ? "Träger: nicht bekannt" : ch.now_busy ? "Träger: jetzt da" : "Träger: jetzt keiner";
+    lane.title = ch.now_level === null || ch.now_level === undefined ? t("No audio level known") : tf("Audio level now: {0} dB", Math.round(ch.now_level));
+    $("#timeline .l-busy").title = ch.now_busy === null || ch.now_busy === undefined ? t("Carrier: not known") : t(ch.now_busy ? "Carrier: present now" : "Carrier: none now");
   } else if (svg) svg.firstChild.setAttribute("d", "");
   $("#timeline .marks").replaceChildren(...marks);
   $("#timeline .tl-row").classList.toggle("bins", !!d.rec_bins); tlShift();
-  $("#tl-count").textContent = calls + (calls === 1 ? " Ruf, " : " Rufe, ") + recs + (recs === 1 ? " Erkennung" : " Erkennungen") + " in " + TL_NAMES[d.hours] + (d.live ? "" : " bis " + dm(d.to) + " " + hm(d.to));
+  const count = tf(calls === 1 ? "{0} call" : "{0} calls", calls) + ", " + tf(recs === 1 ? "{0} recognition" : "{0} recognitions", recs), range = t(TL_NAMES[d.hours], "in");
+  $("#tl-count").textContent = d.live ? count + " in " + range : tf("{0} in {1} up to {2}", count, range, dm(d.to) + " " + hm(d.to));
 }
 // called with every state from the server: fetch again when something new was recognised
 function timeline(s) {
@@ -818,34 +1050,34 @@ function render() {
   if (!state) return;
   const s = state, now = Date.now() / 1000 + skew, subs = new Set(s.subscribers);
   const audio = s.source.kind === "audio";      // the server recognises itself, from a sound input
-  pill("#p-src", s.source.connected ? "ok" : "bad", audio ? (s.source.connected ? "Audio-Eingang läuft" : "Audio-Eingang fehlt") : s.source.connected ? "tmv71-remote verbunden" : "tmv71-remote nicht erreichbar");
+  pill("#p-src", s.source.connected ? "ok" : "bad", t(audio ? (s.source.connected ? "Audio input running" : "Audio input missing") : s.source.connected ? "tmv71-remote connected" : "tmv71-remote not reachable"));
 
   $("#p-src").title = s.source.connected ? s.source.url : (s.source.error || s.source.url);
   pill("#p-asr", !s.source.connected && !audio ? "" : s.source.asr_enabled && s.source.asr_ready ? "ok" : "warn",
-       !s.source.connected && !audio ? "Erkennung unbekannt" : s.source.asr_enabled ? (s.source.asr_ready ? "Erkennung läuft" : "Erkennung nicht bereit") : "Erkennung aus");
+       t(!s.source.connected && !audio ? "Recognition unknown" : s.source.asr_enabled ? (s.source.asr_ready ? "Recognition running" : "Recognition not ready") : "Recognition off"));
   $("#p-hub").hidden = !s.hub.configured;
-  pill("#p-hub", s.hub.connected ? "ok" : "bad", s.hub.connected ? "svr.hambird.de verbunden" : "svr.hambird.de nicht erreichbar");
+  pill("#p-hub", s.hub.connected ? "ok" : "bad", t(s.hub.connected ? "svr.hambird.de connected" : "svr.hambird.de not reachable"));
   $("#t-calls").textContent = s.calls.length;
   $("#t-stations").textContent = s.stations;
-  $("#t-last").textContent = s.feed.length ? "vor " + ago(now - s.feed[0].ts) : "–";
+  $("#t-last").textContent = s.feed.length ? tf("{0} ago", ago(now - s.feed[0].ts)) : "–";
   $("#t-up").textContent = ago(now - s.started);
   // the repeater by its name from the table, the frequency on a line of its own; without an entry the frequency stands for the name
   $("#t-relay").textContent = s.repeater || s.frequency || "–";
-  $("#t-relay-sub").replaceChildren("Station hört auf", ...(s.frequency ? [el("br"), s.repeater ? s.frequency + " MHz" : "MHz"] : []));
+  $("#t-relay-sub").replaceChildren(t("Station listens on"), ...(s.frequency ? [el("br"), s.repeater ? s.frequency + " MHz" : "MHz"] : []));
   const newest = s.calls.length ? s.calls[0].ts : null;
   const callsKey = s.calls.length + "/" + newest;
   if (callsKey !== callsSeen) { callsSeen = callsKey; $("#calls .calllist").replaceChildren(...s.calls.slice(0, LIST_SHOWN).map((c, n) => {
     const card = el("div", "callcard" + (n === 0 && seenCall !== null && newest !== seenCall ? " new" : ""));
-    const who = el("div", "who"); who.append(el("span", "call sub", c.target), el("span", "arrow", "von"), el("span", "call", c.source));
+    const who = el("div", "who"); who.append(el("span", "call sub", c.target), el("span", "arrow", t("from")), el("span", "call", c.source));
     if (c.source_name) who.append(el("span", "dim", " · " + c.source_name));
-    const t = el("time", "", stamp(c.ts)); t.title = new Date(c.ts * 1000).toLocaleString("de-DE");
+    const time = el("time", "", stamp(c.ts)); time.title = new Date(c.ts * 1000).toLocaleString(LOCALE());
     const bell = el("i", "ico hot"); bell.setAttribute("aria-hidden", "true"); bell.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
-    card.append(bell, who, t, el("div", "hex", "Call-Frame " + c.frame)); return card; })); }
+    card.append(bell, who, time, el("div", "hex", tf("Call frame {0}", c.frame))); return card; })); }
   $("#calls .empty").hidden = s.calls.length > 0;
   seenCall = newest === null ? 0 : newest;
-  $("#n-calls").textContent = s.calls.length; $("#n-heard").textContent = s.heard.length + " von 16";
+  $("#n-calls").textContent = s.calls.length; $("#n-heard").textContent = tf("{0} of {1}", s.heard.length, 16);
   rows("#heard", s.heard, h => row([callCell(h.call, h.subscriber, true), h.name || "", el("td", "num", h.count), el("td", "num", ago(now - h.last))]));
-  $("#bframe").textContent = s.broadcast_frame ? "Broadcast-Frame: " + s.broadcast_frame : "";
+  $("#bframe").textContent = s.broadcast_frame ? tf("Broadcast frame: {0}", s.broadcast_frame) : "";
   for (const [list, n] of [["calls", s.calls.length], ["heard", s.heard.length], ["recognitions", s.feed.length]])
     document.querySelector('section h2 .clear[data-list="' + list + '"]').disabled = !n;
   feed(s, subs);
@@ -857,23 +1089,25 @@ function render() {
   if (s.privacy && document.activeElement !== $("#privacy-names")) $("#privacy-names").checked = s.privacy.full_names;
   if (s.privacy && s.privacy.keep_days) { keepDays = s.privacy.keep_days;
     if (document.activeElement !== $("#privacy-keep")) $("#privacy-keep").value = keepDays;
-    for (const e of document.querySelectorAll(".keep-days")) e.textContent = keepDays === 1 ? "1 Tag" : keepDays + " Tage"; }
+    for (const e of document.querySelectorAll(".keep-days")) e.textContent = daysText(keepDays); }
   register(s);
   $("#sim").hidden = !s.simulate;
 }
 
+let linked = null;            // null until the first connection has been tried: the pill keeps the text of the page
+function showLink() { if (linked !== null) pill("#p-link", linked ? "ok" : "bad", t(linked ? "Dashboard connected" : "Dashboard disconnected")); }
 function connect() {
   const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
-  ws.onopen = () => pill("#p-link", "ok", "Dashboard verbunden");
+  ws.onopen = () => { linked = true; showLink(); };
   ws.onmessage = e => { state = JSON.parse(e.data); skew = state.now - Date.now() / 1000; render(); };
-  ws.onclose = () => { pill("#p-link", "bad", "Dashboard getrennt"); setTimeout(connect, 3000); };
+  ws.onclose = () => { linked = false; showLink(); setTimeout(connect, 3000); };
 }
 async function post(url, input, errorBox) {
   const call = input.value.trim().toUpperCase(); if (!call) return;
   const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({call})});
   if (r.ok) { input.value = ""; if (errorBox) errorBox.textContent = ""; }
-  else if (errorBox) errorBox.textContent = r.status === 404 ? "Dieses Rufzeichen steht nicht in der Rufzeichenliste der Bundesnetzagentur."
-    : "Kein gültiges Rufzeichen (A–Z, 0–9, höchstens 9 Zeichen).";
+  else if (errorBox) errorBox.textContent = t(r.status === 404 ? (usa() ? "This call sign is not in the FCC's register of call signs." : "This call sign is not in the Bundesnetzagentur's register of call signs.")
+    : "Not a valid call sign (A–Z, 0–9, at most 9 characters).");
 }
 // Relays: the radio gives the frequency, this table the name that goes with it
 let relayKey = "";
@@ -882,12 +1116,12 @@ let relayKey = "";
 let connKey = null;
 function connection(s) {
   const c = s.connection, key = JSON.stringify(c);
+  if (c) $("#conn-key").placeholder = t(c.hub_key_set ? "set, leave empty to keep it" : "none set yet");
   if (!c || key === connKey || $("#conn").contains(document.activeElement)) return;
   connKey = key;
   $("#conn-tmv71").value = c.tmv71_ws; $("#conn-hub").value = c.hub_ws; $("#conn-key").value = "";
-  $("#conn-source").value = c.source; $("#conn-device").value = c.audio_device; $("#conn-frequency").value = c.set_frequency;
+  $("#conn-source").value = c.source; $("#conn-device").value = c.audio_device; $("#conn-frequency").value = c.set_frequency; $("#c-region").value = c.region || "de";
   audioReady = c.audio_ready; connRows();
-  $("#conn-key").placeholder = c.hub_key_set ? "gesetzt, leer lassen zum Behalten" : "noch keiner gesetzt";
   $("#conn-clear").checked = false;
 }
 // Privacy: the switch is saved as soon as it is changed
@@ -896,23 +1130,24 @@ $("#privacy-names").onchange = async e => {
   try {
     const r = await fetch("/api/privacy", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({full_names: box.checked})});
     if (!r.ok) throw new Error(r.status);
-    note.textContent = box.checked ? "Gespeichert: der volle Name wird übertragen." : "Gespeichert: nur der Vorname wird übertragen.";
-  } catch (err) { box.checked = !box.checked; note.className = "bad"; note.textContent = "Speichern fehlgeschlagen"; }
+    note.textContent = t(box.checked ? "Saved: the full name is transmitted." : "Saved: only the first name is transmitted.");
+  } catch (err) { box.checked = !box.checked; note.className = "bad"; note.textContent = t("Saving failed"); }
   box.blur();
 };
 // How long recognitions and calls are kept: saved when the field is left or Return is pressed
 let keepDays = 7;
+const daysText = n => tf(n === 1 ? "{0} day" : "{0} days", n);
 $("#privacy-keep").onchange = async e => {
   const field = e.target, note = $("#keep-note"), days = Number(field.value); note.className = ""; note.textContent = "";
-  if (!Number.isInteger(days) || days < 1 || days > 365) { field.value = keepDays; note.className = "bad"; note.textContent = "Bitte 1 bis 365 Tage."; return; }
+  if (!Number.isInteger(days) || days < 1 || days > 365) { field.value = keepDays; note.className = "bad"; note.textContent = t("Please enter 1 to 365 days."); return; }
   if (days === keepDays) return;
-  if (days < keepDays && !confirm("Frist auf " + (days === 1 ? "1 Tag" : days + " Tage") + " verkürzen? Ältere Erkennungen und Rufe werden sofort gelöscht.")) { field.value = keepDays; return; }
+  if (days < keepDays && !confirm(tf("Shorten the period to {0}? Older recognitions and calls are deleted at once.", daysText(days)))) { field.value = keepDays; return; }
   try {
     const r = await fetch("/api/privacy", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({keep_days: days})});
     if (!r.ok) throw new Error(r.status);
-    note.textContent = "Gespeichert: Aufbewahrung " + (days === 1 ? "1 Tag" : days + " Tage") + ".";
+    note.textContent = tf("Saved: kept for {0}.", daysText(days));
     loadTimeline();
-  } catch (err) { field.value = keepDays; note.className = "bad"; note.textContent = "Speichern fehlgeschlagen"; }
+  } catch (err) { field.value = keepDays; note.className = "bad"; note.textContent = t("Saving failed"); }
   field.blur();
 };
 // Only the fields of the chosen source are shown; the sound inputs of the machine are offered once.
@@ -929,49 +1164,55 @@ function connRows() {
 $("#conn-source").onchange = connRows;
 $("#conn-form").onsubmit = async e => {
   e.preventDefault();
-  const note = $("#conn-note"); note.className = ""; note.textContent = "Speichere …";
+  const note = $("#conn-note"); note.className = ""; note.textContent = t("Saving …");
   try {
     const r = await fetch("/api/connection", {method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({tmv71_ws: $("#conn-tmv71").value, hub_ws: $("#conn-hub").value, hub_key: $("#conn-key").value, clear_key: $("#conn-clear").checked,
-        source: $("#conn-source").value, audio_device: $("#conn-device").value || null, frequency: $("#conn-frequency").value})});
-    if (!r.ok) { const d = await r.json().catch(() => ({})); note.className = "bad"; note.textContent = CONN_ERRORS[r.status === 400 ? d.detail : ""] || "Speichern fehlgeschlagen (" + r.status + ")"; return; }
-    connKey = null; document.activeElement.blur(); note.textContent = "Gespeichert, verbinde neu";
-  } catch (err) { note.className = "bad"; note.textContent = "Server nicht erreichbar"; }
+        source: $("#conn-source").value, audio_device: $("#conn-device").value || null, frequency: $("#conn-frequency").value, region: $("#c-region").value})});
+    if (!r.ok) { const d = await r.json().catch(() => ({})); note.className = "bad"; note.textContent = t(CONN_ERRORS[r.status === 400 ? d.detail : ""]) || tf("Saving failed ({0})", r.status); return; }
+    connKey = null; document.activeElement.blur(); note.textContent = t("Saved, reconnecting");
+  } catch (err) { note.className = "bad"; note.textContent = t("Server cannot be reached"); }
 };
 // ---- LoRa: what the transmitter does, and its settings
-const mhzText = hz => (hz / 1e6).toFixed(3).replace(".", ",") + " MHz";
+const mhzText = hz => num((hz / 1e6).toFixed(3)) + " MHz";
 const msText = s => Math.round(s * 1000) + " ms";
-const KIND = {beacon: "Beacon", call: "Ruf", broadcast: "Broadcast", ota_start: "Firmware-Start", ota_data: "Firmware-Daten", unknown: "unbekannt"};
-const CHIP_MODE = {standby: "bereit", "standby (xosc)": "bereit", synthesiser: "Synthesizer", receiving: "hört mit", transmitting: "sendet"};
+const KIND = {beacon: "Beacon", call: "Call", broadcast: "Broadcast", ota_start: "Firmware start", ota_data: "Firmware data", unknown: "unknown"};
+const CHIP_MODE = {standby: "ready", "standby (xosc)": "ready", synthesiser: "synthesiser", receiving: "listening", transmitting: "transmitting"};
 let loraKey = "", loraFrames = "";
 const svgEl = (tag, attrs, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
 // The minute as a strip of 16 slots: the station's own slot, the frames it sent in this minute and where the clock is
+// What a frame says, from the fields the server gives, in the language shown
+function frameText(f) {
+  if (f.kind === "beacon" && f.minute !== undefined) return tf("Minute {0}", f.minute) + (f.announce.length ? tf(", then: {0}", f.announce.map(k => t(KIND[k] || k)).join(", ")) : "");
+  if (f.kind === "call" && f.target) return f.target + " " + t("from") + " " + f.source;
+  return f.text || "";
+}
 function loraMinute(l, now) {
   const g = $("#lg-minute"), W = 400, x = s => 6 + s / 60 * (W - 12), start = Math.floor(now / 60) * 60, c = l.settings, parts = [];
   for (let i = 0; i < 16; i++) parts.push(svgEl("rect", {x: x(i * 3.75), y: 18, width: x(3.75) - x(0), height: 56, class: i === c.slot ? "own" : "slot"}));
   for (const [sec, label] of [[0, "0 s"], [15, "15"], [30, "30"], [45, "45"]]) parts.push(svgEl("text", {x: x(sec) + 2, y: 90}, label));
-  parts.push(svgEl("text", {x: x(c.slot * 3.75) + (c.slot > 12 ? -34 : 2), y: 12}, "Schlitz " + c.slot));
+  parts.push(svgEl("text", {x: x(c.slot * 3.75) + (c.slot > 12 ? -34 : 2), y: 12}, tf("Slot {0}", c.slot)));
   for (const f of l.frames) if (f.ts >= start && f.ts < start + 60) {
     const r = svgEl("rect", {x: x(f.ts - start), y: f.dir === "tx" ? 24 : 52, width: Math.max(1.5, x(f.airtime) - x(0)), height: f.dir === "tx" ? 44 : 16, class: f.dir === "tx" ? f.kind : "rx"});
-    r.append(svgEl("title", {}, clock(f.ts) + " · " + (f.dir === "tx" ? "gesendet" : "empfangen") + " · " + (KIND[f.kind] || f.kind) + (f.text ? " · " + f.text : ""))); parts.push(r); }
+    r.append(svgEl("title", {}, clock(f.ts) + " · " + t(f.dir === "tx" ? "sent" : "received") + " · " + (t(KIND[f.kind]) || f.kind) + (frameText(f) ? " · " + frameText(f) : ""))); parts.push(r); }
   parts.push(svgEl("line", {x1: x(now - start), x2: x(now - start), y1: 12, y2: 80, class: "now"}));
-  g.replaceChildren(...parts); $("#lg-now").textContent = "16 Zeitschlitze · Sekunde " + Math.floor(now - start);
+  g.replaceChildren(...parts); $("#lg-now").textContent = tf("16 time slots · second {0}", Math.floor(now - start));
 }
 // Airtime of each minute, stacked by kind of frame; under it the hour's airtime against the limit that is set
 function loraAirtime(l) {
   const g = $("#lg-airtime"), W = 400, top = 8, base = 64, m = l.minutes, parts = [], max = Math.max(200, ...m.map(r => r[1] + r[2] + r[3])), w = (W - 12) / m.length;
   parts.push(svgEl("line", {x1: 6, x2: W - 6, y1: top, y2: top, class: "grid"}), svgEl("text", {x: 8, y: top + 10}, Math.round(max) + " ms"));
   m.forEach((r, i) => { let y = base; for (const [k, cls] of [[1, "beacon"], [2, "call"], [3, "broadcast"]]) if (r[k]) { const h = r[k] / max * (base - top); y -= h;
-    const b = svgEl("rect", {x: 6 + i * w + 1, y, width: Math.max(1, w - 2), height: h, class: cls}); b.append(svgEl("title", {}, clock(r[0]).slice(0, 5) + " · " + KIND[cls] + " " + r[k] + " ms")); parts.push(b); } });
+    const b = svgEl("rect", {x: 6 + i * w + 1, y, width: Math.max(1, w - 2), height: h, class: cls}); b.append(svgEl("title", {}, clock(r[0]).slice(0, 5) + " · " + t(KIND[cls]) + " " + r[k] + " ms")); parts.push(b); } });
   const share = Math.min(1, l.duty / l.settings.duty_limit);
   parts.push(svgEl("rect", {x: 6, y: 72, width: W - 12, height: 7, rx: 3.5, class: "track"}), svgEl("rect", {x: 6, y: 72, width: Math.max(share ? 3 : 0, share * (W - 12)), height: 7, rx: 3.5, class: "used" + (share >= 1 ? " full" : share > .8 ? " near" : "")}),
-    svgEl("text", {x: 6, y: 93}, String(l.duty).replace(".", ",") + " % der Stunde, Grenze " + String(l.settings.duty_limit).replace(".", ",") + " %"));
-  g.replaceChildren(...parts); $("#lg-air").textContent = String(l.airtime_hour).replace(".", ",") + " s in 60 min · letzte 30 min";
+    svgEl("text", {x: 6, y: 93}, tf("{0}% of the hour, limit {1}%", num(l.duty), num(l.settings.duty_limit))));
+  g.replaceChildren(...parts); $("#lg-air").textContent = tf("{0} s in 60 min · last 30 min", num(l.airtime_hour));
 }
 function loraNoise(l, now) {
   const g = $("#lg-noise"), W = 400, top = 10, base = 78, n = l.noise_log, parts = [];
-  $("#lg-noise-now").textContent = l.noise === null ? "" : String(l.noise).replace(".", ",") + " dBm";
-  if (n.length < 2) { g.replaceChildren(svgEl("text", {x: W / 2, y: 54, "text-anchor": "middle"}, l.settings.listen ? "Noch zu wenig Messwerte" : "Mithören ist aus")); return; }
+  $("#lg-noise-now").textContent = l.noise === null ? "" : num(l.noise) + " dBm";
+  if (n.length < 2) { g.replaceChildren(svgEl("text", {x: W / 2, y: 54, "text-anchor": "middle"}, t(l.settings.listen ? "Too few readings yet" : "Listening is off"))); return; }
   const lo = Math.floor(Math.min(...n.map(v => v[1])) / 5) * 5 - 5, hi = Math.max(lo + 15, Math.ceil(Math.max(...n.map(v => v[1])) / 5) * 5 + 5);
   const x = ts => 6 + (1 - (now - ts) / 1800) * (W - 12), y = db => base - (db - lo) / (hi - lo) * (base - top);
   const pts = n.filter(v => now - v[0] <= 1800).map(v => x(v[0]).toFixed(1) + "," + y(v[1]).toFixed(1));
@@ -979,8 +1220,8 @@ function loraNoise(l, now) {
   parts.push(svgEl("line", {x1: 6, x2: W - 6, y1: top, y2: top, class: "grid"}), svgEl("line", {x1: 6, x2: W - 6, y1: base, y2: base, class: "grid"}),
     svgEl("polygon", {points: pts[0].split(",")[0] + "," + base + " " + pts.join(" ") + " " + pts[pts.length - 1].split(",")[0] + "," + base, class: "noise-area"}),
     svgEl("polyline", {points: pts.join(" "), class: "noise"}), svgEl("text", {x: 8, y: top + 10}, hi + " dBm"), svgEl("text", {x: 8, y: base - 3}, lo + " dBm"),
-    svgEl("text", {x: 6, y: 93}, "vor 30 min"), svgEl("text", {x: W - 6, y: 93, "text-anchor": "end"}, "jetzt"));
-  for (const f of l.frames) if (f.dir === "rx" && now - f.ts <= 1800) { const d = svgEl("circle", {cx: x(f.ts), cy: Math.max(top, y(Math.min(hi, f.rssi))), r: 2.5, class: "rx"}); d.append(svgEl("title", {}, clock(f.ts) + " · empfangen mit " + f.rssi + " dBm")); parts.push(d); }
+    svgEl("text", {x: 6, y: 93}, t("30 min ago")), svgEl("text", {x: W - 6, y: 93, "text-anchor": "end"}, t("now")));
+  for (const f of l.frames) if (f.dir === "rx" && now - f.ts <= 1800) { const d = svgEl("circle", {cx: x(f.ts), cy: Math.max(top, y(Math.min(hi, f.rssi))), r: 2.5, class: "rx"}); d.append(svgEl("title", {}, clock(f.ts) + " · " + tf("received at {0} dBm", f.rssi))); parts.push(d); }
   g.replaceChildren(...parts);
 }
 setInterval(() => { if (state && state.lora.settings.enabled) loraMinute(state.lora, Date.now() / 1000 + skew); }, 1000);
@@ -988,49 +1229,49 @@ function loraPanel(l, now) {
   const c = l.settings, on = c.enabled, ready = l.state === "ready";
   $("#p-lora").hidden = !on;
   pill("#p-lora", !ready ? (l.state === "error" ? "bad" : "warn") : c.transmit && c.beacon ? "ok" : "warn",
-       l.state === "error" ? "CSS-Sender: Fehler" : !ready ? "CSS-Sender startet" : c.transmit && c.beacon ? "CSS-Sender sendet" : "CSS-Sender hört nur");
+       t(l.state === "error" ? "CSS: error" : !ready ? "CSS starting" : c.transmit && c.beacon ? "CSS on air" : "CSS listening only"));
   $("#p-lora").title = l.error || mhzText(c.frequency);
-  $("#lora-state").textContent = !on ? "aus" : l.state === "error" ? "Fehler" : !ready ? "startet" : mhzText(c.frequency);
+  $("#lora-state").textContent = !on ? t("off") : l.state === "error" ? t("error") : !ready ? t("starting") : mhzText(c.frequency);
   $("#lora-off").hidden = on; $("#lora-on").hidden = !on;
   const warn = $("#lora-warn"), notes = [];
-  if (on && l.state === "error") notes.push("Funkchip nicht ansprechbar: " + l.error + ". Neuer Versuch alle 15 Sekunden.");
-  if (on && c.frequency !== l.protocol_frequency) notes.push("Testbetrieb auf " + mhzText(c.frequency) + ": Die HamBird-Frequenz ist " + mhzText(l.protocol_frequency) + ", Empfänger dort hören diesen Sender nicht.");
-  if (on && l.clock_synced === false) notes.push("Die Systemuhr folgt keinem Zeitserver: Der Beacon trägt dann eine ungenaue Zeit.");
-  if (on && l.skipped) notes.push("Die Sendezeit-Grenze von " + String(c.duty_limit).replace(".", ",") + " % je Stunde ist erreicht, es wird nicht gesendet.");
-  warn.hidden = !notes.length; warn.replaceChildren(...notes.map(t => el("div", "", t)));
+  if (on && l.state === "error") notes.push(tf("Radio chip does not respond: {0}. Retrying every 15 seconds.", l.error));
+  if (on && c.frequency !== l.protocol_frequency) notes.push(tf("Test operation on {0}: the HamBird frequency is {1}, receivers there do not hear this transmitter.", mhzText(c.frequency), mhzText(l.protocol_frequency)));
+  if (on && l.clock_synced === false) notes.push(t("The system clock follows no time server: the beacon then carries an inaccurate time."));
+  if (on && l.skipped) notes.push(tf("The airtime limit of {0}% per hour is reached; nothing is transmitted.", num(c.duty_limit)));
+  warn.hidden = !notes.length; warn.replaceChildren(...notes.map(n => el("div", "", n)));
   if (!on) return;
   const mw = Math.pow(10, c.power / 10), a = l.airtimes, left = l.next - now;
   facts($("#lora-radio"), [
-    ["Funkchip", l.chip || "–"], ["Zustand", ready ? CHIP_MODE[l.mode] || l.mode || "–" : l.state === "error" ? "Fehler" : "startet", l.state === "error" ? "bad" : ""],
-    ["Frequenz", mhzText(c.frequency)],
-    ["Modulation", "CSS · SF" + c.sf + " · " + String(c.bw / 1000).replace(".", ",") + " kHz · CR 4/" + c.cr],
-    ["Präambel", c.preamble + " Symbole · " + String(a.symbol_ms).replace(".", ",") + " ms je Symbol"],
-    ["Netz-ID", "0x" + c.net_id.toString(16).toUpperCase().padStart(2, "0") + " (Sync " + l.sync.toUpperCase() + ")"],
-    ["Leistung", c.power + " dBm (" + (mw >= 10 ? Math.round(mw) : mw.toFixed(1).replace(".", ",")) + " mW am Chip)"],
-    ["Sender-ID · Schlitz", c.sender + " · " + c.slot + " (Sekunde " + String(l.slot_second).replace(".", ",") + ")"]]);
+    [t("Radio chip"), l.chip || "–"], [t("State"), ready ? t(CHIP_MODE[l.mode]) || l.mode || "–" : t(l.state === "error" ? "error" : "starting"), l.state === "error" ? "bad" : ""],
+    [t("Frequency"), mhzText(c.frequency)],
+    ["Modulation", "CSS · SF" + c.sf + " · " + num(c.bw / 1000) + " kHz · CR 4/" + c.cr],
+    [t("Preamble"), tf("{0} symbols · {1} ms per symbol", c.preamble, num(a.symbol_ms))],
+    [t("Network ID"), "0x" + c.net_id.toString(16).toUpperCase().padStart(2, "0") + " (Sync " + l.sync.toUpperCase() + ")"],
+    [t("Power"), tf("{0} dBm ({1} mW at the chip)", c.power, mw >= 10 ? Math.round(mw) : num(mw.toFixed(1)))],
+    [t("Transmitter ID · slot"), tf("{0} · {1} (second {2})", c.sender, c.slot, num(l.slot_second))]]);
   facts($("#lora-clock"), [
-    ["Nächster Beacon", !ready || !c.transmit || !c.beacon ? "–" : "in " + Math.max(0, Math.round(left)) + " s · " + clock(l.next)],
-    ["Letzter Beacon", l.last_beacon ? clock(l.last_beacon) + " · vor " + ago(now - l.last_beacon) : "–"],
-    ["Start-Abweichung", l.late_ms === null ? "–" : String(l.late_ms).replace(".", ",") + " ms"],
-    ["Systemuhr", l.clock_synced === null ? "unbekannt" : l.clock_synced ? "folgt einem Zeitserver" : "nicht synchron", l.clock_synced === false ? "bad" : ""],
-    ["Sendezeit letzte Stunde", String(l.airtime_hour).replace(".", ",") + " s · " + String(l.duty).replace(".", ",") + " % (Grenze " + String(c.duty_limit).replace(".", ",") + " %)"],
-    ["Dauer je Frame", "Beacon " + msText(a.beacon) + " · Ruf " + msText(a.call) + " · Broadcast bis " + msText(a.broadcast)],
-    ["Rufe in der Warteschlange", l.queue.length ? l.queue.map(q => q.target + " von " + q.source + " (noch " + q.left + "×)").join(", ") : "keine"],
-    ["Broadcast", c.broadcast_min ? "alle " + c.broadcast_min + " min, wenn jemand gehört wurde" : "aus"]]);
+    [t("Next beacon"), !ready || !c.transmit || !c.beacon ? "–" : "in " + Math.max(0, Math.round(left)) + " s · " + clock(l.next)],
+    [t("Last beacon"), l.last_beacon ? clock(l.last_beacon) + " · " + tf("{0} ago", ago(now - l.last_beacon)) : "–"],
+    [t("Start offset"), l.late_ms === null ? "–" : num(l.late_ms) + " ms"],
+    [t("System clock"), t(l.clock_synced === null ? "unknown" : l.clock_synced ? "follows a time server" : "not synchronised"), l.clock_synced === false ? "bad" : ""],
+    [t("Airtime last hour"), tf("{0} s · {1}% (limit {2}%)", num(l.airtime_hour), num(l.duty), num(c.duty_limit))],
+    [t("Duration per frame"), tf("Beacon {0} · call {1} · broadcast up to {2}", msText(a.beacon), msText(a.call), msText(a.broadcast))],
+    [t("Calls in the queue"), l.queue.length ? l.queue.map(q => tf("{0} from {1} ({2}× left)", q.target, q.source, q.left)).join(", ") : t("none")],
+    ["Broadcast", c.broadcast_min ? tf("every {0} min if somebody was heard", c.broadcast_min) : t("off")]]);
   facts($("#lora-counts"), [
-    ["Beacons gesendet", String(l.counts.beacon)], ["Rufe gesendet", String(l.counts.call)], ["Broadcasts gesendet", String(l.counts.broadcast)],
-    ["Frames empfangen", String(l.counts.rx)], ["Empfang mit Fehler", String(l.counts.rx_bad)],
-    ["Rauschpegel", l.noise === null ? (c.listen ? "–" : "Mithören ist aus") : String(l.noise).replace(".", ",") + " dBm"],
-    ["Fehler des Chips", l.device_errors ? "0x" + l.device_errors.toString(16).padStart(4, "0") : "keine", l.device_errors ? "bad" : ""],
-    ["In Betrieb seit", l.since ? stamp(l.since) : "–"]]);
+    [t("Beacons sent"), String(l.counts.beacon)], [t("Calls sent"), String(l.counts.call)], [t("Broadcasts sent"), String(l.counts.broadcast)],
+    [t("Frames received"), String(l.counts.rx)], [t("Received with errors"), String(l.counts.rx_bad)],
+    [t("Noise level"), l.noise === null ? (c.listen ? "–" : t("Listening is off")) : num(l.noise) + " dBm"],
+    [t("Chip errors"), l.device_errors ? "0x" + l.device_errors.toString(16).padStart(4, "0") : t("none"), l.device_errors ? "bad" : ""],
+    [t("In operation since"), l.since ? stamp(l.since) : "–"]]);
   loraMinute(l, now); loraAirtime(l); loraNoise(l, now);
   const key = l.frames.length + "/" + (l.frames[0] ? l.frames[0].ts : 0);
   if (key !== loraFrames) { loraFrames = key;
-    rows("#lora-log", l.frames, f => { const tx = f.dir === "tx", what = el("td"), dir = el("td", "dir " + f.dir, tx ? "↑ gesendet" : "↓ empfangen");
-      what.append(el("div", "", f.text || ""), el("div", "hex", f.hex));
-      const t = el("td", "", clock(f.ts)); t.title = new Date(f.ts * 1000).toLocaleString("de-DE");
-      return row([t, dir, (KIND[f.kind] || f.kind) + (f.sender === undefined ? "" : " · Sender " + f.sender + ", Schlitz " + f.slot), what, el("td", "num", f.bytes), el("td", "num", msText(f.airtime)),
-                  el("td", "num", tx ? "" : String(f.rssi).replace(".", ",") + " dBm · " + String(f.snr).replace(".", ",") + " dB")]); }); }
+    rows("#lora-log", l.frames, f => { const tx = f.dir === "tx", what = el("td"), dir = el("td", "dir " + f.dir, t(tx ? "↑ sent" : "↓ received"));
+      what.append(el("div", "", frameText(f)), el("div", "hex", f.hex));
+      const time = el("td", "", clock(f.ts)), kind = t(KIND[f.kind]) || f.kind; time.title = new Date(f.ts * 1000).toLocaleString(LOCALE());
+      return row([time, dir, f.sender === undefined ? kind : tf("{0} · transmitter {1}, slot {2}", kind, f.sender, f.slot), what, el("td", "num", f.bytes), el("td", "num", msText(f.airtime)),
+                  el("td", "num", tx ? "" : num(f.rssi) + " dBm · " + num(f.snr) + " dB")]); }); }
   // the form follows the server unless somebody is typing in it
   const formKey = JSON.stringify(c);
   if (formKey !== loraKey && !$("#lora-form").contains(document.activeElement)) { loraKey = formKey; loraFill(c); }
@@ -1044,13 +1285,13 @@ function loraFill(c) {
 }
 $("#lora-settings").onclick = () => { $("#settings").showModal(); document.querySelector('.tabs button[data-tab="lorase"]').click(); };
 $("#lo-protocol").onclick = () => { $("#lo-sf").value = 9; $("#lo-bw").value = 125000; $("#lo-cr").value = 5; $("#lo-preamble").value = 8; $("#lo-net").value = "2B";
-  $("#lorase-note").className = ""; $("#lorase-note").textContent = "SF9, 125 kHz, 4/5, 8 Symbole, Netz-ID 2B eingesetzt. Die Frequenz des Protokolls ist 434,900 MHz. Noch nicht gespeichert."; };
-const LORA_ERRORS = {frequency: "Frequenz: 150 bis 960 MHz.", power: "Leistung: −9 bis 22 dBm.", net_id: "Netz-ID: zwei Hex-Ziffern, 00 bis FF.", preamble: "Präambel: 6 bis 64 Symbole.",
-  sender: "Sender-ID: 0 bis 15.", slot: "Zeitschlitz: 0 bis 15.", call_repeats: "Ruf-Wiederholung: 1 bis 10 Minuten.", broadcast_min: "Broadcast: 0 bis 1440 Minuten.",
-  duty_limit: "Sendezeit: 0,1 bis 100 %.", gpio_chip: "GPIO-Chip: /dev/gpiochip und eine Nummer."};
+  $("#lorase-note").className = ""; $("#lorase-note").textContent = t("SF9, 125 kHz, 4/5, 8 symbols, network ID 2B filled in. The frequency of the protocol is 434.900 MHz. Not saved yet."); };
+const LORA_ERRORS = {frequency: "Frequency: 150 to 960 MHz.", power: "Power: −9 to 22 dBm.", net_id: "Network ID: two hex digits, 00 to FF.", preamble: "Preamble: 6 to 64 symbols.",
+  sender: "Transmitter ID: 0 to 15.", slot: "Time slot: 0 to 15.", call_repeats: "Call repetition: 1 to 10 minutes.", broadcast_min: "Broadcast: 0 to 1440 minutes.",
+  duty_limit: "Airtime: 0.1 to 100%.", gpio_chip: "GPIO chip: /dev/gpiochip and a number."};
 $("#lora-form").onsubmit = async e => {
   e.preventDefault();
-  const note = $("#lorase-note"); note.className = ""; note.textContent = "Speichere …";
+  const note = $("#lorase-note"); note.className = ""; note.textContent = t("Saving …");
   const body = {frequency: Math.round(parseFloat($("#lo-frequency").value.replace(",", ".")) * 1e6), net_id: /^[0-9a-f]{1,2}$/i.test($("#lo-net").value.trim()) ? parseInt($("#lo-net").value, 16) : -1,
     call_repeats: +$("#lo-repeats").value, broadcast_min: +$("#lo-broadcast").value, duty_limit: +$("#lo-duty").value, gpio_chip: $("#lo-gpio_chip").value.trim()};
   for (const k of LO_CHECKS) body[k] = $("#lo-" + k).checked;
@@ -1058,9 +1299,9 @@ $("#lora-form").onsubmit = async e => {
   if (!Number.isFinite(body.frequency)) body.frequency = 0;
   try {
     const r = await fetch("/api/lora", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
-    if (!r.ok) { const d = await r.json().catch(() => ({})), k = String(d.detail || "").split(":")[0]; note.className = "bad"; note.textContent = LORA_ERRORS[k] || "Speichern fehlgeschlagen: " + (d.detail || r.status); return; }
-    loraKey = ""; document.activeElement.blur(); note.textContent = body.enabled ? "Gespeichert, der Funkchip wird neu eingerichtet." : "Gespeichert, der CSS-Sender ist aus.";
-  } catch (err) { note.className = "bad"; note.textContent = "Server nicht erreichbar"; }
+    if (!r.ok) { const d = await r.json().catch(() => ({})), k = String(d.detail || "").split(":")[0]; note.className = "bad"; note.textContent = t(LORA_ERRORS[k]) || tf("Saving failed: {0}", d.detail || r.status); return; }
+    loraKey = ""; document.activeElement.blur(); note.textContent = t(body.enabled ? "Saved, the radio chip is being set up again." : "Saved, the CSS transmitter is off.");
+  } catch (err) { note.className = "bad"; note.textContent = t("Server cannot be reached"); }
 };
 $("#lora-test").onsubmit = async e => {
   e.preventDefault();
@@ -1069,20 +1310,20 @@ $("#lora-test").onsubmit = async e => {
     const r = await fetch("/api/lora/test-call", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({target})});
     const d = await r.json().catch(() => ({}));
     note.className = r.ok ? "" : "bad";
-    note.textContent = r.ok ? "Testruf an " + target + " von TEST geht um " + clock(d.at) + " hinaus, einmal und nur über Funk, nicht an die App." : r.status === 400 ? "Kein gültiges Rufzeichen." : r.status === 409 ? "Der Sender läuft nicht oder Senden ist aus." : "Fehlgeschlagen (" + r.status + ")";
+    note.textContent = r.ok ? tf("Test call to {0} from TEST goes out at {1}, once and over the air only, not to the app.", target, clock(d.at)) : r.status === 400 ? t("Not a valid call sign.") : r.status === 409 ? t("The transmitter is not running or transmitting is off.") : tf("Failed ({0})", r.status);
     if (r.ok) $("#lora-target").value = "";
-  } catch (err) { note.className = "bad"; note.textContent = "Server nicht erreichbar"; }
+  } catch (err) { note.className = "bad"; note.textContent = t("Server cannot be reached"); }
 };
 const CONN_ERRORS = {
-  "the address of tmv71-remote must start with ws:// or wss://": "Die Adresse des Funkgeräts muss mit ws:// oder wss:// beginnen.",
-  "the address of the hub must start with ws:// or wss://": "Die Adresse des DMZ-Servers muss mit ws:// oder wss:// beginnen.",
-  "the station key must not contain spaces or special characters": "Der Stationsschlüssel darf keine Leerzeichen oder Sonderzeichen enthalten.",
-  "not the name of a sound device": "Das ist kein Name eines Audio-Eingangs (wie ihn arecord -L nennt).",
-  "not a frequency in MHz, e.g. 439.425": "Die Frequenz bitte in MHz angeben, zum Beispiel 439.425.",
+  "the address of tmv71-remote must start with ws:// or wss://": "The address of the radio must start with ws:// or wss://.",
+  "the address of the hub must start with ws:// or wss://": "The address of the DMZ server must start with ws:// or wss://.",
+  "the station key must not contain spaces or special characters": "The station key must not contain spaces or special characters.",
+  "not the name of a sound device": "That is not the name of an audio input (as arecord -L lists it).",
+  "not a frequency in MHz, e.g. 439.425": "Please give the frequency in MHz, for example 439.425.",
 };
 
 function relays(s) {
-  $("#relay-now").textContent = !s.frequency ? "Frequenz des Funkgeräts unbekannt" : s.frequency + " MHz · " + (s.repeater || "kein Relais eingetragen");
+  $("#relay-now").textContent = !s.frequency ? t("Frequency of the radio unknown") : s.frequency + " MHz · " + (s.repeater || t("no repeater entered"));
   const f = $("#relay-freq"); if (!f.value && document.activeElement !== f && s.frequency && !s.repeater) f.value = s.frequency;
   const list = Object.keys(s.relays).sort((a, b) => a - b), key = JSON.stringify([s.relays, s.frequency]);
   $("#relay .empty").hidden = list.length > 0; $("#relay table").hidden = list.length === 0;
@@ -1090,9 +1331,9 @@ function relays(s) {
   relayKey = key;
   $("#relay tbody").replaceChildren(...list.map(fr => {
     const tr = el("tr", fr === s.frequency ? "now" : ""), act = el("td", "num"), b = el("button", "x", "×");
-    b.type = "button"; b.title = fr + " MHz entfernen"; b.setAttribute("aria-label", fr + " MHz entfernen");
+    b.type = "button"; b.title = tf("Remove {0} MHz", fr); b.setAttribute("aria-label", b.title);
     b.onclick = () => fetch("/api/relays/" + encodeURIComponent(fr), {method: "DELETE"}); act.append(b);
-    const name = el("td"); name.append(el("span", "call", s.relays[fr])); if (fr === s.frequency) name.append(el("span", "tag", "jetzt"));
+    const name = el("td"); name.append(el("span", "call", s.relays[fr])); if (fr === s.frequency) name.append(el("span", "tag", t("now")));
     tr.append(el("td", "", fr + " MHz"), name, act); return tr; }));
 }
 $("#relay-form").onsubmit = async e => {
@@ -1100,7 +1341,7 @@ $("#relay-form").onsubmit = async e => {
   const call = $("#relay-call").value.trim().toUpperCase(), frequency = $("#relay-freq").value.trim();
   const r = await fetch("/api/relays", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({call, frequency})});
   if (r.ok) { $("#relay-call").value = $("#relay-freq").value = ""; }
-  $("#relay-error").textContent = r.ok ? "" : "Rufzeichen oder Frequenz ungültig. Frequenz in MHz, z. B. 439.425.";
+  $("#relay-error").textContent = r.ok ? "" : t("Call sign or frequency invalid. Frequency in MHz, e.g. 439.425.");
 };
 $("#sim").onsubmit = e => { e.preventDefault(); post("/api/simulate", $("#simcall")); };
 connect(); setInterval(render, 5000);

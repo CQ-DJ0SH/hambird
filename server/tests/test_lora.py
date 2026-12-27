@@ -21,10 +21,11 @@ class Frames(unittest.TestCase):
         frame = protocol.build_beacon(3, 5, 29_000_000, 3)
         self.assertEqual(frame.hex(), "10" + "35" + "01ba8140" + "03")
         self.assertEqual(protocol.describe(frame), {"kind": "beacon", "sender": 3, "slot": 5,
-                                                    "text": "Minute 29000000, folgt: Ruf, Broadcast"})
+                                                    "text": "minute 29000000, then: call, broadcast",
+                                                    "minute": 29000000, "announce": ["call", "broadcast"]})
 
     def test_describe(self):
-        self.assertEqual(protocol.describe(protocol.build_call(1, 0, "DJ0SH", "DK0ABC/P"))["text"], "DJ0SH von DK0ABC/P")
+        self.assertEqual(protocol.describe(protocol.build_call(1, 0, "DJ0SH", "DK0ABC/P"))["text"], "DJ0SH from DK0ABC/P")
         self.assertEqual(protocol.describe(protocol.build_broadcast(1, 0, ["DL1ABC", "DB0SP"]))["text"], "DL1ABC DB0SP")
         for junk in (b"", b"\x10", b"\x11\x00", b"\xf0\x00\x00", protocol.build_call(1, 0, "A", "B")[:-1]):
             self.assertEqual(protocol.describe(junk)["kind"], "unknown")

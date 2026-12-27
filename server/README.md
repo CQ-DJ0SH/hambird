@@ -28,7 +28,7 @@ the link to a running tmv71-remote was checked, but no real call has been observ
   of recognitions and calls in each hour, for a year, so its long ranges outlive the lists without keeping
   who was heard.
 - **Moving the timeline:** the range can be moved back in time: by dragging it, sideways on a trackpad (or the wheel
-  with shift), or with the arrows to its left and right; "Jetzt" returns to the clock. The marks go back as far as the
+  with shift), or with the arrows to its left and right; "Now" returns to the clock. The marks go back as far as the
   recognitions are kept, the counts a year. Under the marks stand the call signs recognised, as many as fit side by side. Every call sign has its own colour, the
   one of its avatar in the apps; subscribers are orange. The level is green, yellow around −15 dB and red towards full scale.
   Fine values of carrier and level are kept for a day; further back a short range shows those of the whole hour.
@@ -88,11 +88,22 @@ Raspberry Pi 3 or better.
 
 Only call signs in the register of the Bundesnetzagentur count as recognised, and it gives the caller's
 name. Next to tmv71-remote the server reads that program's list. A server of its own loads it itself:
-Settings → Connections → "Liste von der Bundesnetzagentur laden" fetches the PDF, reads it in a process
+Settings → Connections → "Load the list from the Bundesnetzagentur" fetches the PDF, reads it in a process
 of its own (about five minutes on a Raspberry Pi 4) and keeps call sign, class and name in
 `rufzeichenliste.txt` in the data directory; the PDF with the addresses is deleted. A list loaded this way
 goes before tmv71-remote's. The server fetches it only on that request, never by itself.
 `python -m hambird_server.register <url or file.pdf> <cache.txt>` does the same by hand.
+
+**United States:** Settings → Connections has "Country of the call signs". With "USA (FCC)" the register is
+the FCC's: the button fetches the weekly complete dump of the amateur service (`l_amat.zip`, nearly 200 MB),
+reads the active licences in a few seconds and keeps call sign, operator class and name in `fcc-amateur.txt`;
+the zip with the addresses is deleted. Next to tmv71-remote the server reads that program's FCC list. The
+names of some 750,000 licences take about 150 MB of memory. With the sound input the country also decides
+the spelling words and the speech model (`--region us` installs the English one). By hand:
+`python -m hambird_server.register <url or l_amat.zip> <cache.txt> us`.
+
+**Language:** the dashboard is in English and German; the flag in the title bar switches, and `?lang=en` or
+`?lang=de` in the address forces one.
 
 The Privacy tab has one switch, off by default: whether the whole name from the register goes to the hub
 and the apps, or the first name only. The hub has no register of its own: it asks this server whether a
@@ -122,7 +133,7 @@ how exactly it started, airtime of the last hour against the limit that is set, 
 three graphs (the running minute with its 16 slots, airtime per minute by kind of frame, the noise level of half an hour),
 and the last 60 frames sent and received with their bytes. A test call can be put on the air from there.
 
-Everything is set under Settings, tab "CSS-Sender": on and off, sending, beacon, listening, frequency, power,
+Everything is set under Settings, tab "CSS transmitter": on and off, sending, beacon, listening, frequency, power,
 spreading factor, bandwidth, coding rate, preamble, net ID, sender ID, time slot, repeats, broadcast interval,
 the airtime limit, and the pins of the module. The values are kept in `lora.json` in the data directory. It
 is off until switched on.

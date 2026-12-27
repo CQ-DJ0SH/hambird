@@ -289,36 +289,40 @@
 <p>To try everything without a radio, start the server with <code>HAMBIRD_SIMULATE=1</code>: the dashboard then has a field that feeds test recognitions. The README of the server shows how to start it by hand.</p>
 
 <h1 id="dashboard"><span class="n">12</span>The dashboard</h1>
-<p class="lead">The dashboard is the station's control room. Its labels are in German; this chapter names them as they appear.</p>
+<p class="lead">The dashboard is the station's control room. It is in English and German; the flag in the title bar switches the language.</p>
 <figure class="wide shot" style="width:82mm"><img src="img/dashboard.png" alt="The dashboard"><figcaption>The dashboard in the dark theme, with made-up stations</figcaption></figure>
 <table class="wrap">
     <tr><th>Area</th><th>What it shows</th></tr>
-    <tr><td>Title bar</td><td>The state of the station and the repeater it listens to, the “on air” sign, the switch between light and dark theme and the gear for the settings.</td></tr>
-    <tr><td>Zeitleiste (timeline)</td><td>Recognitions and calls over time, with the call signs under their marks, when the squelch was open and how loud the audio was. Ranges from hours to a year; the arrows or dragging move the range back in time.</td></tr>
-    <tr><td>Rufe (calls)</td><td>The calls that were worked out, with caller, target and the frame a transmitter would send.</td></tr>
-    <tr><td>Zuletzt gehört (heard last)</td><td>The stations heard. The 16 heard last are what a HamBird broadcast frame would carry.</td></tr>
-    <tr><td>Erkennungen (recognitions)</td><td>Every recognised call sign with time and confidence.</td></tr>
-    <tr><td>Teilnehmer (subscribers)</td><td>The call signs registered in the app, with search, the name, and a dot that shows whether an app is connected, reachable by push only, or offline. Hovering shows when it was last online and last called.</td></tr>
+    <tr><td>Title bar</td><td>The state of the station and the repeater it listens to, the “on air” sign, the switch between light and dark theme, the flag for the language and the gear for the settings.</td></tr>
+    <tr><td>Timeline</td><td>Recognitions and calls over time, with the call signs under their marks, when the squelch was open and how loud the audio was. Ranges from hours to a year; the arrows or dragging move the range back in time.</td></tr>
+    <tr><td>Calls</td><td>The calls that were worked out, with caller, target and the frame a transmitter would send.</td></tr>
+    <tr><td>Last heard</td><td>The stations heard. The 16 heard last are what a HamBird broadcast frame would carry.</td></tr>
+    <tr><td>Recognitions</td><td>Every recognised call sign with time and confidence.</td></tr>
+    <tr><td>Subscribers</td><td>The call signs registered in the app, with search, the name, and a dot that shows whether an app is connected, reachable by push only, or offline. Hovering shows when it was last online and last called.</td></tr>
+    <tr><td>CSS transmitter</td><td>Only with a radio module at the machine: what goes on the air. Chip, frequency and modulation, the next and the last beacon, the airtime of the last hour against its limit, counters, and three graphs: the running minute with its 16 time slots, the airtime per minute by kind of frame, and the noise level of half an hour. Under them the frames sent and received, with their bytes.</td></tr>
 </table>
 <h2>Things you can do</h2>
 <ul>
-    <li><strong>Testruf:</strong> sends a test call to a subscriber. The app reports it as a test, not as a call on the repeater.</li>
+    <li><strong>Test call:</strong> sends a test call to a subscriber. The app reports it as a test, not as a call on the repeater.</li>
     <li><strong>Delete a subscriber:</strong> removes the registration at the hub as well. The app has to register again.</li>
     <li><strong>Clear a list:</strong> calls, stations heard and recognitions each have a button that empties them after asking. The counts in the timeline stay.</li>
 </ul>
 
 <h1 id="settings"><span class="n">13</span>Settings of the station</h1>
-<p class="lead">The gear in the title bar opens the settings. They have five tabs.</p>
-<h2>Verbindungen (connections)</h2>
+<p class="lead">The gear in the title bar opens the settings. They have six tabs.</p>
+<h2>Connections</h2>
 <ul>
     <li>The address of tmv71-remote, or the sound input and frequency for the stand-alone recognition. The source of the recognition can be switched here.</li>
     <li>The address of the hub and the <strong>station key</strong>. The key can be set and cleared, but it is never shown again in a browser.</li>
-    <li><strong>Liste von der Bundesnetzagentur laden:</strong> fetches the register as a PDF, reads it (about five minutes on a Raspberry Pi 4) and keeps call sign, licence class and name. The PDF with the addresses is deleted afterwards. The server fetches the list only when this button is pressed, never by itself.</li>
+    <li><strong>Country of the call signs:</strong> Germany or the USA. It decides which register counts and, with the stand-alone recognition, the spelling words and the speech model.</li>
+    <li><strong>Load the list from the Bundesnetzagentur:</strong> fetches the register as a PDF, reads it (about five minutes on a Raspberry Pi 4) and keeps call sign, licence class and name. The PDF with the addresses is deleted afterwards. The server fetches the list only when this button is pressed, never by itself. For the USA the button loads the list of the FCC instead, a download of about 200 MB.</li>
 </ul>
 <p>Changes are saved on the machine and the server connects anew at once.</p>
-<h2>Relais (repeaters)</h2>
+<h2>Repeaters</h2>
 <p>A table that gives a frequency the name of its repeater. The app and the website show that name. The repeaters of Berlin are entered; add your own.</p>
-<h2>Datenschutz (privacy)</h2>
+<h2>CSS transmitter</h2>
+<p>For a station with an SX1262 or SX1268 module on the SPI bus: on and off, transmitting, beacon and listening, frequency, power, spreading factor, bandwidth, coding rate, preamble, network ID, transmitter ID and time slot, how often a call is repeated, how often the broadcast goes out, the airtime limit per hour, and the pins of the module. It is off until switched on. The server transmits exactly what is set here: frequency, power and airtime have to fit your licence and the band.</p>
+<h2>Privacy</h2>
 <ul>
     <li><strong>How long recognitions and calls are kept:</strong> 7 days by default, adjustable from 1 to 365. A shorter time deletes at once what is older.</li>
     <li><strong>Whole name:</strong> off by default, so that only first names go to the hub and the apps. Switched on, the whole name from the register is passed on.</li>

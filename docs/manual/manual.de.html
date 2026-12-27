@@ -289,16 +289,17 @@
 <p>Um alles ohne Funkgerät auszuprobieren, starte den Server mit <code>HAMBIRD_SIMULATE=1</code>: Das Dashboard hat dann ein Feld, das Test-Erkennungen einspeist. Das README des Servers zeigt den Start von Hand.</p>
 
 <h1 id="dashboard"><span class="n">12</span>Das Dashboard</h1>
-<p class="lead">Das Dashboard ist der Leitstand der Station.</p>
-<figure class="wide shot" style="width:82mm"><img src="img/dashboard.png" alt="Das Dashboard"><figcaption>Das Dashboard im dunklen Thema, mit erfundenen Stationen</figcaption></figure>
+<p class="lead">Das Dashboard ist der Leitstand der Station. Es ist auf Deutsch und Englisch; die Flagge in der Titelzeile schaltet die Sprache um.</p>
+<figure class="wide shot" style="width:82mm"><img src="img/dashboard-de.png" alt="Das Dashboard"><figcaption>Das Dashboard im dunklen Thema, mit erfundenen Stationen</figcaption></figure>
 <table class="wrap">
     <tr><th>Bereich</th><th>Was er zeigt</th></tr>
-    <tr><td>Titelzeile</td><td>Den Zustand der Station und das Relais, auf dem sie mithört, das Schild „on air“, den Umschalter zwischen hellem und dunklem Thema und das Zahnrad für die Einstellungen.</td></tr>
+    <tr><td>Titelzeile</td><td>Den Zustand der Station und das Relais, auf dem sie mithört, das Schild „on air“, den Umschalter zwischen hellem und dunklem Thema, die Flagge für die Sprache und das Zahnrad für die Einstellungen.</td></tr>
     <tr><td>Zeitleiste</td><td>Erkennungen und Rufe über die Zeit, mit den Rufzeichen unter ihren Marken, wann die Rauschsperre offen war und wie laut der Ton. Zeiträume von Stunden bis zu einem Jahr; mit den Pfeilen oder durch Ziehen lässt sich der Ausschnitt zurückschieben.</td></tr>
     <tr><td>Rufe</td><td>Die abgeleiteten Rufe mit Rufendem, Gerufenem und dem Frame, das ein Sender ausstrahlen würde.</td></tr>
     <tr><td>Zuletzt gehört</td><td>Die gehörten Stationen. Die 16 zuletzt gehörten sind das, was ein HamBird-Broadcast-Frame tragen würde.</td></tr>
     <tr><td>Erkennungen</td><td>Jedes erkannte Rufzeichen mit Uhrzeit und Sicherheit.</td></tr>
     <tr><td>Teilnehmer</td><td>Die in der App registrierten Rufzeichen, mit Suche, dem Namen und einem Punkt, der zeigt, ob eine App verbunden, nur per Push erreichbar oder offline ist. Unter dem Mauszeiger steht, wann sie zuletzt online war und zuletzt gerufen wurde.</td></tr>
+    <tr><td>CSS-Sender</td><td>Nur mit einem Funkmodul am Rechner: was auf Sendung geht. Funkchip, Frequenz und Modulation, der nächste und der letzte Beacon, die Sendezeit der letzten Stunde gegen ihre Grenze, Zähler und drei Graphen: die laufende Minute mit ihren 16 Zeitschlitzen, die Sendezeit je Minute nach Art des Frames und der Rauschpegel einer halben Stunde. Darunter die gesendeten und empfangenen Frames mit ihren Bytes.</td></tr>
 </table>
 <h2>Was du dort tun kannst</h2>
 <ul>
@@ -308,16 +309,19 @@
 </ul>
 
 <h1 id="settings"><span class="n">13</span>Einstellungen der Station</h1>
-<p class="lead">Das Zahnrad in der Titelzeile öffnet die Einstellungen. Sie haben fünf Reiter.</p>
+<p class="lead">Das Zahnrad in der Titelzeile öffnet die Einstellungen. Sie haben sechs Reiter.</p>
 <h2>Verbindungen</h2>
 <ul>
     <li>Die Adresse von tmv71-remote, oder Toneingang und Frequenz für die eigene Erkennung. Die Quelle der Erkennung lässt sich hier umschalten.</li>
     <li>Die Adresse des Hubs und der <strong>Stationsschlüssel</strong>. Der Schlüssel lässt sich setzen und löschen, wird aber nie wieder in einem Browser angezeigt.</li>
-    <li><strong>Liste von der Bundesnetzagentur laden:</strong> holt die Rufzeichenliste als PDF, liest sie (etwa fünf Minuten auf einem Raspberry Pi 4) und behält Rufzeichen, Lizenzklasse und Name. Das PDF mit den Adressen wird danach gelöscht. Der Server holt die Liste nur auf diesen Knopfdruck, nie von selbst.</li>
+    <li><strong>Land der Rufzeichen:</strong> Deutschland oder USA. Es bestimmt, welche Rufzeichenliste gilt und bei der eigenen Erkennung auch die Buchstabierwörter und das Sprachmodell.</li>
+    <li><strong>Liste von der Bundesnetzagentur laden:</strong> holt die Rufzeichenliste als PDF, liest sie (etwa fünf Minuten auf einem Raspberry Pi 4) und behält Rufzeichen, Lizenzklasse und Name. Das PDF mit den Adressen wird danach gelöscht. Der Server holt die Liste nur auf diesen Knopfdruck, nie von selbst. Für die USA lädt der Knopf stattdessen die Liste der FCC, ein Download von etwa 200 MB.</li>
 </ul>
 <p>Änderungen werden auf dem Rechner gespeichert, und der Server verbindet sich sofort neu.</p>
 <h2>Relais</h2>
 <p>Eine Tabelle, die einer Frequenz den Namen ihres Relais gibt. App und Website zeigen diesen Namen. Die Berliner Relais sind eingetragen; ergänze deine eigenen.</p>
+<h2>CSS-Sender</h2>
+<p>Für eine Station mit einem SX1262- oder SX1268-Modul am SPI-Bus: Ein und Aus, Senden, Beacon und Mithören, Frequenz, Leistung, Spreizfaktor, Bandbreite, Coderate, Präambel, Netz-ID, Sender-ID und Zeitschlitz, wie oft ein Ruf wiederholt wird, wie oft der Broadcast hinausgeht, die Sendezeit-Grenze je Stunde und die Pins des Moduls. Er ist aus, bis er eingeschaltet wird. Der Server sendet genau das, was hier steht: Frequenz, Leistung und Sendezeit müssen zu deiner Genehmigung und zum Band passen.</p>
 <h2>Datenschutz</h2>
 <ul>
     <li><strong>Wie lange Erkennungen und Rufe bleiben:</strong> voreingestellt 7 Tage, einstellbar von 1 bis 365. Eine kürzere Frist löscht sofort, was älter ist.</li>

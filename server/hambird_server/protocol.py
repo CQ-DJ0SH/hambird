@@ -80,22 +80,26 @@ def airtime(n: int, sf: int = 9, bw: int = 125000, cr: int = 5, preamble: int = 
 
 
 def describe(data: bytes) -> dict:
-    """What a received frame says, for the dashboard. Anything that is not a frame of this protocol
-    comes back with kind "unknown"."""
+    """What a frame says, for the dashboard: in words (`text`, English) and in fields the dashboard can put
+    into its own language (beacon: minute, announce; call: target, source; broadcast: calls). Anything that
+    is not a frame of this protocol comes back with kind "unknown"."""
     if len(data) < 2 or (data[0] & 0x0F) != VERSION or (data[0] >> 4) not in KINDS:
         return {"kind": "unknown", "text": ""}
     kind, out = data[0] >> 4, {"sender": data[1] >> 4, "slot": data[1] & 0x0F}
     body = data[2:]
     if kind == BEACON and len(body) == 5:
         minute, announce = int.from_bytes(body[:4], "big"), body[4]
-        what = [n for bit, n in ((1, "Ruf"), (2, "Broadcast"), (4, "Firmware")) if announce & bit]
-        text = f"Minute {minute}" + (", folgt: " + ", ".join(what) if what else "")
+        what = [n for bit, n in ((1, "call"), (2, "broadcast"), (4, "firmware")) if announce & bit]
+        text = f"minute {minute}" + (", then: " + ", ".join(what) if what else "")
+        out.update(minute=minute, announce=what)
     elif kind == CALL and len(body) == 2 * CALL_BYTES:
-        text = f"{unpack_call(body[:6])} von {unpack_call(body[6:])}"
+        out.update(target=unpack_call(body[:6]), source=unpack_call(body[6:]))
+        text = f"{out['target']} from {out['source']}"
     elif kind == BROADCAST and body and len(body) == 1 + body[0] * CALL_BYTES and body[0] <= LIST_MAX:
-        text = " ".join(unpack_call(body[1 + i * 6:7 + i * 6]) for i in range(body[0]))
+        out["calls"] = [unpack_call(body[1 + i * 6:7 + i * 6]) for i in range(body[0])]
+        text = " ".join(out["calls"])
     elif kind in (4, 5):
-        text = f"{len(body)} Bytes"
+        text = f"{len(body)} bytes"
     else:
         return {"kind": "unknown", "text": ""}
     return {"kind": KINDS[kind], "text": text, **out}
