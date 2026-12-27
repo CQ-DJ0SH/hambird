@@ -94,9 +94,11 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 .tl .lane.l-level stop:nth-child(1), .tl .lane.l-level stop:nth-child(2) { stop-color: var(--lv-low); } .tl .lane.l-level stop:nth-child(3) { stop-color: var(--lv-mid); } .tl .lane.l-level stop:nth-child(4) { stop-color: var(--lv-high); }
 .tl .marks i.busy.share { top: 109px; transform: translateY(-100%); border-radius: 1px 1px 0 0; min-width: 1px; }
 .tl .marks i.busy { top: 95px; height: 12px; margin-left: 0; width: auto; border-radius: 2px; background: var(--ok, #3a9a5c); min-width: 2px; }
-.tl .lane > span { position: absolute; left: .55rem; top: 50%; transform: translateY(-50%); font-size: .72rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; pointer-events: none;
-  z-index: 3; background: var(--panel-2); padding: 0 .4rem; margin-left: -.4rem; border-radius: 4px; line-height: 1.5; }   /* above the marks, so the name of a lane stays readable */
-.tl .lane.l-feed > span { top: 14px; }       /* beside the marks, so the row of call signs below stays free */
+/* the names of the lanes stand in a column of their own to the left, so they cover nothing of the timeline */
+.tl-names { flex: none; position: relative; width: 5.9rem; height: 152px; }
+.tl-names span { position: absolute; left: 0; right: 0; display: flex; align-items: center; padding-left: .55rem; border-radius: 6px; background: var(--panel-2); font-size: .72rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.tl-names span:nth-child(1) { top: 0; height: 30px; } .tl-names span:nth-child(2) { top: 38px; height: 46px; } .tl-names span:nth-child(3) { top: 92px; height: 18px; } .tl-names span:nth-child(4) { top: 118px; height: 34px; }
+@media (max-width: 600px) { .tl-names { width: 3.4rem; } .tl-names span { padding-left: .3rem; font-size: .6rem; letter-spacing: 0; overflow: hidden; } }
 .tl .grid, .tl .marks { position: absolute; inset: 0 0 24px 0; will-change: transform; }
 .tl .grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--rule); }
 .tl .grid b { position: absolute; bottom: -22px; transform: translateX(-50%); font-size: .74rem; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -281,8 +283,9 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
       <span class="ranges" role="group" aria-label="Zeitraum">
       <button type="button" data-h="1">1 h</button><button type="button" data-h="6">6 h</button><button type="button" data-h="24">24 h</button><button type="button" data-h="168">7 Tage</button><button type="button" data-h="720">30 Tage</button><button type="button" data-h="8760">12 Monate</button></span></h2>
     <div class="tl-row"><button type="button" data-pan="-1" title="Früher" aria-label="Früher"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M10 1 2 8l8 7z"/></svg></button>
+    <div class="tl-names" aria-hidden="true"><span>Rufe</span><span>Erkennungen</span><span>Träger</span><span>Pegel</span></div>
     <div class="tl" role="img" aria-label="Rufe, Erkennungen, Träger und Audiopegel im gewählten Zeitraum">
-      <div class="lane l-calls"><span>Rufe</span></div><div class="lane l-feed"><span>Erkennungen</span></div><div class="lane l-busy"><span>Träger</span></div><div class="lane l-level"><span>Pegel</span></div>
+      <div class="lane l-calls"></div><div class="lane l-feed"></div><div class="lane l-busy"></div><div class="lane l-level"></div>
       <div class="grid"></div><div class="marks"></div>
     </div><button type="button" data-pan="1" title="Später" aria-label="Später"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="m2 1 8 7-8 7z"/></svg></button></div>
     <div class="tl-legend"><span><i class="w"></i>Ruf ausgelöst</span><span class="only-marks"><i class="a"></i>Teilnehmer erkannt</span><span class="only-bins"><i class="c"></i>Erkennungen je Intervall</span><span class="only-marks"><i class="h"></i>anderes Rufzeichen, je Rufzeichen eine Farbe</span><span><i class="b"></i>Träger (Rauschsperre offen)</span><span><i class="l"></i>Audiopegel, Spitze, −60 bis 0 dB: grün, um −15 dB gelb, darüber rot</span><span id="tl-count"></span></div>
