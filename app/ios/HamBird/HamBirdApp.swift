@@ -69,8 +69,9 @@ struct ContentView: View {
     var body: some View {
         VStack(spacing: 0) {
             TopBar()
-            // The pages and a plain tab bar of our own. The system bar marks the chosen tab with a large
-            // glass capsule and swells under the finger; here the chosen tab only changes its colour.
+            // The pages and a tab bar of our own that floats above them like the system's: the lists run on
+            // under it. The system bar marks the chosen tab with a large glass capsule and swells under the
+            // finger; here the chosen tab only changes its colour.
             Group {
                 switch tab {
                 case 0: CallsView()
@@ -81,7 +82,8 @@ struct ContentView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            if !typing { TabBar(tab: $tab) }       // while the keyboard is open the page gets the room
+            // while the keyboard is open the page gets the room
+            .safeAreaInset(edge: .bottom, spacing: 0) { if !typing { TabBar(tab: $tab) } }
         }
         .background(Theme.background)
         .onAppear { if !link.registered { tab = 3 } }
@@ -90,7 +92,8 @@ struct ContentView: View {
     }
 }
 
-/// The five tabs at the foot: icon and title, the chosen one in the orange of the pager.
+/// The five tabs at the foot, in a rounded field that floats above the page: icon and title, the chosen
+/// one in the orange of the pager.
 private struct TabBar: View {
     @Binding var tab: Int
     private let tabs = [("tab_calls", "bell.fill"), ("tab_heard", "list.bullet"), ("tab_stations", "person.fill"),
@@ -105,16 +108,29 @@ private struct TabBar: View {
                         Text(L(item.0)).font(.system(size: 11)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .foregroundStyle(tab == i ? Theme.accent : Theme.muted)
-                    .frame(maxWidth: .infinity).padding(.top, 8).padding(.bottom, 4)
+                    .frame(maxWidth: .infinity).padding(.vertical, 8)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(tab == i ? [.isSelected] : [])
             }
         }
-        .padding(.horizontal, 6)
-        .background(Theme.card.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Theme.muted.opacity(0.25).frame(height: 0.5) }
+        .padding(.horizontal, 8)
+        .modifier(Floating())
+        .padding(.horizontal, 16).padding(.top, 6)
+    }
+}
+
+/// The field of the floating tab bar: the glass of the system where it has it, else its blurred material.
+private struct Floating: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular, in: Capsule())
+        } else {
+            content.background(.regularMaterial, in: Capsule())
+                .overlay(Capsule().stroke(Theme.muted.opacity(0.25), lineWidth: 0.5))
+                .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
+        }
     }
 }
 
