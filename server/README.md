@@ -2,9 +2,10 @@
 
 Follows the call sign recognition of [tmv71-remote](https://github.com/CQ-DJ0SH/tmv71-remote), infers calls
 and the list of stations heard, and shows both on a dashboard. It is a separate service: it only reads the
-WebSocket `/ws/callsign` of tmv71-remote and changes nothing there. It transmits nothing yet.
+WebSocket `/ws/callsign` of tmv71-remote and changes nothing there. With a radio module on the machine it is
+the transmitter as well (see "CSS transmitter"); without one, or with it switched off, it transmits nothing.
 
-![The dashboard: timeline, calls, stations heard, recognitions and subscribers](screenshots/dashboard.png)
+![The dashboard: timeline, calls, stations heard, recognitions, subscribers and the CSS transmitter](screenshots/dashboard.png)
 
 *The dashboard, in German, with made-up stations.*
 
