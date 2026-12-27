@@ -24,6 +24,7 @@ struct HamBirdApp: App {
             ContentView()
                 .environmentObject(link)
                 .tint(Theme.accent)
+                .preferredColorScheme(.dark)       // always dark, whatever the iPhone is set to; Info.plist says the same for the launch
         }
         // iOS suspends the app in the background and the connection ends: open it again in front
         .onChange(of: phase) { _, now in
