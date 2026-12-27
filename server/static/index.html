@@ -11,7 +11,7 @@
   --chip: #e1e4e6; --ok: #23915a; --bad: #c8102e; --warn: #d98a00; --bar: #d3d7da; --shadow: 0 1px 2px rgba(20,30,50,.06), 0 6px 18px rgba(20,30,50,.07);
   --flash: #fff1de; --input: #ffffff;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --tl-l: 42%; --tl-text: 34%; --tl-count: #3f7fc4; --violet: #8a5bc7; --lv-low: #2fa866; --lv-mid: #e0b020; --lv-high: #e0483e;
+  --tl-l: 42%; --tl-text: 34%; --tl-count: #3f7fc4; --violet: #8a5bc7; --carrier: #1596a8; --lv-low: #2fa866; --lv-mid: #e0b020; --lv-high: #e0483e;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace;
   color-scheme: light;
 }
@@ -19,7 +19,7 @@
   --bg: #121416; --panel: #1b1e21; --panel-2: #23272b; --ink: #e8edf3; --ink-2: #b9c3cf; --muted: #8e969e; --rule: #30353a;
   --slate: #aab3bc; --slate-deep: #cfd5da; --btn: #2f353b; --head-1: #0d0e10; --head-2: #2f353b; --head-ink: #ffffff; --head-sub: #c2c8cd; --head-chip: rgba(255,255,255,.11); --head-chip-hover: rgba(255,255,255,.2); --head-rule: rgba(255,255,255,.14); --head-shadow: rgba(0,0,0,.18); --accent: #f59a3c; --accent-ink: #f7b267;
   --chip: #2c3237; --ok: #4fd08c; --bad: #ff6f7d; --warn: #f2b23d; --bar: #3a4148; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 22px rgba(0,0,0,.28);
-  --flash: #3a2a14; --input: #16181b; --tl-l: 62%; --tl-text: 72%; --tl-count: #6aa9ea; --violet: #b592ee;
+  --flash: #3a2a14; --input: #16181b; --tl-l: 62%; --tl-text: 72%; --tl-count: #6aa9ea; --violet: #b592ee; --carrier: #3fc3d6;
   color-scheme: dark;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -93,7 +93,7 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 .tl .lane.l-level path { fill: url(#tl-level); opacity: .9; }
 .tl .lane.l-level stop:nth-child(1), .tl .lane.l-level stop:nth-child(2) { stop-color: var(--lv-low); } .tl .lane.l-level stop:nth-child(3) { stop-color: var(--lv-mid); } .tl .lane.l-level stop:nth-child(4) { stop-color: var(--lv-high); }
 .tl .marks i.busy.share { top: 109px; transform: translateY(-100%); border-radius: 1px 1px 0 0; min-width: 1px; }
-.tl .marks i.busy { top: 95px; height: 12px; margin-left: 0; width: auto; border-radius: 2px; background: var(--ok, #3a9a5c); min-width: 2px; }
+.tl .marks i.busy { top: 95px; height: 12px; margin-left: 0; width: auto; border-radius: 2px; background: var(--carrier); min-width: 2px; }
 /* the names of the lanes stand in a column of their own to the left, so they cover nothing of the timeline */
 .tl-names { flex: none; position: relative; width: 5.9rem; height: 152px; }
 .tl-names span { position: absolute; left: 0; right: 0; display: flex; align-items: center; padding-left: .55rem; border-radius: 6px; background: var(--panel-2); font-size: .72rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
@@ -118,7 +118,7 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 .tl-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin-top: .35rem; font-size: .8rem; color: var(--muted); }
 .tl-legend i { display: inline-block; width: 4px; height: 12px; border-radius: 2px; margin-right: .4rem; vertical-align: -1px; background: var(--slate); }
 .tl-row:not(.bins) ~ .tl-legend .only-bins, .tl-row.bins ~ .tl-legend .only-marks { display: none; }
-.tl-legend i.b { width: 9px; height: 9px; vertical-align: 0; background: var(--ok, #3a9a5c); } .tl-legend i.l { width: 9px; height: 9px; vertical-align: 0; background: linear-gradient(to top, var(--lv-low) 40%, var(--lv-mid) 75%, var(--lv-high)); }
+.tl-legend i.b { width: 9px; height: 9px; vertical-align: 0; background: var(--carrier); } .tl-legend i.l { width: 9px; height: 9px; vertical-align: 0; background: linear-gradient(to top, var(--lv-low) 40%, var(--lv-mid) 75%, var(--lv-high)); }
 .tl-legend i.c { background: var(--tl-count); } .tl-legend i.h { width: 12px; background: linear-gradient(to right, hsl(20 62% var(--tl-l)) 33%, hsl(150 62% var(--tl-l)) 33% 66%, hsl(265 62% var(--tl-l)) 66%); }
 .tl-legend i.a { background: var(--accent); } .tl-legend i.w { width: 7px; background: var(--accent); }
 #calls { grid-column: span 7; border-top: 3px solid var(--accent); }
