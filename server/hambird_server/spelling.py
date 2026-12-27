@@ -39,6 +39,9 @@ _DE_CALL = r"D(?:A[0-24-8]|[BCDFGHJKLMNO][0-9]|P[0-28]|R[1-6])[A-Z]{2,3}"
 _US_CALL = r"(?:(?:[KNW][A-Z]|A[A-L])[0-9][A-Z]{1,3}|[KNW][0-9][A-Z]{2,3})"
 
 GROUP_GAP_S = 0.9         # a pause this long between two words starts a new group of spelling
+# Word boundaries differ a little between the alternatives of one utterance: a word counts as inside
+# the time of a call sign when its middle lies within it, give or take this much.
+SPAN_SLACK_S = 0.05
 N_ALTERNATIVES = 10       # hypotheses to ask the model for; the right call sign is often not the first
 
 
@@ -77,7 +80,7 @@ def _tile(s: str, call_re) -> list | None:
     return solve(0)
 
 
-def _calls_of(hyp: dict, reg: Region, min_conf: float) -> list[tuple[str, float]]:
+def _letters(hyp: dict, reg: Region) -> list:
     items = []                                   # (character, confidence, start, end) per spelling word
     for w in hyp.get("result") or []:
         word = w.get("word", "")
@@ -85,8 +88,13 @@ def _calls_of(hyp: dict, reg: Region, min_conf: float) -> list[tuple[str, float]
         if not ch or (word == "ray" and items and items[-1][0] == "X"):      # "x ray" is one X
             continue
         items.append((ch, float(w.get("conf", 1.0)), float(w.get("start", 0.0)), float(w.get("end", 0.0))))
+    return items
+
+
+def _calls_of(hyp: dict, reg: Region, min_conf: float) -> list[tuple[str, float, float, float]]:
+    """The call signs of one hypothesis as (call sign, confidence per word, start, end)."""
     groups: list[list] = []
-    for it in items:
+    for it in _letters(hyp, reg):
         if groups and it[2] - groups[-1][-1][3] <= GROUP_GAP_S:
             groups[-1].append(it)
         else:
@@ -98,7 +106,7 @@ def _calls_of(hyp: dict, reg: Region, min_conf: float) -> list[tuple[str, float]
         for a, b in spans:
             conf = sum(i[1] for i in g[a:b]) / (b - a)
             if conf >= min_conf and (not out or out[-1][0] != s[a:b]):       # said twice in one breath: once
-                out.append((s[a:b], conf))
+                out.append((s[a:b], conf, g[a][2], g[b - 1][3]))
     return out
 
 
@@ -117,27 +125,39 @@ def _shares(alts: list) -> list[float] | None:
     return [w / total for w in weights]
 
 
+def _agreement(alts: list, reg: Region, call: str, t0: float, t1: float) -> float | None:
+    """Confidence of a call sign spoken from t0 to t1: the share of the alternatives that read the
+    same characters in that time, each weighted by how likely it is. A word an alternative heard
+    before or after the call sign does not count against it. None without scores."""
+    shares = _shares(alts)
+    if shares is None:
+        return None
+    return sum(share for share, alt in zip(shares, alts)
+               if "".join(ch for ch, _c, a, b in _letters(alt, reg) if t0 - SPAN_SLACK_S <= (a + b) / 2 <= t1 + SPAN_SLACK_S) == call)
+
+
 def calls_in(result: dict, reg: Region, min_conf: float = 0.55, is_listed=None) -> list[tuple[str, float]]:
     """Every call sign of one utterance in the order spoken, from what the speech model returned.
     They come from a single hypothesis, so that the order is the spoken one: the one with the most
     call signs of the register (`is_listed`), then the most call signs, then the more likely one.
 
-    The confidence of a call sign is the share of the alternatives that read it, weighted by how
-    likely each is: 1.0 when all agree, less when some heard another call sign or none. `min_conf`
-    only applies to the confidence per word, which the model gives without alternatives."""
+    The confidence of a call sign is how far the alternatives agree on it (see `_agreement`): 1.0
+    when all read it, less when some heard other characters. `min_conf` only applies to the
+    confidence per word, which the model gives without alternatives."""
     alts = result.get("alternatives") or [result]
-    read = [_calls_of(alt, reg, min_conf) for alt in alts]
     best, best_key = [], None
-    for rank, calls in enumerate(read):
+    for rank, alt in enumerate(alts):
+        calls = _calls_of(alt, reg, min_conf)
         if not calls:
             continue
-        key = (sum(1 for c, _ in calls if is_listed and is_listed(c)), len(calls), -rank)
+        key = (sum(1 for c, *_ in calls if is_listed and is_listed(c)), len(calls), -rank)
         if best_key is None or key > best_key:
             best, best_key = calls, key
-    shares = _shares(alts)
-    if shares is None:
-        return best
-    return [(call, sum(share for share, calls in zip(shares, read) if any(c == call for c, _ in calls))) for call, _ in best]
+    out = []
+    for call, conf, t0, t1 in best:
+        agreed = _agreement(alts, reg, call, t0, t1)
+        out.append((call, conf if agreed is None else agreed))
+    return out
 
 
 def correct(call: str, listed) -> str:

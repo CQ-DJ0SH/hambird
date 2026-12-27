@@ -49,6 +49,13 @@ class Spelling(unittest.TestCase):
         agreed = spelling.calls_in({"alternatives": [dict(a, result=alts[1]["result"]) for a in alts]}, self.de)
         self.assertAlmostEqual(agreed[0][1], 1.0)
 
+    def test_a_word_after_the_call_sign_does_not_lower_its_confidence(self):
+        # the likelier alternative heard one more word: both read DL2YP where it was spoken
+        longer, exact = dict(words("delta lima zwei yankee papa tango"), confidence=50.0), dict(words("delta lima zwei yankee papa"), confidence=47.0)
+        got = spelling.calls_in({"alternatives": [longer, exact]}, self.de, is_listed=lambda c: c == "DL2YP")
+        self.assertEqual([c for c, _ in got], ["DL2YP"])
+        self.assertAlmostEqual(got[0][1], 1.0)
+
     def test_without_scores_the_confidence_per_word_stays(self):
         heard = words("delta julia null sierra hotel")
         for w in heard["result"]:
