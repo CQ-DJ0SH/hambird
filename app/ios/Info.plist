@@ -11,6 +11,16 @@
 	<!-- only the TLS of the system: no encryption that needs an export declaration -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- the picture shown while the app starts: the bird and the name on the slate of the title bar -->
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+		<key>UIImageName</key>
+		<string>LaunchLogo</string>
+		<key>UIImageRespectsSafeAreaInsets</key>
+		<false/>
+	</dict>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>
