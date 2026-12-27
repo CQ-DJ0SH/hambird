@@ -48,3 +48,54 @@ def build_call(sender: int, slot: int, target: str, source: str) -> bytes:
 def build_broadcast(sender: int, slot: int, calls: list[str]) -> bytes:
     calls = calls[:LIST_MAX]
     return _head(BROADCAST, sender, slot) + bytes((len(calls),)) + b"".join(pack_call(c) for c in calls)
+
+
+SLOT_S = 3.75                     # the minute has 16 slots of this length
+ANNOUNCE_CALL, ANNOUNCE_BROADCAST, ANNOUNCE_OTA = 1, 2, 4
+KINDS = {BEACON: "beacon", CALL: "call", BROADCAST: "broadcast", 4: "ota_start", 5: "ota_data"}
+
+
+def build_beacon(sender: int, slot: int, minute: int, announce: int) -> bytes:
+    """The time signal of a minute: minutes since 1970-01-01 UTC and what follows in this slot."""
+    return _head(BEACON, sender, slot) + (minute & 0xFFFFFFFF).to_bytes(4, "big") + bytes((announce & 0xFF,))
+
+
+def unpack_call(data: bytes) -> str:
+    v, out = int.from_bytes(data[:CALL_BYTES], "big"), []
+    for _ in range(CALL_CHARS):
+        v, d = divmod(v, 38)
+        out.append("" if d == 0 else chr(d - 1 + 65) if d <= 26 else chr(d - 27 + 48) if d <= 36 else "/")
+    return "".join(reversed(out))
+
+
+def airtime(n: int, sf: int = 9, bw: int = 125000, cr: int = 5, preamble: int = 8) -> float:
+    """Seconds on air of a frame with n payload bytes (explicit header, CRC on), as firmware/lib/protocol
+    computes it; above 16 ms per symbol the chip sends with low data rate optimisation, two bits less a symbol."""
+    ldro = (1 << sf) / bw > 0.016
+    per = 4 * (sf - 2 if ldro else sf)
+    bits = 8 * n - 4 * sf + 28 + 16
+    blocks = -(-bits // per) if bits > 0 else 0
+    quarters = 4 * preamble + 17 + 32 + 4 * blocks * cr
+    return quarters * (1 << sf) / (4 * bw)
+
+
+def describe(data: bytes) -> dict:
+    """What a received frame says, for the dashboard. Anything that is not a frame of this protocol
+    comes back with kind "unknown"."""
+    if len(data) < 2 or (data[0] & 0x0F) != VERSION or (data[0] >> 4) not in KINDS:
+        return {"kind": "unknown", "text": ""}
+    kind, out = data[0] >> 4, {"sender": data[1] >> 4, "slot": data[1] & 0x0F}
+    body = data[2:]
+    if kind == BEACON and len(body) == 5:
+        minute, announce = int.from_bytes(body[:4], "big"), body[4]
+        what = [n for bit, n in ((1, "Ruf"), (2, "Broadcast"), (4, "Firmware")) if announce & bit]
+        text = f"Minute {minute}" + (", folgt: " + ", ".join(what) if what else "")
+    elif kind == CALL and len(body) == 2 * CALL_BYTES:
+        text = f"{unpack_call(body[:6])} von {unpack_call(body[6:])}"
+    elif kind == BROADCAST and body and len(body) == 1 + body[0] * CALL_BYTES and body[0] <= LIST_MAX:
+        text = " ".join(unpack_call(body[1 + i * 6:7 + i * 6]) for i in range(body[0]))
+    elif kind in (4, 5):
+        text = f"{len(body)} Bytes"
+    else:
+        return {"kind": "unknown", "text": ""}
+    return {"kind": KINDS[kind], "text": text, **out}

@@ -8,6 +8,8 @@
 #   --tmv71 URL        where tmv71-remote reports its recognitions
 #                      (default: wss://127.0.0.1:8443/ws/callsign?client=hambird)
 #   --simulate         allow test recognitions through POST /api/simulate
+#   --lora             let the service use the SPI bus and the GPIO lines, for a LoRa module (SX1262 or
+#                      SX1268) that sends the frames; it is switched on and set up in the dashboard
 #
 # Without tmv71-remote the server can recognise the call signs itself, from a sound input that
 # carries the audio of the receiver:
@@ -23,17 +25,18 @@
 # Run it from a checkout of the repository.
 set -euo pipefail
 
-PORT=8460 TMV71="" SIMULATE=0 AUDIO="" FREQUENCY="" CALLSIGNS="" REGION=de
+PORT=8460 TMV71="" SIMULATE=0 LORA=0 AUDIO="" FREQUENCY="" CALLSIGNS="" REGION=de
 while [ $# -gt 0 ]; do
     case "$1" in
         --port) PORT="$2"; shift 2 ;;
         --tmv71) TMV71="$2"; shift 2 ;;
         --simulate) SIMULATE=1; shift ;;
+        --lora) LORA=1; shift ;;
         --audio) AUDIO="$2"; shift 2 ;;
         --frequency) FREQUENCY="$2"; shift 2 ;;
         --callsigns) CALLSIGNS="$2"; shift 2 ;;
         --region) REGION="$2"; shift 2 ;;
-        -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
 done
@@ -119,6 +122,13 @@ PY
     printf '[Service]\nSupplementaryGroups=audio\nMemoryMax=700M\n' > /etc/systemd/system/hambird-server.service.d/audio.conf
 fi
 [ $SIMULATE = 0 ] || setting HAMBIRD_SIMULATE 1
+if [ $LORA = 1 ]; then
+    say "LoRa module"
+    getent group spi >/dev/null && getent group gpio >/dev/null || die "--lora: the groups spi and gpio do not exist here (Raspberry Pi OS has them)"
+    ls /dev/spidev* >/dev/null 2>&1 || echo "note: no /dev/spidev* yet; enable SPI (raspi-config, or dtparam=spi=on in config.txt) and reboot"
+    install -d /etc/systemd/system/hambird-server.service.d
+    printf '# the LoRa radio: SPI bus and GPIO lines\n[Service]\nSupplementaryGroups=spi gpio\n' > /etc/systemd/system/hambird-server.service.d/lora.conf
+fi
 
 sed "s/--port 8460/--port $PORT/" "$SRC/deploy/hambird-server.service" > /etc/systemd/system/hambird-server.service
 chmod 644 /etc/systemd/system/hambird-server.service

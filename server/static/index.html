@@ -121,6 +121,40 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 .tl-legend i.b { width: 9px; height: 9px; vertical-align: 0; background: var(--carrier); } .tl-legend i.l { width: 9px; height: 9px; vertical-align: 0; background: linear-gradient(to top, var(--lv-low) 40%, var(--lv-mid) 75%, var(--lv-high)); }
 .tl-legend i.c { background: var(--tl-count); } .tl-legend i.h { width: 12px; background: linear-gradient(to right, hsl(20 62% var(--tl-l)) 33%, hsl(150 62% var(--tl-l)) 33% 66%, hsl(265 62% var(--tl-l)) 66%); }
 .tl-legend i.a { background: var(--accent); } .tl-legend i.w { width: 7px; background: var(--accent); }
+#lora { grid-column: 1 / -1; }
+#lora h2 button { margin-left: .5rem; border: 1px solid var(--rule); background: var(--panel-2); color: var(--muted); border-radius: 999px; padding: .12rem .7rem; font-size: .78rem; letter-spacing: 0; text-transform: none; font-weight: 500; }
+#lora h2 button:hover { color: var(--ink); }
+#lora .warn { color: var(--warn); font-size: .85rem; margin: .1rem 0 .5rem; }
+#lora .bad { color: var(--bad); font-weight: 600; }
+#lora .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem 2rem; margin: .5rem 0 .9rem; }
+#lora .cols h3 { font-size: .74rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-weight: 600; margin-bottom: -.2rem; }
+#lora dl.facts { grid-template-columns: 9.5rem 1fr; font-size: .86rem; gap: .32rem .7rem; align-content: start; }
+#lora dl.facts dd { font-variant-numeric: tabular-nums; }
+#lora-log { max-height: 15.5rem; }
+#lora td.dir { white-space: nowrap; } #lora td.dir.tx { color: var(--accent-ink); } #lora td.dir.rx { color: var(--carrier); }
+#lora td .hex { font-size: .74rem; }
+#lora form { margin-top: .9rem; display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+#lora form input { flex: 0 1 11rem; }
+#lora-note { font-size: .85rem; color: var(--muted); } #lora-note.bad { color: var(--bad); }
+@media (max-width: 900px) { #lora .cols { grid-template-columns: 1fr; } }
+#lorase { padding: 1.05rem 1.2rem 1.2rem; }
+#lorase h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .09em; color: var(--slate-deep); margin: 1rem 0 .3rem; } #lorase h3:first-child { margin-top: 0; }
+#lorase p { color: var(--muted); font-size: .85rem; margin-bottom: .7rem; }
+#lorase form { display: grid; grid-template-columns: 12.5rem 1fr; gap: .5rem .7rem; align-items: center; }
+#lorase form > h3, #lorase form > p, #lorase form > .row, #lorase form > details { grid-column: 1 / -1; }
+#lorase label { font-size: .85rem; color: var(--muted); }
+#lorase label.check { grid-column: 1 / -1; display: flex; align-items: center; gap: .5rem; color: var(--ink); font-weight: 600; }
+#lorase label.check input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
+#lorase label.check small { font-weight: 400; color: var(--muted); }
+#lorase input:not([type=checkbox]), #lorase select { width: 100%; font: inherit; font-family: var(--mono); font-size: .85rem; text-transform: none; padding: .45rem .6rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--input); color: var(--ink); }
+#lorase details { border-top: 1px solid var(--rule); padding-top: .7rem; margin-top: .4rem; }
+#lorase summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+#lorase details > div { display: grid; grid-template-columns: 12.5rem 1fr; gap: .5rem .7rem; align-items: center; margin-top: .7rem; }
+#lorase details > div > p, #lorase details > div > label.check { grid-column: 1 / -1; margin: 0; }
+#lorase .row { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin-top: .4rem; }
+#lorase .row button.plain { background: var(--chip); color: var(--ink); }
+#lorase-note { font-size: .85rem; color: var(--muted); } #lorase-note.bad { color: var(--bad); }
+@media (max-width: 560px) { #lorase form, #lorase details > div { grid-template-columns: 1fr; } }
 #calls { grid-column: span 7; border-top: 3px solid var(--accent); }
 #heard { grid-column: span 5; }
 #feed { grid-column: span 7; }
@@ -267,6 +301,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
   <span class="pill" id="p-src"><i></i><span>TM-V71 …</span></span>
   <span class="pill" id="p-asr"><i></i><span>Erkennung …</span></span>
   <span class="pill" id="p-hub" hidden><i></i><span>svr.hambird.de …</span></span>
+  <span class="pill" id="p-lora" hidden><i></i><span>CSS-Sender …</span></span>
   <button id="theme" class="icon-btn" type="button"></button>
   <button id="open-settings" class="icon-btn" type="button" title="Einstellungen: Verbindungen, Erkennung, Relais" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button>
 </header>
@@ -290,6 +325,22 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
       <div class="grid"></div><div class="marks"></div>
     </div><button type="button" data-pan="1" title="Später" aria-label="Später"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="m2 1 8 7-8 7z"/></svg></button></div>
     <div class="tl-legend"><span><i class="w"></i>Ruf ausgelöst</span><span class="only-marks"><i class="a"></i>Teilnehmer erkannt</span><span class="only-bins"><i class="c"></i>Erkennungen je Intervall</span><span class="only-marks"><i class="h"></i>anderes Rufzeichen, je Rufzeichen eine Farbe</span><span><i class="b"></i>Träger (Rauschsperre offen)</span><span><i class="l"></i>Audiopegel, Spitze, −60 bis 0 dB: grün, um −15 dB gelb, darüber rot</span><span id="tl-count"></span></div>
+  </section>
+
+  <section id="lora">
+    <h2>CSS-Sender <small id="lora-state"></small><button type="button" id="lora-settings">Einstellungen</button></h2>
+    <p>Sendet zu jeder Minute den Beacon, dahinter die Rufe und den Broadcast, zusätzlich zur App. Zwischen den Frames hört der Funkchip mit.</p>
+    <div class="warn" id="lora-warn" hidden></div>
+    <div class="empty" id="lora-off">Der CSS-Sender ist ausgeschaltet. Einschalten unter Einstellungen, Reiter „CSS-Sender“.</div>
+    <div id="lora-on" hidden>
+      <div class="cols">
+        <h3>Funk</h3><h3>Takt und Sendezeit</h3><h3>Zähler und Empfang</h3>
+        <dl class="facts" id="lora-radio"></dl><dl class="facts" id="lora-clock"></dl><dl class="facts" id="lora-counts"></dl>
+      </div>
+      <div class="scroll" id="lora-log"><table><thead><tr><th>Zeit</th><th></th><th>Frame</th><th>Inhalt</th><th class="num">Bytes</th><th class="num">Dauer</th><th class="num">Pegel</th></tr></thead><tbody></tbody></table>
+      <div class="empty">Noch kein Frame gesendet oder empfangen.</div></div>
+      <form id="lora-test"><input id="lora-target" maxlength="9" placeholder="Rufzeichen" aria-label="Rufzeichen für den Testruf über den CSS-Sender" autocomplete="off"><button>Testruf per Funk senden</button><span id="lora-note" role="status"></span></form>
+    </div>
   </section>
 
   <section id="calls">
@@ -333,6 +384,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
   <div class="tabs" role="tablist">
     <button type="button" role="tab" data-tab="conn" aria-selected="true">Verbindungen</button>
     <button type="button" role="tab" data-tab="relay" aria-selected="false">Relais</button>
+    <button type="button" role="tab" data-tab="lorase" aria-selected="false">CSS-Sender</button>
     <button type="button" role="tab" data-tab="privacy" aria-selected="false">Datenschutz</button>
     <button type="button" role="tab" data-tab="hw" aria-selected="false">Hardware</button>
     <button type="button" role="tab" data-tab="about" aria-selected="false">Info</button>
@@ -365,6 +417,44 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
     <div class="scroll"><table hidden><thead><tr><th>Frequenz</th><th>Relais</th><th></th></tr></thead><tbody></tbody></table>
     <div class="empty">Noch kein Relais eingetragen.</div></div>
   </div>
+  <div id="lorase" role="tabpanel" hidden>
+    <form id="lora-form">
+      <h3>CSS-Sender</h3>
+      <p>Ein SX1262 oder SX1268 am SPI-Bus dieses Rechners sendet Beacon, Rufe und Broadcast nach dem HamBird-Protokoll: Chirp Spread Spectrum (CSS), die Modulation, die der Chip „LoRa“ nennt. Ein LoRa-Netzprotokoll wie LoRaWAN oder MeshCore ist es nicht. Speichern richtet den Funkchip sofort neu ein. Frequenz, Leistung und Sendezeit müssen zu deiner Genehmigung und zum Band passen: gesendet wird genau das, was hier steht.</p>
+      <label class="check"><input type="checkbox" id="lo-enabled"> <span>CSS-Sender einschalten</span></label>
+      <label class="check"><input type="checkbox" id="lo-transmit"> <span>Senden <small>(aus: nur mithören)</small></span></label>
+      <label class="check"><input type="checkbox" id="lo-beacon"> <span>Beacon jede Minute <small>(ohne Beacon geht auch kein Ruf hinaus: Empfänger hören nur dahinter)</small></span></label>
+      <label class="check"><input type="checkbox" id="lo-listen"> <span>Zwischen den Frames mithören <small>(zeigt fremde Frames und den Rauschpegel)</small></span></label>
+      <h3>Funk</h3>
+      <label for="lo-frequency">Frequenz (MHz)</label><input id="lo-frequency" inputmode="decimal" maxlength="9" autocomplete="off">
+      <label for="lo-power">Leistung am Chip (dBm)</label><input id="lo-power" type="number" min="-9" max="22" step="1">
+      <label for="lo-sf">Spreizfaktor</label><select id="lo-sf"><option value="5">SF5</option><option value="6">SF6</option><option value="7">SF7</option><option value="8">SF8</option><option value="9">SF9</option><option value="10">SF10</option><option value="11">SF11</option><option value="12">SF12</option></select>
+      <label for="lo-bw">Bandbreite</label><select id="lo-bw"><option value="7800">7,8 kHz</option><option value="10400">10,4 kHz</option><option value="15600">15,6 kHz</option><option value="20800">20,8 kHz</option><option value="31250">31,25 kHz</option><option value="41700">41,7 kHz</option><option value="62500">62,5 kHz</option><option value="125000">125 kHz</option><option value="250000">250 kHz</option><option value="500000">500 kHz</option></select>
+      <label for="lo-cr">Coderate</label><select id="lo-cr"><option value="5">4/5</option><option value="6">4/6</option><option value="7">4/7</option><option value="8">4/8</option></select>
+      <label for="lo-preamble">Präambel (Symbole)</label><input id="lo-preamble" type="number" min="6" max="64" step="1">
+      <label for="lo-net">Netz-ID (Sync, hex)</label><input id="lo-net" maxlength="2" autocomplete="off" spellcheck="false">
+      <h3>Protokoll</h3>
+      <label for="lo-sender">Sender-ID (0 bis 15)</label><input id="lo-sender" type="number" min="0" max="15" step="1">
+      <label for="lo-slot">Zeitschlitz (0 bis 15)</label><input id="lo-slot" type="number" min="0" max="15" step="1">
+      <label for="lo-repeats">Ruf senden in so vielen Minuten</label><input id="lo-repeats" type="number" min="1" max="10" step="1">
+      <label for="lo-broadcast">Broadcast alle … Minuten (0: nie)</label><input id="lo-broadcast" type="number" min="0" max="1440" step="1">
+      <label for="lo-duty">Sendezeit höchstens (% je Stunde)</label><input id="lo-duty" type="number" min="0.1" max="100" step="0.1">
+      <details><summary>Anschlüsse des Funkmoduls</summary><div>
+        <p>BCM-Nummern der GPIO-Leitungen; −1: nicht vorhanden. Vorbelegt für den Waveshare SX1262 LoRa HAT.</p>
+        <label for="lo-spi_bus">SPI-Bus</label><input id="lo-spi_bus" type="number" min="0" max="6" step="1">
+        <label for="lo-spi_device">SPI-Gerät</label><input id="lo-spi_device" type="number" min="0" max="3" step="1">
+        <label for="lo-gpio_chip">GPIO-Chip</label><input id="lo-gpio_chip" maxlength="20" autocomplete="off" spellcheck="false">
+        <label for="lo-cs">Chip Select (NSS)</label><input id="lo-cs" type="number" min="-1" max="53" step="1">
+        <label for="lo-reset">Reset</label><input id="lo-reset" type="number" min="-1" max="53" step="1">
+        <label for="lo-busy">Busy</label><input id="lo-busy" type="number" min="-1" max="53" step="1">
+        <label for="lo-txen">TX-Freigabe (TXEN)</label><input id="lo-txen" type="number" min="-1" max="53" step="1">
+        <label for="lo-rxen">RX-Freigabe (RXEN)</label><input id="lo-rxen" type="number" min="-1" max="53" step="1">
+        <label for="lo-tcxo">TCXO an DIO3</label><select id="lo-tcxo"><option value="0">keiner (Quarz)</option><option value="1.6">1,6 V</option><option value="1.7">1,7 V</option><option value="1.8">1,8 V</option><option value="2.2">2,2 V</option><option value="2.4">2,4 V</option><option value="2.7">2,7 V</option><option value="3.0">3,0 V</option><option value="3.3">3,3 V</option></select>
+        <label class="check"><input type="checkbox" id="lo-dio2_rf"> <span>DIO2 schaltet die Antenne um</span></label>
+      </div></details>
+      <div class="row"><button>Speichern</button><button type="button" class="plain" id="lo-protocol">Werte des Protokolls einsetzen</button><span id="lorase-note" role="status"></span></div>
+    </form>
+  </div>
   <div id="privacy" role="tabpanel" hidden>
     <h3>Datenschutz</h3>
     <p>Die Apps zeigen zu einem Rufzeichen den Namen. Er kommt von diesem Rechner: der Server in der DMZ hat keine eigene Rufzeichenliste und bekommt nur den Vornamen.</p>
@@ -387,7 +477,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
     <dl class="facts" id="about-facts"></dl>
   </div>
 </dialog>
-<footer>Liest nur mit: Dieser Server sendet nichts und ändert nichts an tmv71-remote. Nur fürs LAN, ohne Anmeldung.</footer>
+<footer>Liest am Funkgerät nur mit und ändert nichts an tmv71-remote. Auf Sendung geht nur der CSS-Sender, wenn er eingeschaltet ist. Nur fürs LAN, ohne Anmeldung.</footer>
 
 <script>
 const $ = (s, r = document) => r.querySelector(s);
@@ -742,6 +832,7 @@ function render() {
     document.querySelector('section h2 .clear[data-list="' + list + '"]').disabled = !n;
   feed(s, subs);
   timeline(s);
+  loraPanel(s.lora, now);
   subscribers(s);
   relays(s);
   connection(s);
@@ -827,6 +918,100 @@ $("#conn-form").onsubmit = async e => {
         source: $("#conn-source").value, audio_device: $("#conn-device").value || null, frequency: $("#conn-frequency").value})});
     if (!r.ok) { const d = await r.json().catch(() => ({})); note.className = "bad"; note.textContent = CONN_ERRORS[r.status === 400 ? d.detail : ""] || "Speichern fehlgeschlagen (" + r.status + ")"; return; }
     connKey = null; document.activeElement.blur(); note.textContent = "Gespeichert, verbinde neu";
+  } catch (err) { note.className = "bad"; note.textContent = "Server nicht erreichbar"; }
+};
+// ---- LoRa: what the transmitter does, and its settings
+const mhzText = hz => (hz / 1e6).toFixed(3).replace(".", ",") + " MHz";
+const msText = s => Math.round(s * 1000) + " ms";
+const KIND = {beacon: "Beacon", call: "Ruf", broadcast: "Broadcast", ota_start: "Firmware-Start", ota_data: "Firmware-Daten", unknown: "unbekannt"};
+const CHIP_MODE = {standby: "bereit", "standby (xosc)": "bereit", synthesiser: "Synthesizer", receiving: "hört mit", transmitting: "sendet"};
+let loraKey = "", loraFrames = "";
+function loraPanel(l, now) {
+  const c = l.settings, on = c.enabled, ready = l.state === "ready";
+  $("#p-lora").hidden = !on;
+  pill("#p-lora", !ready ? (l.state === "error" ? "bad" : "warn") : c.transmit && c.beacon ? "ok" : "warn",
+       l.state === "error" ? "CSS-Sender: Fehler" : !ready ? "CSS-Sender startet" : c.transmit && c.beacon ? "CSS-Sender sendet" : "CSS-Sender hört nur");
+  $("#p-lora").title = l.error || mhzText(c.frequency);
+  $("#lora-state").textContent = !on ? "aus" : l.state === "error" ? "Fehler" : !ready ? "startet" : mhzText(c.frequency);
+  $("#lora-off").hidden = on; $("#lora-on").hidden = !on;
+  const warn = $("#lora-warn"), notes = [];
+  if (on && l.state === "error") notes.push("Funkchip nicht ansprechbar: " + l.error + ". Neuer Versuch alle 15 Sekunden.");
+  if (on && c.frequency !== l.protocol_frequency) notes.push("Testbetrieb auf " + mhzText(c.frequency) + ": Die HamBird-Frequenz ist " + mhzText(l.protocol_frequency) + ", Empfänger dort hören diesen Sender nicht.");
+  if (on && l.clock_synced === false) notes.push("Die Systemuhr folgt keinem Zeitserver: Der Beacon trägt dann eine ungenaue Zeit.");
+  if (on && l.skipped) notes.push("Die Sendezeit-Grenze von " + String(c.duty_limit).replace(".", ",") + " % je Stunde ist erreicht, es wird nicht gesendet.");
+  warn.hidden = !notes.length; warn.replaceChildren(...notes.map(t => el("div", "", t)));
+  if (!on) return;
+  const mw = Math.pow(10, c.power / 10), a = l.airtimes, left = l.next - now;
+  facts($("#lora-radio"), [
+    ["Funkchip", l.chip || "–"], ["Zustand", ready ? CHIP_MODE[l.mode] || l.mode || "–" : l.state === "error" ? "Fehler" : "startet", l.state === "error" ? "bad" : ""],
+    ["Frequenz", mhzText(c.frequency)],
+    ["Modulation", "CSS · SF" + c.sf + " · " + String(c.bw / 1000).replace(".", ",") + " kHz · CR 4/" + c.cr],
+    ["Präambel", c.preamble + " Symbole · " + String(a.symbol_ms).replace(".", ",") + " ms je Symbol"],
+    ["Netz-ID", "0x" + c.net_id.toString(16).toUpperCase().padStart(2, "0") + " (Sync " + l.sync.toUpperCase() + ")"],
+    ["Leistung", c.power + " dBm (" + (mw >= 10 ? Math.round(mw) : mw.toFixed(1).replace(".", ",")) + " mW am Chip)"],
+    ["Sender-ID · Schlitz", c.sender + " · " + c.slot + " (Sekunde " + String(l.slot_second).replace(".", ",") + ")"]]);
+  facts($("#lora-clock"), [
+    ["Nächster Beacon", !ready || !c.transmit || !c.beacon ? "–" : "in " + Math.max(0, Math.round(left)) + " s · " + clock(l.next)],
+    ["Letzter Beacon", l.last_beacon ? clock(l.last_beacon) + " · vor " + ago(now - l.last_beacon) : "–"],
+    ["Start-Abweichung", l.late_ms === null ? "–" : String(l.late_ms).replace(".", ",") + " ms"],
+    ["Systemuhr", l.clock_synced === null ? "unbekannt" : l.clock_synced ? "folgt einem Zeitserver" : "nicht synchron", l.clock_synced === false ? "bad" : ""],
+    ["Sendezeit letzte Stunde", String(l.airtime_hour).replace(".", ",") + " s · " + String(l.duty).replace(".", ",") + " % (Grenze " + String(c.duty_limit).replace(".", ",") + " %)"],
+    ["Dauer je Frame", "Beacon " + msText(a.beacon) + " · Ruf " + msText(a.call) + " · Broadcast bis " + msText(a.broadcast)],
+    ["Rufe in der Warteschlange", l.queue.length ? l.queue.map(q => q.target + " von " + q.source + " (noch " + q.left + "×)").join(", ") : "keine"],
+    ["Broadcast", c.broadcast_min ? "alle " + c.broadcast_min + " min, wenn jemand gehört wurde" : "aus"]]);
+  facts($("#lora-counts"), [
+    ["Beacons gesendet", String(l.counts.beacon)], ["Rufe gesendet", String(l.counts.call)], ["Broadcasts gesendet", String(l.counts.broadcast)],
+    ["Frames empfangen", String(l.counts.rx)], ["Empfang mit Fehler", String(l.counts.rx_bad)],
+    ["Rauschpegel", l.noise === null ? (c.listen ? "–" : "Mithören ist aus") : String(l.noise).replace(".", ",") + " dBm"],
+    ["Fehler des Chips", l.device_errors ? "0x" + l.device_errors.toString(16).padStart(4, "0") : "keine", l.device_errors ? "bad" : ""],
+    ["In Betrieb seit", l.since ? stamp(l.since) : "–"]]);
+  const key = l.frames.length + "/" + (l.frames[0] ? l.frames[0].ts : 0);
+  if (key !== loraFrames) { loraFrames = key;
+    rows("#lora-log", l.frames, f => { const tx = f.dir === "tx", what = el("td"), dir = el("td", "dir " + f.dir, tx ? "↑ gesendet" : "↓ empfangen");
+      what.append(el("div", "", f.text || ""), el("div", "hex", f.hex));
+      const t = el("td", "", clock(f.ts)); t.title = new Date(f.ts * 1000).toLocaleString("de-DE");
+      return row([t, dir, (KIND[f.kind] || f.kind) + (f.sender === undefined ? "" : " · Sender " + f.sender + ", Schlitz " + f.slot), what, el("td", "num", f.bytes), el("td", "num", msText(f.airtime)),
+                  el("td", "num", tx ? "" : String(f.rssi).replace(".", ",") + " dBm · " + String(f.snr).replace(".", ",") + " dB")]); }); }
+  // the form follows the server unless somebody is typing in it
+  const formKey = JSON.stringify(c);
+  if (formKey !== loraKey && !$("#lora-form").contains(document.activeElement)) { loraKey = formKey; loraFill(c); }
+}
+const LO_CHECKS = ["enabled", "transmit", "beacon", "listen", "dio2_rf"], LO_NUMBERS = ["power", "sf", "bw", "cr", "preamble", "sender", "slot", "spi_bus", "spi_device", "cs", "reset", "busy", "txen", "rxen", "tcxo"];
+function loraFill(c) {
+  for (const k of LO_CHECKS) $("#lo-" + k).checked = c[k];
+  for (const k of LO_NUMBERS) $("#lo-" + k).value = c[k];
+  $("#lo-frequency").value = (c.frequency / 1e6).toFixed(4).replace(/0$/, ""); $("#lo-net").value = c.net_id.toString(16).toUpperCase().padStart(2, "0");
+  $("#lo-repeats").value = c.call_repeats; $("#lo-broadcast").value = c.broadcast_min; $("#lo-duty").value = c.duty_limit; $("#lo-gpio_chip").value = c.gpio_chip;
+}
+$("#lora-settings").onclick = () => { $("#settings").showModal(); document.querySelector('.tabs button[data-tab="lorase"]').click(); };
+$("#lo-protocol").onclick = () => { $("#lo-sf").value = 9; $("#lo-bw").value = 125000; $("#lo-cr").value = 5; $("#lo-preamble").value = 8; $("#lo-net").value = "2B";
+  $("#lorase-note").className = ""; $("#lorase-note").textContent = "SF9, 125 kHz, 4/5, 8 Symbole, Netz-ID 2B eingesetzt. Die Frequenz des Protokolls ist 434,900 MHz. Noch nicht gespeichert."; };
+const LORA_ERRORS = {frequency: "Frequenz: 150 bis 960 MHz.", power: "Leistung: −9 bis 22 dBm.", net_id: "Netz-ID: zwei Hex-Ziffern, 00 bis FF.", preamble: "Präambel: 6 bis 64 Symbole.",
+  sender: "Sender-ID: 0 bis 15.", slot: "Zeitschlitz: 0 bis 15.", call_repeats: "Ruf-Wiederholung: 1 bis 10 Minuten.", broadcast_min: "Broadcast: 0 bis 1440 Minuten.",
+  duty_limit: "Sendezeit: 0,1 bis 100 %.", gpio_chip: "GPIO-Chip: /dev/gpiochip und eine Nummer."};
+$("#lora-form").onsubmit = async e => {
+  e.preventDefault();
+  const note = $("#lorase-note"); note.className = ""; note.textContent = "Speichere …";
+  const body = {frequency: Math.round(parseFloat($("#lo-frequency").value.replace(",", ".")) * 1e6), net_id: /^[0-9a-f]{1,2}$/i.test($("#lo-net").value.trim()) ? parseInt($("#lo-net").value, 16) : -1,
+    call_repeats: +$("#lo-repeats").value, broadcast_min: +$("#lo-broadcast").value, duty_limit: +$("#lo-duty").value, gpio_chip: $("#lo-gpio_chip").value.trim()};
+  for (const k of LO_CHECKS) body[k] = $("#lo-" + k).checked;
+  for (const k of LO_NUMBERS) body[k] = +$("#lo-" + k).value;
+  if (!Number.isFinite(body.frequency)) body.frequency = 0;
+  try {
+    const r = await fetch("/api/lora", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    if (!r.ok) { const d = await r.json().catch(() => ({})), k = String(d.detail || "").split(":")[0]; note.className = "bad"; note.textContent = LORA_ERRORS[k] || "Speichern fehlgeschlagen: " + (d.detail || r.status); return; }
+    loraKey = ""; document.activeElement.blur(); note.textContent = body.enabled ? "Gespeichert, der Funkchip wird neu eingerichtet." : "Gespeichert, der CSS-Sender ist aus.";
+  } catch (err) { note.className = "bad"; note.textContent = "Server nicht erreichbar"; }
+};
+$("#lora-test").onsubmit = async e => {
+  e.preventDefault();
+  const note = $("#lora-note"), target = $("#lora-target").value.trim().toUpperCase(); note.className = "";
+  try {
+    const r = await fetch("/api/lora/test-call", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({target})});
+    const d = await r.json().catch(() => ({}));
+    note.className = r.ok ? "" : "bad";
+    note.textContent = r.ok ? "Testruf an " + target + " von TEST geht um " + clock(d.at) + " hinaus, einmal und nur über Funk, nicht an die App." : r.status === 400 ? "Kein gültiges Rufzeichen." : r.status === 409 ? "Der Sender läuft nicht oder Senden ist aus." : "Fehlgeschlagen (" + r.status + ")";
+    if (r.ok) $("#lora-target").value = "";
   } catch (err) { note.className = "bad"; note.textContent = "Server nicht erreichbar"; }
 };
 const CONN_ERRORS = {

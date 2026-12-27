@@ -101,10 +101,48 @@ call sign somebody registers exists, and every name it shows comes from here.
 The settings also have a Hardware tab (machine, load, temperature, memory, disk) and an Info tab with the
 version and the source.
 
+## CSS transmitter
+
+With an SX1262 or SX1268 module on the Pi's SPI bus the server is the HamBird transmitter as well: it sends the
+frames of the [protocol on hambird.de](https://hambird.de/#protokoll), in addition to reporting to the hub and
+the apps. The modulation is chirp spread spectrum (CSS), which the chip calls LoRa; the protocol on top is
+HamBird's own, not LoRaWAN or a mesh protocol, and the code keeps the chip's word in its names (`lora.py`,
+`/api/lora`).
+
+- **Beacon** at the start of the station's time slot in every minute, with the UTC minute and the announce
+  byte (bit 0: a call follows, bit 1: a broadcast follows).
+- **Calls** right behind the beacon, repeated in the following minutes (three by default), because a receiver
+  cannot acknowledge.
+- **Broadcast** with the stations heard last, every ten minutes by default.
+- In between the chip **listens**: frames of other transmitters are shown with level and signal-to-noise
+  ratio, and the noise level of the channel is measured.
+
+The dashboard has a section for it: chip and state, frequency and modulation, the next and the last beacon and
+how exactly it started, airtime of the last hour against the limit that is set, counters, the calls that wait,
+and the last 60 frames sent and received with their bytes. A test call can be put on the air from there.
+
+Everything is set under Settings, tab "CSS-Sender": on and off, sending, beacon, listening, frequency, power,
+spreading factor, bandwidth, coding rate, preamble, net ID, sender ID, time slot, repeats, broadcast interval,
+the airtime limit, and the pins of the module. The values are kept in `lora.json` in the data directory. It
+is off until switched on.
+
+- **Hardware:** an SX1262 or SX1268 on spidev, driven by `hambird_server/sx1262.py` without any extra package.
+  The pins are preset for the Waveshare SX1262 LoRa HAT (SPI 0.0, chip select 21, reset 18, busy 20, TXEN 13,
+  RXEN 12, no TCXO). Install with `--lora`, which lets the service use the SPI bus and the GPIO lines, and stop
+  any other program that uses the module.
+- **Frequency:** the protocol's frequency is 434.900 MHz. The default here is 869.525 MHz, for tests with an
+  868 MHz module, and the dashboard says so as long as the two differ: receivers on 434.900 MHz do not hear such
+  a transmitter. An 868 MHz module cannot be used on 70 cm.
+- **Your responsibility:** the server sends exactly what is set. Frequency, power and airtime have to fit your
+  licence and the band; in 869.40 to 869.65 MHz, for example, at most 10 % airtime and 500 mW ERP. The airtime
+  limit holds frames back once the last hour has used it up.
+- **Time:** the beacon carries the system time. The dashboard warns if the clock does not follow a time server.
+- **Not built yet:** firmware updates over the air (frame types 4 and 5) are received and shown, not sent.
+
 ## Security
 
 LAN only. There is no authentication, and anyone who reaches the port can edit the subscriber list and the
-addresses the server connects to. Do not expose it to the internet. The station key can be set and cleared
+addresses the server connects to, and switch the CSS transmitter on or change its frequency and power. Do not expose it to the internet. The station key can be set and cleared
 in the dashboard, but it is never sent to a browser.
 
 ## Link to the public hub

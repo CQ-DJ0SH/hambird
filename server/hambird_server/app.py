@@ -17,7 +17,8 @@ Settings (environment):
                      read for the names of the subscribers (default: /opt/tmv71-remote/models/rufzeichenliste.txt)
   HAMBIRD_DATA       directory for subscribers.json, settings.json, calls.jsonl and recognitions.jsonl
                      (default: ./data)
-  HAMBIRD_SENDER     sender ID in the frames, 0 to 15 (default 1)
+  HAMBIRD_SENDER     sender ID in the frames, 0 to 15 (default 1), until the LoRa settings name one
+  HAMBIRD_LORA_FAKE  1: no radio chip, the LoRa transmitter only pretends to send (to look at the dashboard)
   HAMBIRD_SIMULATE   1 allows POST /api/simulate (feeding test recognitions)
   HAMBIRD_HUB_WS     wss://svr.hambird.de/ws/station: reports to the public hub, optional
   HAMBIRD_HUB_KEY    the station key of that hub
@@ -48,6 +49,7 @@ from . import register as register_list
 from .channel import Channel
 from .history import KEEP_DAYS, KEEP_MAX, RANGES, History
 from .logic import Call, Recognition, State, app_conf, from_message
+from . import lora as lora_radio
 from .spelling import correct
 from .uplink import Uplink
 
@@ -204,6 +206,23 @@ channel = Channel()                     # carrier and audio level over time, for
 POLL_S = 2                              # how often tmv71-remote is asked for carrier and level
 CHANNEL_SAVE_S = 300
 clients: set[asyncio.Queue] = set()
+loop_ref: dict = {}                     # the event loop, for the radio thread
+
+
+def lora_changed() -> None:
+    """Called from the radio thread when a frame went out or came in: tell the dashboards."""
+    loop = loop_ref.get("loop")
+    if loop and not loop.is_closed():
+        loop.call_soon_threadsafe(publish_local)
+
+
+lora = lora_radio.Lora(lora_changed, lora_radio.Fake if os.environ.get("HAMBIRD_LORA_FAKE") == "1" else lora_radio.SX1262)
+
+
+def apply_lora(values: dict) -> None:
+    """Starts the transmitter with these settings; the sender ID in the frames shown is the one it uses."""
+    lora.configure(values)
+    state.sender = lora.settings["sender"]
 
 
 # ---- Persistence --------------------------------------------------------------------------
@@ -232,6 +251,12 @@ def load() -> None:
                               if FREQUENCY_RE.match(str(f)) and protocol.is_call(str(c).upper())}
     except (OSError, ValueError, AttributeError):
         pass
+    try:
+        apply_lora({**lora_radio.DEFAULTS, "sender": state.sender, **json.loads((DATA / "lora.json").read_text())})
+    except (OSError, ValueError, AttributeError) as e:
+        if not isinstance(e, OSError):
+            log.warning("lora.json: %s", e)
+        apply_lora({**lora_radio.DEFAULTS, "sender": state.sender})
     try:
         # what was recognised before the restart: back into the list, without raising calls again
         channel.load(DATA, time.time())
@@ -286,10 +311,20 @@ def publish() -> None:
                   [{"call": h["call"], "last": h["last"], "conf": app_conf(h["conf"]), "cls": classes.get(h["call"], ""),
                     "name": shown_name(h["call"])} for h in msg["heard"]],
                   {c: shown_name(c) for c in sorted(hub_subscribers)})
+    lora.heard = [h["call"] for h in msg["heard"]]
+    send(msg)
+
+
+def send(msg: dict) -> None:
     for q in list(clients):
         if q.full():
             q.get_nowait()
         q.put_nowait(msg)
+
+
+def publish_local() -> None:
+    """The state to the dashboards only: nothing changed that the hub would want to know."""
+    send(snapshot())
 
 
 def snapshot() -> dict:
@@ -305,7 +340,7 @@ def snapshot() -> dict:
             "connection": {"tmv71_ws": conn["tmv71_ws"], "hub_ws": conn["hub_ws"], "hub_key_set": bool(conn["hub_key"]),
                            "source": conn["source"], "audio_device": conn["audio_device"],
                            "set_frequency": conn["frequency"], "audio_ready": audio_ready()},
-            "register": register_status(), "version": __version__}
+            "register": register_status(), "version": __version__, "lora": lora.snapshot()}
 
 
 def take(r: Recognition) -> None:
@@ -317,6 +352,7 @@ def take(r: Recognition) -> None:
             f.write(json.dumps(asdict(call)) + "\n")
         history.add_call(call.ts, call.target, call.source)
         log.info("call: %s from %s", call.target, call.source)
+        lora.call(call.target, call.source)          # on the air as well, if the transmitter is on
         uplink.call({"ts": call.ts, "target": call.target, "source": call.source,
                      "conf": app_conf(call.conf), "cls": classes.get(call.source, ""),
                      "source_name": shown_name(call.source)})
@@ -447,6 +483,7 @@ def start_links() -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    loop_ref["loop"] = asyncio.get_running_loop()
     load()
     start_links()
     radio_task = asyncio.create_task(watch_radio())
@@ -454,6 +491,7 @@ async def lifespan(_: FastAPI):
     for task in [radio_task, *links.values()]:
         task.cancel()
     channel.save(time.time())
+    await asyncio.to_thread(lora.shutdown)
 
 
 app = FastAPI(title="HamBird server", lifespan=lifespan)
@@ -621,6 +659,47 @@ async def set_connection(req: Connection) -> dict:
     publish()
     log.info("connection changed: tmv71-remote %s, hub %s", tmv71_ws, hub_ws or "none")
     return snapshot()["connection"]
+
+
+@app.post("/api/lora")
+async def set_lora(req: dict) -> dict:
+    """The settings of the LoRa transmitter: any of the values of lora.DEFAULTS; what is not named stays. Saved
+    in HAMBIRD_DATA and used at once: the radio is set up again."""
+    unknown = [k for k in req if k not in lora_radio.DEFAULTS]
+    if unknown:
+        raise HTTPException(400, "unknown setting: " + ", ".join(sorted(unknown))[:100])
+    try:
+        values = lora_radio.check({**lora.settings, **req})
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e)) from None
+    (DATA / "lora.json").write_text(json.dumps(values))
+    await asyncio.to_thread(apply_lora, values)
+    log.info("LoRa: %s, %.3f MHz, SF%d, %d Hz, %d dBm, sender %d, slot %d", "on" if values["enabled"] else "off",
+             values["frequency"] / 1e6, values["sf"], values["bw"], values["power"], values["sender"], values["slot"])
+    publish()
+    return lora.snapshot()
+
+
+class LoraCall(BaseModel):
+    target: str
+    source: str = "TEST"
+
+
+@app.post("/api/lora/test-call")
+async def lora_test_call(req: LoraCall) -> dict:
+    """Puts one call frame on the air in the next slot, once, to try a receiver. Not stored, and not sent to
+    the hub or the apps."""
+    target, source_ = req.target.upper().strip(), req.source.upper().strip()
+    if not protocol.is_call(target) or not protocol.is_call(source_):
+        raise HTTPException(400, "not a call sign: A-Z, 0-9 and '/', at most 9 characters")
+    if lora.status["state"] != "ready":
+        raise HTTPException(409, "the LoRa transmitter is not running")
+    if not lora.settings["transmit"] or not lora.settings["beacon"]:
+        raise HTTPException(409, "sending is switched off")
+    lora.call(target, source_, 1)
+    log.info("LoRa test call: %s from %s", target, source_)
+    publish_local()
+    return {"ok": True, "at": lora.status["next"]}
 
 
 @app.delete("/api/relays/{frequency}")
