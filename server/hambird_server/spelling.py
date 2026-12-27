@@ -49,6 +49,12 @@ SPAN_OVERLAP_S = 0.2
 # A six-character call sign replaces its listed five-character beginning only when at least this
 # share of the alternatives heard the sixth character.
 SIXTH_LETTER_MIN = 0.5
+# The first word of an over is often lost while the squelch opens: "hotel sieben bravo golf" for
+# DH7BG. Where every call sign starts with the same letter (D in Germany), a group that is a listed
+# call sign but for that letter is taken as that call sign. The guessed letter halves its confidence,
+# and below this confidence it is not taken: a rare misreading that happens to fit the register
+# stays out.
+LEAD_MIN = 0.25
 N_ALTERNATIVES = 30       # hypotheses to ask the model for; the right call sign is often far down
 # The small models ship with a lattice beam of 2, which keeps only one or two readings of an
 # utterance: the right one is then often not among the alternatives at all. 4 costs no measurable
@@ -84,14 +90,15 @@ def wide_model(model_dir: str, cache_dir: str) -> str:
 
 
 class Region:
-    def __init__(self, code: str, model: str, words: dict, call: str) -> None:
+    def __init__(self, code: str, model: str, words: dict, call: str, lead: str = "") -> None:
         self.code, self.model, self.words = code, model, words
+        self.lead = lead                         # the letter every call sign starts with, if there is one (see LEAD_MIN)
         self.call_re = re.compile(call)
         # the spelling words plus "[unk]", which absorbs everything else that is said
         self.grammar = json.dumps(list(words) + ["[unk]"], ensure_ascii=False)
 
 
-REGIONS = {"de": Region("de", "vosk-model-small-de-0.15", _DE_WORDS, _DE_CALL),
+REGIONS = {"de": Region("de", "vosk-model-small-de-0.15", _DE_WORDS, _DE_CALL, lead="D"),
            "us": Region("us", "vosk-model-small-en-us-0.15", _US_WORDS, _US_CALL)}
 
 
@@ -129,16 +136,21 @@ def _letters(hyp: dict, reg: Region) -> list:
     return items
 
 
-def _calls_of(hyp: dict, reg: Region, min_conf: float) -> list[tuple[str, float, float, float]]:
-    """The call signs of one hypothesis as (call sign, confidence per word, start, end)."""
+def _groups(hyp: dict, reg: Region) -> list[list]:
+    """The characters of one hypothesis, grouped: a pause starts a new group (see GROUP_GAP_S)."""
     groups: list[list] = []
     for it in _letters(hyp, reg):
         if groups and it[2] - groups[-1][-1][3] <= GROUP_GAP_S:
             groups[-1].append(it)
         else:
             groups.append([it])
+    return groups
+
+
+def _calls_of(hyp: dict, reg: Region, min_conf: float) -> list[tuple[str, float, float, float]]:
+    """The call signs of one hypothesis as (call sign, confidence per word, start, end)."""
     out = []
-    for g in groups:
+    for g in _groups(hyp, reg):
         s = "".join(i[0] for i in g)
         spans = _tile(s, reg.call_re) or [(m.start(), m.end()) for m in reg.call_re.finditer(s)]
         for a, b in spans:
@@ -194,6 +206,17 @@ def calls_in(result: dict, reg: Region, min_conf: float = 0.55, is_listed=None) 
             if call not in found:
                 agreed = _agreement(alts, reg, call, t0, t1)
                 found[call] = [rank, conf if agreed is None else agreed, t0, t1]
+    if reg.lead and is_listed:                   # only the leading letter was not heard, see LEAD_MIN
+        for rank, alt in enumerate(alts):
+            for g in _groups(alt, reg):
+                heard = "".join(i[0] for i in g)
+                call = reg.lead + heard
+                if call in found or not reg.call_re.fullmatch(call) or not is_listed(call):
+                    continue
+                agreed = _agreement(alts, reg, heard, g[0][2], g[-1][3])
+                conf = (1.0 if agreed is None else agreed) / 2
+                if conf >= LEAD_MIN:
+                    found[call] = [rank, conf, g[0][2], g[-1][3]]
     stretches: list = []                         # [start, end, {call sign: ...}]
     for call, v in sorted(found.items(), key=lambda kv: kv[1][2]):
         for st in stretches:

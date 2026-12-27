@@ -95,6 +95,21 @@ class Spelling(unittest.TestCase):
             self.assertEqual(spelling.wide_model(model, os.path.join(d, "cache")), wide)                # again: nothing breaks
             self.assertEqual(spelling.wide_model(os.path.join(d, "none"), os.path.join(d, "cache")), os.path.join(d, "none"))
 
+    def test_a_lost_leading_delta_is_put_back_if_most_alternatives_heard_the_rest(self):
+        alts = [dict(words("hotel sieben bravo golf"), confidence=173.2), dict(words("hotel sieben bravo golf"), confidence=172.9),
+                dict(words("hotel sieben bravo"), confidence=170.0)]
+        got = spelling.calls_in({"alternatives": alts}, self.de, is_listed=lambda c: c == "DH7BG")
+        self.assertEqual([c for c, _ in got], ["DH7BG"])
+        self.assertAlmostEqual(got[0][1], 0.49, places=2)                          # the guessed letter halves it
+        self.assertEqual(spelling.calls_in({"alternatives": alts}, self.de, is_listed=lambda c: False), [])
+        self.assertEqual(spelling.calls_in({"alternatives": alts}, self.de), [])   # no register: no guessing
+
+    def test_a_rare_reading_does_not_get_a_leading_delta(self):
+        # as recorded: one unlikely alternative read "D4FJ", and DD4FJ is in the register
+        alts = [dict(words("delta golf kilo foxtrott julius"), confidence=93.5), dict(words("delta vier foxtrott julius"), confidence=89.5)]
+        got = spelling.calls_in({"alternatives": alts}, self.de, is_listed=lambda c: c == "DD4FJ")
+        self.assertNotIn("DD4FJ", [c for c, _ in got])
+
     def test_plain_speech_and_unassigned_blocks_are_no_call_signs(self):
         self.assertEqual(spelling.calls_in(words("[unk] [unk] hotel"), self.de), [])
         self.assertEqual(spelling.calls_in(words("delta echo eins alpha bravo"), self.de), [])      # DE1AB: no such block
