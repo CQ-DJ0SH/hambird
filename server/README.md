@@ -29,7 +29,8 @@ the link to a running tmv71-remote was checked, but no real call has been observ
   who was heard.
 - **Moving the timeline:** the range can be moved back in time: by dragging it, sideways on a trackpad (or the wheel
   with shift), or with the buttons ‹ › in its title; "Jetzt" returns to the clock. The marks go back as far as the
-  recognitions are kept, the counts a year. Under the marks stand the call signs recognised, as many as fit side by side.
+  recognitions are kept, the counts a year. Under the marks stand the call signs recognised, as many as fit side by side. Every call sign has its own colour, the
+  one of its avatar in the apps; subscribers are orange. The level is green, yellow around −15 dB and red towards full scale.
   Fine values of carrier and level are kept for a day; further back a short range shows those of the whole hour.
 - **Carrier and audio level:** the timeline also shows when the squelch was open and how loud the audio was.
   The server asks tmv71-remote every 2 s (`/api/status`, `/api/audio/status`, reading only); with the sound
