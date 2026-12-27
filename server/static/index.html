@@ -54,7 +54,7 @@ dialog .dlg-head button:hover { background: var(--bad); color: #fff; }
 #relay h3 small { margin-left: auto; font-size: .78rem; letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--muted); background: var(--panel-2); border-radius: 999px; padding: .05rem .55rem; }
 #relay > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 main { max-width: 1320px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 1.1rem; grid-template-columns: repeat(12, 1fr); }
-.tiles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem; }
+.tiles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.1rem; }
 .tile, section { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); }
 .tile { padding: .9rem 1.1rem 1rem 4.4rem; position: relative; overflow: hidden; }
 /* a symbol in a round field says what a tile or a call card is; the one in the accent colour is the call */
@@ -62,8 +62,8 @@ main { max-width: 1320px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 
 .ico svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ico.hot { color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .tile .ico { position: absolute; left: 1.05rem; top: 50%; transform: translateY(-50%); }
-/* one colour per tile: calls orange, stations blue, last recognition green, uptime violet */
-.tile:nth-child(2) .ico { --c: var(--tl-count); } .tile:nth-child(3) .ico { --c: var(--ok); } .tile:nth-child(4) .ico { --c: var(--violet); }
+/* one colour per tile: calls orange, stations blue, last recognition green, uptime violet, the repeater turquoise */
+.tile:nth-child(2) .ico { --c: var(--tl-count); } .tile:nth-child(3) .ico { --c: var(--ok); } .tile:nth-child(4) .ico { --c: var(--violet); } .tile:nth-child(5) .ico { --c: var(--carrier); }
 .tile:nth-child(1) .ico { --c: var(--accent); }
 .tile .ico { color: var(--c, var(--slate)); background: color-mix(in srgb, var(--c, var(--slate)) 18%, transparent); }       /* the sign in its colour on a pale disc of it */
 .tile b { display: block; font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; letter-spacing: -.01em; }
@@ -241,7 +241,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
 .chip { display: inline-flex; align-items: center; gap: .3rem; background: var(--chip); border-radius: 999px; padding: .22rem .4rem .22rem .8rem; }
 footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: var(--muted); font-size: .83rem; }
-@media (max-width: 900px) { #calls, #heard, #feed, #subs { grid-column: 1 / -1; grid-row: auto; } #calls, #heard { height: 24rem; } .tiles { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 900px) { #calls, #heard, #feed, #subs { grid-column: 1 / -1; grid-row: auto; } #calls, #heard { height: 24rem; } .tiles { grid-template-columns: repeat(2, 1fr); } .tile:nth-child(5) { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .pill.ok i, .callcard.new { animation: none; } }
 </style>
 <script>
@@ -276,6 +276,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
     <div class="tile"><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12v9"/><circle cx="12" cy="10" r="1.6"/><path d="M8 14a5.5 5.5 0 0 1 0-8M16 6a5.5 5.5 0 0 1 0 8M5 17a10 10 0 0 1 0-14M19 3a10 10 0 0 1 0 14"/></svg></i><b id="t-stations">–</b><span>Stationen gehört seit Start</span></div>
     <div class="tile"><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></i><b id="t-last">–</b><span>Letzte Erkennung</span></div>
     <div class="tile"><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></i><b id="t-up">–</b><span>Server läuft seit</span></div>
+    <div class="tile"><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M7 9l9-5"/><circle cx="8.5" cy="14.5" r="2.5"/><path d="M14 13h4M14 16h4"/></svg></i><b id="t-relay">–</b><span id="t-relay-sub">Station hört auf</span></div>
   </div>
 
   <section id="timeline">
@@ -720,6 +721,9 @@ function render() {
   $("#t-stations").textContent = s.stations;
   $("#t-last").textContent = s.feed.length ? "vor " + ago(now - s.feed[0].ts) : "–";
   $("#t-up").textContent = ago(now - s.started);
+  // the repeater by its name from the table, the frequency on a line of its own; without an entry the frequency stands for the name
+  $("#t-relay").textContent = s.repeater || s.frequency || "–";
+  $("#t-relay-sub").replaceChildren("Station hört auf", ...(s.frequency ? [el("br"), s.repeater ? s.frequency + " MHz" : "MHz"] : []));
   const newest = s.calls.length ? s.calls[0].ts : null;
   const callsKey = s.calls.length + "/" + newest;
   if (callsKey !== callsSeen) { callsSeen = callsKey; $("#calls .calllist").replaceChildren(...s.calls.slice(0, LIST_SHOWN).map((c, n) => {
