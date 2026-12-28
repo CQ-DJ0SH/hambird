@@ -119,7 +119,7 @@ TRANSMITTER_PICO = {
     "5V6": ("Zener diode 5.6 V, 0.5 W, DO-35", "", "BZX55C5V6", "Limits VGG of U3: 6 V absolute maximum"),
     "15 A": ("Fuse 15 A with holder", "", "Open", ""),
     "12.5-13.8 V in": ("Supply connector, 15 A", "", "Open", ""),
-    "N socket": ("N socket, 50 Ohm, chassis", "", "Open", "To the cavity band-pass and the antenna"),
+    "N socket": ("N socket, 50 Ohm, chassis", "", "Open", "To the antenna"),
     "100u 0.5A": ("Choke 100 uH, 0.5 A", "", "Open", "In front of the DC/DC converter"),
     "22n": ("Air coil 22 nH, silvered wire 1 mm", "", "Wound by hand", "Low-pass behind the PA: starting value, tune"),
     "24n": ("Air coil 24 nH, silvered wire 1 mm", "", "Wound by hand", "Low-pass behind the PA: starting value, tune"),
@@ -150,7 +150,6 @@ TRANSMITTER_PICO = {
 }
 TRANSMITTER_PICO_EXTRA = [
     ("-", "1", "Heat sink for U3, about 125 W DC input at 50 W RF", "", "", "Open", "", ""),
-    ("-", "1", "Cavity band-pass filter 70 cm", "", "", "Open", "Between J2 and the antenna", ""),
     ("-", "1", "Antenna 70 cm, omnidirectional, with coaxial cable", "", "", "Open", "", ""),
     ("-", "1", "Shielded housing, with a way out for the Wi-Fi", "", "", "Open", "", ""),
     ("-", "1", "HamBird server: Raspberry Pi with the receiver for the repeater audio", "", "", "Open", "Controls the unit over Wi-Fi", ""),
