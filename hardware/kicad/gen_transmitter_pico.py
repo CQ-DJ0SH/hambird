@@ -162,4 +162,4 @@ text(
     "6) Supply: U10 makes 3V3A from +5 V for U2, U6, U8 and U9, so the radio module's 140 mA and the measurement do not load the Pico's switching regulator.   "
     "7) U2, U4 and U5 are modules: no pin numbers. PWR_FLAG symbols and NT1 are not parts to buy.", 18, 260, 1.15)
 
-finish("HamBird transmitter unit with Pico W", "0.2", "CSS paging transmitter 434.900 MHz, Pico W, SX1268, RA30H4047M1, controlled over Wi-Fi")
+finish("HamBird transmitter unit with Pico W", "0.9", "CSS paging transmitter 434.900 MHz, Pico W, SX1268, RA30H4047M1, controlled over Wi-Fi")

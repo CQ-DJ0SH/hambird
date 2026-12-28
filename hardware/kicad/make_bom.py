@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bills of materials: exports the parts from the KiCad schematics and adds the part to order.
 
-    python3 make_bom.py        writes <project>/<project>-bom.csv for the receiver and the transmitter
+    python3 make_bom.py        writes <project>/<project>-bom.csv for the receiver, the transmitter and the transmitter unit
 
 Every value in a schematic must have an entry in the table of its project, so a changed schematic
 cannot slip through. "Open" as part number means: only the requirement is fixed, the type is still
@@ -100,11 +100,68 @@ TRANSMITTER_EXTRA = [
     ("-", "1", "Shielded housing", "", "", "Open", "", ""),
 ]
 
+# ---- Transmitter unit with the Pico W: through-hole wherever there is a choice ---------------
+TRANSMITTER_PICO = {
+    "1000u 25V": ("Electrolytic capacitor 1000 uF, 25 V, low ESR", "", "Open", "Supply input"),
+    "100u 25V": ("Electrolytic capacitor 100 uF, 25 V", "", "Open", "Input of the DC/DC converter"),
+    "220u 10V": ("Electrolytic capacitor 220 uF, 10 V", "", "Open", "5 V rail"),
+    "100n": ("Ceramic capacitor 100 nF, X7R, 50 V, 5 mm pitch", "", "Any", ""),
+    "10u 16V": ("Electrolytic capacitor 10 uF, 16 V", "", "Open", "Output of U10: ESR per the LF33 data sheet"),
+    "470u 25V": ("Electrolytic capacitor 470 uF, 25 V, low ESR", "", "Open", "At the VDD pin of U3"),
+    "1n": ("Ceramic capacitor 1 nF, C0G, 50 V, 5 mm pitch", "", "Any", ""),
+    "6p8": ("Capacitor 6.8 pF, porcelain or high-Q C0G, 500 V", "", "Open", "Low-pass behind the PA, 30 W: starting value, tune"),
+    "12p": ("Capacitor 12 pF, porcelain or high-Q C0G, 500 V", "", "Open", "Low-pass behind the PA, 30 W: starting value, tune"),
+    "P6KE15A": ("TVS diode 15 V, 600 W, DO-15", "", "P6KE15A", ""),
+    "red": ("LED 3 mm, red", "", "Any", "Error"),
+    "green": ("LED 3 mm, green", "", "Any", "Sync"),
+    "yellow": ("LED 3 mm, yellow", "", "Any", "TX"),
+    "blue": ("LED 3 mm, blue", "", "Any", "Beacon"),
+    "5V6": ("Zener diode 5.6 V, 0.5 W, DO-35", "", "BZX55C5V6", "Limits VGG of U3: 6 V absolute maximum"),
+    "10 A": ("Fuse 10 A with holder", "", "Open", ""),
+    "12.5 V in": ("Supply connector, 10 A", "", "Open", ""),
+    "N socket": ("N socket, 50 Ohm, chassis", "", "Open", "To the cavity band-pass and the antenna"),
+    "100u 0.5A": ("Choke 100 uH, 0.5 A", "", "Open", "In front of the DC/DC converter"),
+    "22n": ("Air coil 22 nH, silvered wire 1 mm", "", "Wound by hand", "Low-pass behind the PA: starting value, tune"),
+    "24n": ("Air coil 24 nH, silvered wire 1 mm", "", "Wound by hand", "Low-pass behind the PA: starting value, tune"),
+    "star point": ("Net tie: logic ground meets RF ground", "", "No part", "On the board"),
+    "2N7000": ("N-MOSFET 60 V, TO-92", "", "2N7000", "Holds VGG at ground until the Pico releases it"),
+    "330R": ("Resistor 330 R, 0.25 W", "", "Any", "LEDs"),
+    "5k6": ("Resistor 5.6 k, 1 %", "", "Any", "Gain of U7"),
+    "10k": ("Resistor 10 k, 1 %", "", "Any", ""),
+    "470R": ("Resistor 470 R, 1 %", "", "Any", ""),
+    "100k": ("Resistor 100 k", "", "Any", ""),
+    "300R": ("Resistor 300 R, 1 %, 0.25 W", "", "Any", "Attenuator in front of the PA"),
+    "18R": ("Resistor 18 R, 1 %, 0.25 W", "", "Any", "Attenuator in front of the PA"),
+    "56R": ("Resistor 56 R, 1 %", "", "Any", "Attenuator in front of a detector"),
+    "51R": ("Resistor 51 R, 1 %", "", "Any", "Attenuator in front of a detector"),
+    "1k": ("Resistor 1 k, 1 %", "", "Any", ""),
+    "Reset": ("Push button", "", "Any", ""),
+    "10k NTC": ("NTC 10 k, B 3950, with lug", "", "Open", "On the heat sink of U3"),
+    "Pico W / Pico 2 W": ("Microcontroller board with Wi-Fi, on socket strips", "Raspberry Pi", "Pico W", "The firmware is for the Pico W"),
+    "E22-400M22S": ("SX1268 module, 410 to 493 MHz, +22 dBm, with TCXO", "Ebyte", "E22-400M22S", "1.27 mm pitch: on an adapter board"),
+    "RA30H4047M1": ("RF power module 400 to 470 MHz, 30 W, 12.5 V", "Mitsubishi", "RA30H4047M1", "Rated output at 50 mW drive; needs a heat sink"),
+    "coupler 20 dB": ("Directional coupler 20 dB, 70 cm, 30 W", "", "Open", "A module, or two coupled lines on the board"),
+    "TEN 3-1211N": ("DC/DC converter 9 to 18 V to 5 V, 3 W, isolated, DIP-24", "Traco Power", "TEN 3-1211N", "Separates the logic from the PA supply"),
+    "MCP4921-E/P": ("D/A converter 12 bit, SPI, DIP-8", "Microchip", "MCP4921-E/P", "Sets VGG of U3"),
+    "LM358P": ("Dual operational amplifier, DIP-8", "Texas Instruments", "LM358P", ""),
+    "AD8307ANZ": ("Logarithmic detector to 500 MHz, DIP-8", "Analog Devices", "AD8307ANZ", "Forward and reflected power"),
+    "LF33CV": ("Linear regulator 3.3 V, 0.5 A, TO-220", "STMicroelectronics", "LF33CV", "Radio module, D/A converter and detectors"),
+}
+TRANSMITTER_PICO_EXTRA = [
+    ("-", "1", "Heat sink for U3, about 75 W DC input at 30 W RF", "", "", "Open", "", ""),
+    ("-", "1", "Power supply 12.5 V, 10 A", "", "", "Open", "", ""),
+    ("-", "1", "Cavity band-pass filter 70 cm", "", "", "Open", "Between J2 and the antenna", ""),
+    ("-", "1", "Antenna 70 cm, omnidirectional, with coaxial cable", "", "", "Open", "", ""),
+    ("-", "1", "Shielded housing, with a way out for the Wi-Fi", "", "", "Open", "", ""),
+    ("-", "1", "HamBird server: Raspberry Pi with the receiver for the repeater audio", "", "", "Open", "Controls the unit over Wi-Fi", ""),
+]
+
 def package(footprint):
     name = footprint.split(":")[-1]
     for key, short in (("0402", "0402"), ("0603", "0603"), ("SOD-123", "SOD-123"), ("SOT-323", "SOT-323"), ("SOT-23-5", "SOT-23-5"),
                        ("SOT-23", "SOT-23"), ("D_SMB", "SMB"), ("QFN-48", "UFQFPN48"), ("2016-4Pin", "2.0 x 1.6 mm"),
-                       ("2012-2Pin", "2.0 x 1.2 mm"), ("TC2030", "pads")):
+                       ("2012-2Pin", "2.0 x 1.2 mm"), ("TC2030", "pads"), ("C_Disc", "disc, 5 mm"), ("R_Axial", "axial"),
+                       ("LED_D3.0mm", "3 mm"), ("DO-15", "DO-15"), ("DO-35", "DO-35"), ("1210", "1210")):
         if key in name:
             return short
     return ""
@@ -134,3 +191,4 @@ def bom(project, parts, extra):
 
 bom("hambird-receiver", RECEIVER, RECEIVER_EXTRA)
 bom("hambird-transmitter", TRANSMITTER, TRANSMITTER_EXTRA)
+bom("hambird-transmitter-pico", TRANSMITTER_PICO, TRANSMITTER_PICO_EXTRA)

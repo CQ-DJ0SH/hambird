@@ -14,7 +14,7 @@ T = {
     "de": dict(
         file="hambird-sendeeinheit-schaltplan.svg", comma=",",
         title="HamBird-Sendeeinheit", sub="Schaltplan · Pico W, SX1268, RA30H4047M1 · über WLAN gesteuert",
-        rev="Version 0.2 · Stand 12/2026", sheet="Blatt 1/1",
+        rev="Version 0.9 · Stand 12/2026", sheet="Blatt 1/1",
         s_pwr="Stromversorgung: 12,5 V, Logik über galvanisch getrennten DC/DC-Wandler",
         s_ctl="Steuerung: Raspberry Pi Pico W, SX1268-Modul, LEDs, Temperatur",
         s_gate="Sendefreigabe und Leistung: D/A-Wandler, Verstärker ×1,56, Sperre",
@@ -44,7 +44,7 @@ T = {
     "en": dict(
         file="hambird-transmitter-unit-schematic.svg", comma=".",
         title="HamBird transmitter unit", sub="Schematic · Pico W, SX1268, RA30H4047M1 · controlled over Wi-Fi",
-        rev="Version 0.2 · as of 12/2026", sheet="Sheet 1/1",
+        rev="Version 0.9 · as of 12/2026", sheet="Sheet 1/1",
         s_pwr="Power supply: 12.5 V, the logic through an isolated DC/DC converter",
         s_ctl="Control: Raspberry Pi Pico W, SX1268 module, LEDs, temperature",
         s_gate="TX enable and power: D/A converter, amplifier ×1.56, inhibit",

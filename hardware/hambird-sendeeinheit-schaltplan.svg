@@ -677,7 +677,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <path d="M1330 1182h420M1330 1211h420M1580 1182v58" stroke="#1e2227" stroke-width="1.2" fill="none"/>
 <text x="1344" y="1152" class="t1" text-anchor="start">HamBird-Sendeeinheit</text>
 <text x="1344" y="1172" class="q" text-anchor="start">Schaltplan · Pico W, SX1268, RA30H4047M1 · über WLAN gesteuert</text>
-<text x="1344" y="1201" class="t2" text-anchor="start">Version 0.2 · Stand 12/2026</text>
+<text x="1344" y="1201" class="t2" text-anchor="start">Version 0.9 · Stand 12/2026</text>
 <text x="1594" y="1201" class="t2" text-anchor="start">Blatt 1/1</text>
 <text x="1344" y="1230" class="t2" text-anchor="start">DJ0SH · hambird.de</text>
 <text x="1594" y="1230" class="t2" text-anchor="start">434,900 MHz · SF9</text>

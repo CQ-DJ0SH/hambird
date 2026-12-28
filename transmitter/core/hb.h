@@ -10,7 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define HB_VERSION "0.4.0"
+#define HB_VERSION "0.9.0"
 #define HB_VERSION_MARK "HBUNIT-VERSION=" HB_VERSION      /* found in the binary by the server */
 
 /* ---- sha256.c */

@@ -4,7 +4,7 @@
 |---|---|---|
 | Receiver (STM32WLE5CC) | [hambird-receiver.pdf](hambird-receiver/hambird-receiver.pdf) | `hambird-receiver/hambird-receiver.kicad_pro` |
 | Transmitter (Raspberry Pi, SX1268, RA60H3847M1) | [hambird-transmitter.pdf](hambird-transmitter/hambird-transmitter.pdf) | `hambird-transmitter/hambird-transmitter.kicad_pro` |
-| Transmitter unit (Pico W, SX1268, RA30H4047M1), draft 0.1 | [hambird-transmitter-pico.pdf](hambird-transmitter-pico/hambird-transmitter-pico.pdf) | `hambird-transmitter-pico/hambird-transmitter-pico.kicad_pro` |
+| Transmitter unit (Pico W, SX1268, RA30H4047M1), draft 0.9 | [hambird-transmitter-pico.pdf](hambird-transmitter-pico/hambird-transmitter-pico.pdf) | `hambird-transmitter-pico/hambird-transmitter-pico.kicad_pro` |
 
 Status: schematics only, **no board layout**, nothing built. Written with KiCad 10; the files use the KiCad 9 format.
 
@@ -16,7 +16,7 @@ labels on short stubs instead of drawn wires, so the result can be checked by ma
     python3 gen_transmitter.py && python3 check.py hambird-transmitter
     python3 gen_transmitter_pico.py && python3 check.py hambird-transmitter-pico
 
-Bills of materials: `python3 make_bom.py` exports the parts of both schematics and adds the part to order;
+Bills of materials: `python3 make_bom.py` exports the parts of the three schematics and adds the part to order;
 the results are [hambird-receiver-bom.csv](hambird-receiver/hambird-receiver-bom.csv) and
 [hambird-transmitter-bom.csv](hambird-transmitter/hambird-transmitter-bom.csv). "Open" means that only the
 requirement is fixed and the type is still to be chosen.

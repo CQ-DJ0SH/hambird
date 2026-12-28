@@ -1,5 +1,5 @@
 (kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "086c6dfe-9582-5c1d-ad2d-5f9a3a54e03c") (paper "A3")
-(title_block (title "HamBird transmitter unit with Pico W") (date "2026-12-20") (rev "0.2") (company "DJ0SH - hambird.de") (comment 1 "CSS paging transmitter 434.900 MHz, Pico W, SX1268, RA30H4047M1, controlled over Wi-Fi") (comment 2 "Not built. Licence: CERN-OHL-P v2"))
+(title_block (title "HamBird transmitter unit with Pico W") (date "2026-12-20") (rev "0.9") (company "DJ0SH - hambird.de") (comment 1 "CSS paging transmitter 434.900 MHz, Pico W, SX1268, RA30H4047M1, controlled over Wi-Fi") (comment 2 "Not built. Licence: CERN-OHL-P v2"))
 (lib_symbols
 (symbol "Connector_Generic:Conn_01x02"
 		(pin_names
