@@ -20,7 +20,7 @@ T = {
         s_gate="Sendefreigabe und Leistung: D/A-Wandler, Verstärker ×1,56, Sperre",
         s_swr="SWR-Messung: zwei logarithmische Detektoren",
         s_rf="HF-Pfad 434,900 MHz", pad="3-dB-Dämpfungsglied", lpf="Tiefpass mit 7 Elementen, fg ≈ 480 MHz",
-        ext="extern am Standort", cav=("Cavity-", "Bandpass", "70 cm"), ant="Rundstrahler", coax="Koax 50 Ω", nsock="N-Buchse",
+        ext="extern am Standort", ant="Rundstrahler", coax="Koax 50 Ω", nsock="N-Buchse",
         pwr_in="12,5–13,8 V / ≥ 15 A", dcdc="DC/DC isoliert", iso=("U5 trennt die Logikversorgung von der Zuleitung der Endstufe.", "Logik- und HF-Masse treffen sich nur in einem Punkt (NT1)", "neben U3: Der Rückstrom der Endstufe bleibt aus der Logik."),
         pico=("Raspberry Pi Pico 2 W", "gesockelt", "WLAN · Zeit per SNTP"), mod=("SX1268-Modul", "E22-400M22S", "TCXO, +22 dBm"),
         leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", setup="Setup", heat="am Kühlkörper von U3",
@@ -51,7 +51,7 @@ T = {
         s_gate="TX enable and power: D/A converter, amplifier ×1.56, inhibit",
         s_swr="SWR bridge: two logarithmic detectors",
         s_rf="RF path 434.900 MHz", pad="3 dB attenuator", lpf="Low-pass with 7 elements, fc ≈ 480 MHz",
-        ext="external, on site", cav=("Cavity", "band-pass", "70 cm"), ant="Omni antenna", coax="Coax 50 Ω", nsock="N socket",
+        ext="external, on site", ant="Omni antenna", coax="Coax 50 Ω", nsock="N socket",
         pwr_in="12.5–13.8 V / ≥ 15 A", dcdc="DC/DC isolated", iso=("U5 isolates the logic supply from the amplifier's feed.", "Logic ground and RF ground meet at one point only (NT1),", "next to U3: the PA's return current stays out of the logic."),
         pico=("Raspberry Pi Pico 2 W", "on sockets", "Wi-Fi · time by SNTP"), mod=("SX1268 module", "E22-400M22S", "TCXO, +22 dBm"),
         leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", setup="Setup", heat="on the heat sink of U3",
@@ -257,11 +257,7 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
     s.text(1450, y - 34, "J2", "r", "middle"); s.text(1450, y - 19, t["nsock"], "v", "middle")
     s.wire((1450, y + 12), (1450, y + 40)); s.gnd(1450, y + 40)
     s.dashed(1490, 900, 250, 185, t["ext"])
-    s.wire((1462, y), (1530, y), rf=True); s.text(1496, y + 24, t["coax"], "q", "middle")
-    s.add(f'<rect class="c ic" x="1530" y="{y-40}" width="100" height="80" rx="3"/>')
-    s.text(1580, y - 12, "FL1", "b", "middle"); s.text(1580, y + 5, t["cav"][0] + ("" if t["cav"][0].endswith("-") else " ") + t["cav"][1], "v", "middle")
-    s.text(1580, y + 21, t["cav"][2], "v", "middle")
-    s.wire((1630, y), (1690, y), (1690, y - 20), rf=True)
+    s.wire((1462, y), (1690, y), (1690, y - 20), rf=True); s.text(1576, y + 24, t["coax"], "q", "middle")
     s.add(f'<path class="c" stroke-width="2.2" d="M1690 {y-20}v-34M1690 {y-34}l-16 -22M1690 {y-34}l16 -22"/>')
     s.text(1730, y + 44, "ANT1", "r", "end"); s.text(1730, y + 59, t["ant"], "v", "end")
 

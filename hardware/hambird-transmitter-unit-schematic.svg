@@ -663,13 +663,8 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <path class="c" d="M1450 1020v6M1439 1026h22M1443 1030h14M1447 1034h6"/>
 <rect x="1490" y="900" width="250" height="185" rx="3" fill="none" stroke="#6b747d" stroke-dasharray="7 5"/>
 <text x="1498" y="916" class="s" text-anchor="start">external, on site</text>
-<polyline class="rf" points="1462,980 1530,980"/>
-<text x="1496" y="1004" class="q" text-anchor="middle">Coax 50 Ω</text>
-<rect class="c ic" x="1530" y="940" width="100" height="80" rx="3"/>
-<text x="1580" y="968" class="b" text-anchor="middle">FL1</text>
-<text x="1580" y="985" class="v" text-anchor="middle">Cavity band-pass</text>
-<text x="1580" y="1001" class="v" text-anchor="middle">70 cm</text>
-<polyline class="rf" points="1630,980 1690,980 1690,960"/>
+<polyline class="rf" points="1462,980 1690,980 1690,960"/>
+<text x="1576" y="1004" class="q" text-anchor="middle">Coax 50 Ω</text>
 <path class="c" stroke-width="2.2" d="M1690 960v-34M1690 946l-16 -22M1690 946l16 -22"/>
 <text x="1730" y="1024" class="r" text-anchor="end">ANT1</text>
 <text x="1730" y="1039" class="v" text-anchor="end">Omni antenna</text>

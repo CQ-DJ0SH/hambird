@@ -50,7 +50,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="1390.0" y="144.5" text-anchor="middle" class="m">on the board</text>
 <polyline class="rf" points="1450,130 1500,130 1500,62"/>
 <path class="rf" d="M1484 40L1500 62L1516 40M1500 40V62" stroke-linejoin="round"/>
-<text x="1476" y="48" class="m" text-anchor="end">Cavity band-pass and antenna</text>
+<text x="1476" y="48" class="m" text-anchor="end">Antenna</text>
 <rect x="700" y="250" width="230" height="80" rx="6" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
 <text x="815.0" y="276.0" text-anchor="middle" class="b">D/A converter + amplifier</text>
 <text x="815.0" y="295.0" text-anchor="middle" class="m">gate voltage: level and</text>
