@@ -4,7 +4,7 @@
 The transmitter as a unit of its own: a Raspberry Pi Pico 2 W with the SX1268 module, the PA module
 with its gate voltage from a D/A converter, a low-pass, a directional coupler with two detectors for forward and
 reflected power, and four LEDs. The HamBird server controls it over Wi-Fi (see docs/transmitter-api.md).
-Through-hole parts wherever the frequency allows it."""
+The ICs and the DC/DC converter are surface-mount (SOIC-8), the passive parts through-hole."""
 from schgen import *
 
 start("hambird-transmitter-pico", power={"+5V", "+3V3"})
@@ -17,8 +17,8 @@ def rt(ref, value, x, y, a, b, **kw):
 def ct(ref, value, x, y, a, b="GND", fp=FP_CT, **kw):
     part(C, ref, value, x, y, {"1": a, "2": b}, footprint=fp, **kw)
 
-# Modules and DIP parts drawn as boxes
-make_box("DCDC_Isolated", "U", "Isolated DC/DC converter 9-18 V to 5 V, 3 W, DIP-24, e.g. Traco TEN 3-1211N",
+# Modules and ICs drawn as boxes
+make_box("DCDC_Isolated", "U", "Isolated DC/DC converter 9-18 V to 5 V, 3 W, surface-mount, e.g. Traco TES 3-1211",
          [("+VIN", "+Vin", "power_in"), ("-VIN", "-Vin", "power_in")], [("+VOUT", "+Vout", "power_out"), ("-VOUT", "-Vout", "power_in")],
          half=10.16, numbers=False)
 make_box("Pico_W", "U", "Raspberry Pi Pico 2 W on two 20-pin socket strips, only the pins used",
@@ -32,13 +32,13 @@ make_box("SX1268_Module", "U", "SX1268 module with TCXO, +22 dBm, Ebyte E22-400M
          [("MOSI", "MOSI", I), ("MISO", "MISO", O), ("SCK", "SCK", I), ("NSS", "NSS", I), ("NRST", "NRST", I), ("BUSY", "BUSY", O),
           ("DIO1", "DIO1", O), ("TXEN", "TXEN", I), ("RXEN", "RXEN", I), ("VCC", "VCC", "power_in")],
          [("ANT", "ANT", P)], [("GND", "GND", "power_in")], numbers=False)
-make_box("MCP4921", "U", "12-bit D/A converter, SPI, DIP-8 (MCP4921-E/P)",
+make_box("MCP4921", "U", "12-bit D/A converter, SPI, SOIC-8 (MCP4921-E/SN)",
          [("1", "VDD", "power_in"), ("2", "CS", I), ("3", "SCK", I), ("4", "SDI", I)],
          [("8", "VOUT", O), ("6", "VREF", I), ("5", "LDAC", I), ("7", "AVSS", "power_in")], half=7.62)
-make_box("LM358", "U", "Dual operational amplifier, DIP-8 (LM358P)",
+make_box("LM358", "U", "Dual operational amplifier, SOIC-8 (LM358DR)",
          [("3", "+IN A", I), ("2", "-IN A", I), ("5", "+IN B", I), ("6", "-IN B", I)],
          [("1", "OUT A", O), ("7", "OUT B", O), ("8", "V+", "power_in"), ("4", "GND", "power_in")], half=7.62)
-make_box("AD8307", "U", "Logarithmic detector DC to 500 MHz, 92 dB, DIP-8 (AD8307ANZ)",
+make_box("AD8307", "U", "Logarithmic detector DC to 500 MHz, 92 dB, SOIC-8 (AD8307ARZ)",
          [("8", "INP", I), ("1", "INM", I), ("6", "ENB", I), ("7", "VPS", "power_in")],
          [("4", "OUT", O), ("5", "INT", P), ("3", "OFS", P), ("2", "COM", "power_in")], half=7.62)
 make_box("LF33CV", "U", "Linear regulator 3.3 V, 0.5 A, low drop, TO-220 (LF33CV)",
@@ -58,7 +58,7 @@ flag("+12V5", 122, 40); flag("GND", 134, 40)
 part(L, "L1", "100u 0.5A", 152, 44, {"1": "+12V5", "2": "V12_LOGIC"})
 part("Device:C_Polarized", "C2", "100u 25V", 168, 44, {"1": "V12_LOGIC", "2": "GND"})
 flag("V12_LOGIC", 184, 40)
-part("hambird:DCDC_Isolated", "U5", "TEN 3-1211N", 216, 44, {"+VIN": "V12_LOGIC", "-VIN": "GND", "+VOUT": "+5V", "-VOUT": "GND_ISO"},
+part("hambird:DCDC_Isolated", "U5", "TES 3-1211", 216, 44, {"+VIN": "V12_LOGIC", "-VIN": "GND", "+VOUT": "+5V", "-VOUT": "GND_ISO"},
      stub=5.08, props_at=(204, 35, 204, 37.5))
 part("Device:C_Polarized", "C3", "220u 10V", 258, 44, {"1": "+5V", "2": "GND_ISO"})
 ct("C4", "100n", 272, 44, "+5V", "GND_ISO")
@@ -95,15 +95,15 @@ part("hambird:SX1268_Module", "U2", "E22-400M22S", 232, 146,
      {"MOSI": "SPI_MOSI", "MISO": "SPI_MISO", "SCK": "SPI_SCK", "NSS": "LORA_NSS", "NRST": "LORA_NRST", "BUSY": "LORA_BUSY",
       "DIO1": "LORA_DIO1", "TXEN": "LORA_TXEN", "RXEN": "LORA_RXEN", "VCC": "+3V3", "GND": "GND", "ANT": "RF_DRV"},
      stub=5.08, props_at=(220, 129, 220, 131.5))
-text("U2 is the one part with fine pitch (1.27 mm, castellated):\nsoldered by hand to an adapter board with pin strips.", 130, 170, 1.3)
+text("U2 has castellated pads at 1.27 mm: soldered by hand to\nan adapter board with pin strips. U6 to U9 are SOIC-8, no DIP.", 130, 170, 1.3)
 
 # =============================================================== GATE VOLTAGE
 box(267, 71, 405, 178, "TX enable and power: D/A converter, amplifier x1.56, inhibit")
-part("hambird:MCP4921", "U6", "MCP4921-E/P", 298, 92,
+part("hambird:MCP4921", "U6", "MCP4921-E/SN", 298, 92,
      {"1": "+3V3", "2": "DAC_CS", "3": "DAC_SCK", "4": "DAC_SDI", "8": "DAC_OUT", "6": "+3V3", "5": "GND_ISO", "7": "GND_ISO"},
      stub=5.08, stubs={"5": 12.7}, props_at=(290, 81, 290, 83.5))
 ct("C7", "100n", 350, 92, "+3V3", "GND_ISO")
-part("hambird:LM358", "U7", "LM358P", 298, 124,
+part("hambird:LM358", "U7", "LM358DR", 298, 124,
      {"3": "DAC_OUT", "2": "VGG_FB", "5": "GND_ISO", "6": "OPB", "1": "VGG_AMP", "7": "OPB", "8": "+12V5", "4": "GND"},
      stub=5.08, props_at=(290, 113, 290, 115.5))
 rt("R5", "5k6", 346, 124, "VGG_AMP", "VGG_FB")
@@ -148,7 +148,7 @@ for i, (side, ref) in enumerate((("FWD", "U8"), ("REV", "U9"))):
     rt(f"R{14 + i * 4}", "51R", 288, y, f"DET_{side}", "GND")
     ct(f"C{n}", "1n", 300, y, f"DET_{side}", f"{side}_INP")
     ct(f"C{n + 1}", "1n", 312, y, f"{side}_INM", "GND")
-    part("hambird:AD8307", ref, "AD8307ANZ", 344, y, {"8": f"{side}_INP", "1": f"{side}_INM", "6": "+3V3", "7": "+3V3", "4": f"{side}_DET", "2": "GND"},
+    part("hambird:AD8307", ref, "AD8307ARZ", 344, y, {"8": f"{side}_INP", "1": f"{side}_INM", "6": "+3V3", "7": "+3V3", "4": f"{side}_DET", "2": "GND"},
          stub=5.08, stubs={"7": 12.7}, props_at=(336, y - 9, 336, y - 6.5))
     rt(f"R{15 + i * 4}", "1k", 378, y, f"{side}_DET", f"ADC_{side}")
     ct(f"C{n + 2}", "100n", 392, y, f"ADC_{side}", "GND_ISO")

@@ -4,7 +4,7 @@
 (property "Value" "DCDC_Isolated" (at 10.16 5.08 0) (effects (font (size 1.27 1.27)) (justify right)))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "Isolated DC/DC converter 9-18 V to 5 V, 3 W, DIP-24, e.g. Traco TEN 3-1211N" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "Isolated DC/DC converter 9-18 V to 5 V, 3 W, surface-mount, e.g. Traco TES 3-1211" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (symbol "DCDC_Isolated_0_1" (rectangle (start -10.16 3.81) (end 10.16 -3.81) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "DCDC_Isolated_1_1"
 (pin power_in line (at -12.7 1.27 0) (length 2.54) (name "+Vin" (effects (font (size 1.27 1.27)))) (number "+VIN" (effects (font (size 1.27 1.27)))))
@@ -70,7 +70,7 @@
 (property "Value" "MCP4921" (at 7.62 7.62 0) (effects (font (size 1.27 1.27)) (justify right)))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "12-bit D/A converter, SPI, DIP-8 (MCP4921-E/P)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "12-bit D/A converter, SPI, SOIC-8 (MCP4921-E/SN)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (symbol "MCP4921_0_1" (rectangle (start -7.62 6.35) (end 7.62 -6.35) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "MCP4921_1_1"
 (pin power_in line (at -10.16 3.81 0) (length 2.54) (name "VDD" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
@@ -86,7 +86,7 @@
 (property "Value" "LM358" (at 7.62 7.62 0) (effects (font (size 1.27 1.27)) (justify right)))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "Dual operational amplifier, DIP-8 (LM358P)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "Dual operational amplifier, SOIC-8 (LM358DR)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (symbol "LM358_0_1" (rectangle (start -7.62 6.35) (end 7.62 -6.35) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "LM358_1_1"
 (pin input line (at -10.16 3.81 0) (length 2.54) (name "+IN A" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
@@ -102,7 +102,7 @@
 (property "Value" "AD8307" (at 7.62 7.62 0) (effects (font (size 1.27 1.27)) (justify right)))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "Logarithmic detector DC to 500 MHz, 92 dB, DIP-8 (AD8307ANZ)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "Logarithmic detector DC to 500 MHz, 92 dB, SOIC-8 (AD8307ARZ)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (symbol "AD8307_0_1" (rectangle (start -7.62 6.35) (end 7.62 -6.35) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "AD8307_1_1"
 (pin input line (at -10.16 3.81 0) (length 2.54) (name "INP" (effects (font (size 1.27 1.27)))) (number "8" (effects (font (size 1.27 1.27)))))

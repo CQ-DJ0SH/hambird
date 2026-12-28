@@ -81,7 +81,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="1045" y="150" class="q" text-anchor="start"></text>
 <text x="945" y="118" class="b" text-anchor="middle">U5</text>
 <text x="945" y="135" class="v" text-anchor="middle">DC/DC isolated</text>
-<text x="945" y="152" class="v" text-anchor="middle">TEN 3-1211N</text>
+<text x="945" y="152" class="v" text-anchor="middle">TES 3-1211</text>
 <polyline class="w" points="820,155 820,170"/>
 <path class="c" d="M820 170v6M809 176h22M813 180h14M817 184h6"/>
 <polyline class="w" points="1070,155 1110,155"/>
@@ -680,7 +680,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="42" y="1187" class="v" xml:space="preserve">4. VGG = 1.56 × DAC: 0 V off, about 5 V full power. D6 limits it to 5.6 V (absolute max. 6 V). Level plan: +20 dBm − 3 dB = 50 mW at the PA input.</text>
 <text x="42" y="1201" class="v" xml:space="preserve">5. During every frame the Pico measures forward and reflected power: SWR too high means half the level first, then off. TH1 pauses the transmitter on a hot heat sink.</text>
 <text x="42" y="1215" class="v" xml:space="preserve">6. U10 makes +3V3 from +5 V with a linear regulator: the radio module&#x27;s 140 mA and the measurement do not load the Pico&#x27;s switching regulator (+3V3PI for the Pico and the temperature sensor only).</text>
-<text x="42" y="1229" class="v" xml:space="preserve">7. Through-hole parts except U2 (1.27 mm pitch, on an adapter) and C13–C16 (porcelain chips, 500 V). U3 (60 W module, run at 50 W) on a heat sink: ≈ 125 W DC input, 10 A.</text>
+<text x="42" y="1229" class="v" xml:space="preserve">7. No DIP: ICs in SOIC-8, DC/DC converter SMD; R, C and LEDs through-hole. U2 on an adapter, C13–C16 porcelain chips. U3 (60 W module, 50 W) on a heat sink: ≈ 125 W DC input, 10 A.</text>
 <text x="42" y="1243" class="v" xml:space="preserve">8. U4 is not a part: a second trace, about 28 mm beside the 50 Ω line, couples at roughly 25 dB. Width, gap and directivity are to be calculated and measured.</text>
 <rect x="1330" y="1120" width="420" height="120" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
 <path d="M1330 1182h420M1330 1211h420M1580 1182v58" stroke="#1e2227" stroke-width="1.2" fill="none"/>

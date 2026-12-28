@@ -38,7 +38,7 @@ T = {
             "4. VGG = 1,56 × DAC: 0 V aus, etwa 5 V volle Leistung. D6 begrenzt auf 5,6 V (absolut max. 6 V). Pegelplan: +20 dBm − 3 dB = 50 mW am PA-Eingang.",
             "5. Während jedes Frames misst der Pico Vor- und Rücklauf: bei zu hohem SWR erst halber Pegel, dann aus. TH1 pausiert den Sender bei heißem Kühlkörper.",
             "6. U10 erzeugt +3V3 linear aus +5 V: Die rund 140 mA des Funkmoduls und die Messung belasten den Schaltregler des Pico nicht (+3V3PI nur für den Pico und den Temperaturfühler).",
-            "7. Bedrahtete Bauteile bis auf U2 (Raster 1,27 mm, auf Adapter) und C13–C16 (Porzellan-Chips, 500 V). U3 (60-W-Modul, mit 50 W betrieben) auf Kühlkörper: ≈ 125 W Aufnahme, 10 A.",
+            "7. Kein DIP: ICs in SOIC-8, DC/DC-Wandler SMD; R, C und LEDs bedrahtet. U2 auf Adapter, C13–C16 Porzellan-Chips. U3 (60-W-Modul, 50 W) auf Kühlkörper: ≈ 125 W Aufnahme, 10 A.",
             "8. U4 ist kein Bauteil: eine zweite Leiterbahn, etwa 28 mm neben der 50-Ω-Leitung, koppelt mit rund 25 dB. Breite, Abstand und Richtwirkung sind zu berechnen und zu messen.",
         ],
     ),
@@ -69,7 +69,7 @@ T = {
             "4. VGG = 1.56 × DAC: 0 V off, about 5 V full power. D6 limits it to 5.6 V (absolute max. 6 V). Level plan: +20 dBm − 3 dB = 50 mW at the PA input.",
             "5. During every frame the Pico measures forward and reflected power: SWR too high means half the level first, then off. TH1 pauses the transmitter on a hot heat sink.",
             "6. U10 makes +3V3 from +5 V with a linear regulator: the radio module's 140 mA and the measurement do not load the Pico's switching regulator (+3V3PI for the Pico and the temperature sensor only).",
-            "7. Through-hole parts except U2 (1.27 mm pitch, on an adapter) and C13–C16 (porcelain chips, 500 V). U3 (60 W module, run at 50 W) on a heat sink: ≈ 125 W DC input, 10 A.",
+            "7. No DIP: ICs in SOIC-8, DC/DC converter SMD; R, C and LEDs through-hole. U2 on an adapter, C13–C16 porcelain chips. U3 (60 W module, 50 W) on a heat sink: ≈ 125 W DC input, 10 A.",
             "8. U4 is not a part: a second trace, about 28 mm beside the 50 Ω line, couples at roughly 25 dB. Width, gap and directivity are to be calculated and measured.",
         ],
     ),
@@ -120,7 +120,7 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
     s.label(640, y, "+12V5", "L", "pwr"); s.wire((640, y), (670, y))
     s.ind_h(700, y, "L1", "100 µH", rf=False); s.wire((730, y), (820, y))
     s.dot(770, y); s.wire((770, y), (770, y + 10)); s.cap_v(770, y + 30, "C2", "100 µF", True, side="L"); s.gnd(770, y + 50)
-    u5 = s.ic(850, y - 25, 190, 90, [(945, y + 8, "middle"), ("U5", "b"), (t["dcdc"], "v"), ("TEN 3-1211N", "v")],
+    u5 = s.ic(850, y - 25, 190, 90, [(945, y + 8, "middle"), ("U5", "b"), (t["dcdc"], "v"), ("TES 3-1211", "v")],
               [("L", y, "+Vin", ""), ("L", y + 45, "−Vin", ""), ("R", y, "+Vout", ""), ("R", y + 45, "−Vout", "")])
     x, yy = u5["−Vin"]; s.wire((x, yy), (x, yy + 15)); s.gnd(x, yy + 15)
     x, yy = u5["−Vout"]; s.wire((x, yy), (1110, yy))

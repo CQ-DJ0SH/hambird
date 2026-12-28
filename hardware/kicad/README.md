@@ -45,9 +45,9 @@ A second way to build the transmitter: a unit of its own that the HamBird server
 the PA's gate voltage through a D/A converter (TX enable and power in one), measures forward and reflected power
 behind the low-pass, and shows its state on four LEDs. No bill of materials yet.
 
-- **Through-hole on purpose:** Pico on socket strips, D/A converter, operational amplifier and both detectors
-  in DIP-8, wired resistors and LEDs, an isolated DC/DC converter in DIP-24. Two exceptions: the SX1268 module has
-  castellated pads at 1.27 mm (soldered by hand to an adapter), and the four capacitors of the low-pass are
+- **Packages:** no DIP. D/A converter, operational amplifier and both detectors are SOIC-8, the isolated DC/DC
+  converter is surface-mount; the Pico sits on socket strips, resistors, capacitors and LEDs are wired. The SX1268
+  module has castellated pads at 1.27 mm (soldered by hand to an adapter), and the four capacitors of the low-pass are
   porcelain chips, because wire leads are inductors at 434 MHz and the capacitors carry the full RF current.
 - **Supply:** the isolated converter feeds the logic only. PA and logic share the RF ground in any case, so the
   two grounds meet at one point (NT1). The unit as a whole is isolated from the station when its 12.5 V come from

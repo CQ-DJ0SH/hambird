@@ -100,7 +100,7 @@ TRANSMITTER_EXTRA = [
     ("-", "1", "Shielded housing", "", "", "Open", "", ""),
 ]
 
-# ---- Transmitter unit with the Pico 2 W: through-hole wherever there is a choice ---------------
+# ---- Transmitter unit with the Pico 2 W: ICs surface-mount, passive parts through-hole ----------
 TRANSMITTER_PICO = {
     "1000u 25V": ("Electrolytic capacitor 1000 uF, 25 V, low ESR", "", "Open", "Supply input"),
     "100u 25V": ("Electrolytic capacitor 100 uF, 25 V", "", "Open", "Input of the DC/DC converter"),
@@ -142,10 +142,10 @@ TRANSMITTER_PICO = {
     "E22-400M22S": ("SX1268 module, 410 to 493 MHz, +22 dBm, with TCXO", "Ebyte", "E22-400M22S", "1.27 mm pitch: on an adapter board"),
     "RA60H4047M1": ("RF power module 400 to 470 MHz, 60 W, 12.5 V", "Mitsubishi", "RA60H4047M1", "Run at 50 W; rated output at 50 mW drive; needs a heat sink"),
     "coupled lines": ("Directional coupler: two coupled lines on the board, about 25 dB", "", "No part", "About 28 mm beside the 50 Ohm line; width and gap to be calculated for the board"),
-    "TEN 3-1211N": ("DC/DC converter 9 to 18 V to 5 V, 3 W, isolated, DIP-24", "Traco Power", "TEN 3-1211N", "Separates the logic from the PA supply"),
-    "MCP4921-E/P": ("D/A converter 12 bit, SPI, DIP-8", "Microchip", "MCP4921-E/P", "Sets VGG of U3"),
-    "LM358P": ("Dual operational amplifier, DIP-8", "Texas Instruments", "LM358P", ""),
-    "AD8307ANZ": ("Logarithmic detector to 500 MHz, DIP-8", "Analog Devices", "AD8307ANZ", "Forward and reflected power"),
+    "TES 3-1211": ("DC/DC converter 9 to 18 V to 5 V, 3 W, isolated, surface-mount", "Traco Power", "TES 3-1211", "Separates the logic from the PA supply; the maker lists it as not for new designs, a successor is to be chosen"),
+    "MCP4921-E/SN": ("D/A converter 12 bit, SPI, SOIC-8", "Microchip", "MCP4921-E/SN", "Sets VGG of U3"),
+    "LM358DR": ("Dual operational amplifier, SOIC-8", "Texas Instruments", "LM358DR", ""),
+    "AD8307ARZ": ("Logarithmic detector to 500 MHz, SOIC-8", "Analog Devices", "AD8307ARZ", "Forward and reflected power"),
     "LF33CV": ("Linear regulator 3.3 V, 0.5 A, TO-220", "STMicroelectronics", "LF33CV", "Radio module, D/A converter and detectors"),
 }
 TRANSMITTER_PICO_EXTRA = [

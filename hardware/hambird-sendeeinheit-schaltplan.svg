@@ -81,7 +81,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="1045" y="150" class="q" text-anchor="start"></text>
 <text x="945" y="118" class="b" text-anchor="middle">U5</text>
 <text x="945" y="135" class="v" text-anchor="middle">DC/DC isoliert</text>
-<text x="945" y="152" class="v" text-anchor="middle">TEN 3-1211N</text>
+<text x="945" y="152" class="v" text-anchor="middle">TES 3-1211</text>
 <polyline class="w" points="820,155 820,170"/>
 <path class="c" d="M820 170v6M809 176h22M813 180h14M817 184h6"/>
 <polyline class="w" points="1070,155 1110,155"/>
@@ -680,7 +680,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="42" y="1187" class="v" xml:space="preserve">4. VGG = 1,56 × DAC: 0 V aus, etwa 5 V volle Leistung. D6 begrenzt auf 5,6 V (absolut max. 6 V). Pegelplan: +20 dBm − 3 dB = 50 mW am PA-Eingang.</text>
 <text x="42" y="1201" class="v" xml:space="preserve">5. Während jedes Frames misst der Pico Vor- und Rücklauf: bei zu hohem SWR erst halber Pegel, dann aus. TH1 pausiert den Sender bei heißem Kühlkörper.</text>
 <text x="42" y="1215" class="v" xml:space="preserve">6. U10 erzeugt +3V3 linear aus +5 V: Die rund 140 mA des Funkmoduls und die Messung belasten den Schaltregler des Pico nicht (+3V3PI nur für den Pico und den Temperaturfühler).</text>
-<text x="42" y="1229" class="v" xml:space="preserve">7. Bedrahtete Bauteile bis auf U2 (Raster 1,27 mm, auf Adapter) und C13–C16 (Porzellan-Chips, 500 V). U3 (60-W-Modul, mit 50 W betrieben) auf Kühlkörper: ≈ 125 W Aufnahme, 10 A.</text>
+<text x="42" y="1229" class="v" xml:space="preserve">7. Kein DIP: ICs in SOIC-8, DC/DC-Wandler SMD; R, C und LEDs bedrahtet. U2 auf Adapter, C13–C16 Porzellan-Chips. U3 (60-W-Modul, 50 W) auf Kühlkörper: ≈ 125 W Aufnahme, 10 A.</text>
 <text x="42" y="1243" class="v" xml:space="preserve">8. U4 ist kein Bauteil: eine zweite Leiterbahn, etwa 28 mm neben der 50-Ω-Leitung, koppelt mit rund 25 dB. Breite, Abstand und Richtwirkung sind zu berechnen und zu messen.</text>
 <rect x="1330" y="1120" width="420" height="120" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
 <path d="M1330 1182h420M1330 1211h420M1580 1182v58" stroke="#1e2227" stroke-width="1.2" fill="none"/>
