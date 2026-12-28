@@ -303,7 +303,7 @@ void board_init(void) {
     if (config.magic != CONFIG_MAGIC) {
         memset(&config, 0, sizeof config);
         strcpy(config.ntp, "pool.ntp.org");
-        config.cal_fwd_db = config.cal_rev_db = 40;
+        config.cal_fwd_db = config.cal_rev_db = 45;
     }
 }
 

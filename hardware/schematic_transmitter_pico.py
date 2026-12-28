@@ -13,7 +13,7 @@ from schematic_transmitter import BLUE, INK, MUTED, ORANGE, H, Svg, W
 T = {
     "de": dict(
         file="hambird-sendeeinheit-schaltplan.svg", comma=",",
-        title="HamBird-Sendeeinheit", sub="Schaltplan · Pico 2 W, SX1268, RA30H4047M1 · über WLAN gesteuert",
+        title="HamBird-Sendeeinheit", sub="Schaltplan · Pico 2 W, SX1268, RA60H4047M1 · über WLAN gesteuert",
         rev="Version 0.9 · Stand 12/2026", sheet="Blatt 1/1",
         s_pwr="Stromversorgung: 12,5 V, Logik über galvanisch getrennten DC/DC-Wandler",
         s_ctl="Steuerung: Raspberry Pi Pico 2 W, SX1268-Modul, LEDs, Temperatur",
@@ -21,15 +21,15 @@ T = {
         s_swr="SWR-Messung: zwei logarithmische Detektoren",
         s_rf="HF-Pfad 434,900 MHz", pad="3-dB-Dämpfungsglied", lpf="Tiefpass mit 7 Elementen, fg ≈ 480 MHz",
         ext="extern am Standort", cav=("Cavity-", "Bandpass", "70 cm"), ant="Rundstrahler", coax="Koax 50 Ω", nsock="N-Buchse",
-        pwr_in="12,5 V / ≥ 10 A", dcdc="DC/DC isoliert", iso=("U5 trennt die Logikversorgung von der 12,5-V-Zuleitung.", "Logik- und HF-Masse treffen sich nur in einem Punkt (NT1)", "neben U3: Der Rückstrom der Endstufe bleibt aus der Logik."),
+        pwr_in="12,5 V / ≥ 15 A", dcdc="DC/DC isoliert", iso=("U5 trennt die Logikversorgung von der 12,5-V-Zuleitung.", "Logik- und HF-Masse treffen sich nur in einem Punkt (NT1)", "neben U3: Der Rückstrom der Endstufe bleibt aus der Logik."),
         pico=("Raspberry Pi Pico 2 W", "gesockelt", "WLAN · Zeit per SNTP"), mod=("SX1268-Modul", "E22-400M22S", "TCXO, +22 dBm"),
         leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", setup="Setup", heat="am Kühlkörper von U3",
         reg=("Linearregler 3,3 V für Funkmodul,", "D/A-Wandler und Detektoren"),
         dac="D/A-Wandler 12 Bit", opamp="½ LM358", vref="VREF = +3V3", vplus="V+ = +12V5",
         inhibit=("R8 100 kΩ hält PA_INHIBIT an +3V3: Q1 leitet,", "VGG = 0 V, bis der Pico freigibt, auch ohne Pico."),
         det="je Zweig: 56 Ω ∥ · 470 Ω · 51 Ω ∥ (−20 dB), 1 kΩ / 100 nF zum A/D-Eingang · U8, U9 an +3V3", detname="log. Detektor",
-        coupler="Richtkoppler 20 dB", pa="PA-Modul 400–470 MHz, 30 W", flange="Flansch", pin="Pin", pout="Pout",
-        level1="≈ +20 dBm", level2="≈ +17 dBm", level3="≈ 30 W",
+        coupler="Leiterbahn-Koppler", pa="PA-Modul 400–470 MHz, 60 W", flange="Flansch", pin="Pin", pout="Pout",
+        level1="≈ +20 dBm", level2="≈ +17 dBm", level3="≈ 50 W",
         notes_h="Hinweise",
         notes=[
             "1. Entwurf zur Diskussion, nicht aufgebaut. Bauteilwerte sind Startwerte, der HF-Teil ist nicht gemessen: Tiefpass abgleichen, Detektoren kalibrieren.",
@@ -38,12 +38,13 @@ T = {
             "4. VGG = 1,56 × DAC: 0 V aus, etwa 5 V volle Leistung. D6 begrenzt auf 5,6 V (absolut max. 6 V). Pegelplan: +20 dBm − 3 dB = 50 mW am PA-Eingang.",
             "5. Während jedes Frames misst der Pico Vor- und Rücklauf: bei zu hohem SWR erst halber Pegel, dann aus. TH1 pausiert den Sender bei heißem Kühlkörper.",
             "6. U10 erzeugt +3V3 linear aus +5 V: Die rund 140 mA des Funkmoduls und die Messung belasten den Schaltregler des Pico nicht (+3V3PI nur für den Pico und den Temperaturfühler).",
-            "7. Bedrahtete Bauteile bis auf U2 (Raster 1,27 mm, auf Adapter) und C13–C16 (Porzellan-Chips, 500 V). U3 auf Kühlkörper: ≈ 75 W Aufnahme.",
+            "7. Bedrahtete Bauteile bis auf U2 (Raster 1,27 mm, auf Adapter) und C13–C16 (Porzellan-Chips, 500 V). U3 (60-W-Modul, mit 50 W betrieben) auf Kühlkörper: ≈ 125 W Aufnahme, 10 A.",
+            "8. U4 ist kein Bauteil: eine zweite Leiterbahn, etwa 28 mm neben der 50-Ω-Leitung, koppelt mit rund 25 dB. Breite, Abstand und Richtwirkung sind zu berechnen und zu messen.",
         ],
     ),
     "en": dict(
         file="hambird-transmitter-unit-schematic.svg", comma=".",
-        title="HamBird transmitter unit", sub="Schematic · Pico 2 W, SX1268, RA30H4047M1 · controlled over Wi-Fi",
+        title="HamBird transmitter unit", sub="Schematic · Pico 2 W, SX1268, RA60H4047M1 · controlled over Wi-Fi",
         rev="Version 0.9 · as of 12/2026", sheet="Sheet 1/1",
         s_pwr="Power supply: 12.5 V, the logic through an isolated DC/DC converter",
         s_ctl="Control: Raspberry Pi Pico 2 W, SX1268 module, LEDs, temperature",
@@ -51,15 +52,15 @@ T = {
         s_swr="SWR bridge: two logarithmic detectors",
         s_rf="RF path 434.900 MHz", pad="3 dB attenuator", lpf="Low-pass with 7 elements, fc ≈ 480 MHz",
         ext="external, on site", cav=("Cavity", "band-pass", "70 cm"), ant="Omni antenna", coax="Coax 50 Ω", nsock="N socket",
-        pwr_in="12.5 V / ≥ 10 A", dcdc="DC/DC isolated", iso=("U5 isolates the logic supply from the 12.5 V feed.", "Logic ground and RF ground meet at one point only (NT1),", "next to U3: the PA's return current stays out of the logic."),
+        pwr_in="12.5 V / ≥ 15 A", dcdc="DC/DC isolated", iso=("U5 isolates the logic supply from the 12.5 V feed.", "Logic ground and RF ground meet at one point only (NT1),", "next to U3: the PA's return current stays out of the logic."),
         pico=("Raspberry Pi Pico 2 W", "on sockets", "Wi-Fi · time by SNTP"), mod=("SX1268 module", "E22-400M22S", "TCXO, +22 dBm"),
         leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", setup="Setup", heat="on the heat sink of U3",
         reg=("Linear regulator 3.3 V for radio module,", "D/A converter and detectors"),
         dac="D/A converter 12 bit", opamp="½ LM358", vref="VREF = +3V3", vplus="V+ = +12V5",
         inhibit=("R8 100 kΩ holds PA_INHIBIT at +3V3: Q1 conducts,", "VGG = 0 V until released, also without a Pico."),
         det="each branch: 56 Ω ∥ · 470 Ω · 51 Ω ∥ (−20 dB), 1 kΩ / 100 nF to the A/D input · U8, U9 on +3V3", detname="log detector",
-        coupler="Coupler 20 dB", pa="PA module 400–470 MHz, 30 W", flange="flange", pin="Pin", pout="Pout",
-        level1="≈ +20 dBm", level2="≈ +17 dBm", level3="≈ 30 W",
+        coupler="Coupled lines", pa="PA module 400–470 MHz, 60 W", flange="flange", pin="Pin", pout="Pout",
+        level1="≈ +20 dBm", level2="≈ +17 dBm", level3="≈ 50 W",
         notes_h="Notes",
         notes=[
             "1. Draft for discussion, not built. Component values are starting points; the RF section has not been measured: tune the low-pass, calibrate the detectors.",
@@ -68,7 +69,8 @@ T = {
             "4. VGG = 1.56 × DAC: 0 V off, about 5 V full power. D6 limits it to 5.6 V (absolute max. 6 V). Level plan: +20 dBm − 3 dB = 50 mW at the PA input.",
             "5. During every frame the Pico measures forward and reflected power: SWR too high means half the level first, then off. TH1 pauses the transmitter on a hot heat sink.",
             "6. U10 makes +3V3 from +5 V with a linear regulator: the radio module's 140 mA and the measurement do not load the Pico's switching regulator (+3V3PI for the Pico and the temperature sensor only).",
-            "7. Through-hole parts except U2 (1.27 mm pitch, on an adapter) and C13–C16 (porcelain chips, 500 V). U3 on a heat sink: ≈ 75 W DC input.",
+            "7. Through-hole parts except U2 (1.27 mm pitch, on an adapter) and C13–C16 (porcelain chips, 500 V). U3 (60 W module, run at 50 W) on a heat sink: ≈ 125 W DC input, 10 A.",
+            "8. U4 is not a part: a second trace, about 28 mm beside the 50 Ω line, couples at roughly 25 dB. Width, gap and directivity are to be calculated and measured.",
         ],
     ),
 }
@@ -108,7 +110,7 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
     s.add(f'<rect class="c ic" x="60" y="{y-25}" width="60" height="90" rx="3"/>')
     s.text(90, y - 33, "J1", "r", "middle"); s.text(60, y + 88, t["pwr_in"], "v")
     s.text(72, y + 5, "+", "b"); s.text(72, y + 45, "−", "b")
-    s.wire((120, y), (160, y)); s.fuse_h(190, y, "F1", "10 A")
+    s.wire((120, y), (160, y)); s.fuse_h(190, y, "F1", "15 A")
     s.wire((220, y), (470, y))
     s.wire((120, y + 40), (160, y + 40), (160, y + 62)); s.gnd(160, y + 62)
     s.dot(270, y); s.wire((270, y), (270, y + 10)); s.diode_v(270, y + 30, "D1", "P6KE15A"); s.gnd(270, y + 50)
@@ -232,7 +234,7 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
         s.dot(x, y, rf=True); s.res_v(x, y + 40, ref, "300 Ω", side=side); s.wire((x, y), (x, y + 10)); s.gnd(x, y + 70)
     s.wire((320, y), (440, y), rf=True)
     s.text(95, y + 30, t["level1"], "o", "middle"); s.text(418, y - 12, t["level2"], "o", "middle")
-    u3 = s.ic(470, 940, 210, 100, [(575, 990, "middle"), ("U3  RA30H4047M1", "b"), (t["pa"], "v")],
+    u3 = s.ic(470, 940, 210, 100, [(575, 990, "middle"), ("U3  RA60H4047M1", "b"), (t["pa"], "v")],
               [("L", y, t["pin"], "1"), ("R", y, t["pout"], "4"), ("T", 520, "VGG", "2"), ("T", 630, "VDD", "3"), ("B", 575, "GND", "5")])
     s.gnd(*u3["GND"]); s.text(595, 1084, t["flange"], "s")
     x, yy = u3["VGG"]; s.wire((x, yy), (x, 895), (505, 895)); s.label(505, 895, "VGG", "L")
@@ -266,7 +268,7 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
     # ================= Notes and title block ==========================
     s.text(42, 1128, t["notes_h"], "h")
     for i, line in enumerate(t["notes"]):
-        s.add(f'<text x="42" y="{1146 + i*15}" class="v" xml:space="preserve">{escape(line)}</text>')
+        s.add(f'<text x="42" y="{1145 + i*14}" class="v" xml:space="preserve">{escape(line)}</text>')
     bx, by, bw, bh = 1330, 1120, 420, 120
     s.add(f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" fill="#fff" stroke="{INK}" stroke-width="1.6"/>')
     s.add(f'<path d="M{bx} {by+62}h{bw}M{bx} {by+91}h{bw}M{bx+250} {by+62}v58" stroke="{INK}" stroke-width="1.2" fill="none"/>')

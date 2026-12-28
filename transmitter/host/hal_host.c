@@ -87,9 +87,9 @@ const char *hal_reset_cause(void) { return cause; }
 void hal_restart(void) { exit(0); }
 
 void hal_pa(int level) { fake_radio.level = level; }
-bool hal_power(float *fwd, float *rev) {                    /* 30 W at level 3200, the reflection from the SWR given */
+bool hal_power(float *fwd, float *rev) {                    /* 50 W at level 3200, the reflection from the SWR given */
     float x = fake_radio.level / 3200.0f, r = (sim_swr - 1) / (sim_swr + 1);
-    *fwd = fake_radio.tx ? 0.1f + 30 * x * x : 0;
+    *fwd = fake_radio.tx ? 0.1f + 50 * x * x : 0;
     *rev = *fwd * r * r;
     return true;
 }

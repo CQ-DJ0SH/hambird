@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1780 1270" width="1780" height="1270" role="img" aria-label="HamBird transmitter unit: Schematic · Pico 2 W, SX1268, RA30H4047M1 · controlled over Wi-Fi">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1780 1270" width="1780" height="1270" role="img" aria-label="HamBird transmitter unit: Schematic · Pico 2 W, SX1268, RA60H4047M1 · controlled over Wi-Fi">
 <style>
 text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e2227}
 .w{fill:none;stroke:#1e2227;stroke-width:1.7;stroke-linejoin:round}
@@ -17,14 +17,14 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="42" y="52" class="h" text-anchor="start">Power supply: 12.5 V, the logic through an isolated DC/DC converter</text>
 <rect class="c ic" x="60" y="85" width="60" height="90" rx="3"/>
 <text x="90" y="77" class="r" text-anchor="middle">J1</text>
-<text x="60" y="198" class="v" text-anchor="start">12.5 V / ≥ 10 A</text>
+<text x="60" y="198" class="v" text-anchor="start">12.5 V / ≥ 15 A</text>
 <text x="72" y="115" class="b" text-anchor="start">+</text>
 <text x="72" y="155" class="b" text-anchor="start">−</text>
 <polyline class="w" points="120,110 160,110"/>
 <polyline class="w" points="160,110 220,110"/>
 <rect class="c" fill="none" x="170" y="103" width="40" height="14"/>
 <text x="190" y="97" class="r" text-anchor="middle">F1</text>
-<text x="190" y="133" class="v" text-anchor="middle">10 A</text>
+<text x="190" y="133" class="v" text-anchor="middle">15 A</text>
 <polyline class="w" points="220,110 470,110"/>
 <polyline class="w" points="120,150 160,150 160,172"/>
 <path class="c" d="M160 172v6M149 178h22M153 182h14M157 186h6"/>
@@ -566,8 +566,8 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <polyline class="w" points="575,1040 575,1070"/>
 <text x="575" y="1032" class="p" text-anchor="middle">GND</text>
 <text x="580" y="1054" class="q" text-anchor="start">5</text>
-<text x="575" y="990" class="b" text-anchor="middle">U3  RA30H4047M1</text>
-<text x="575" y="1007" class="v" text-anchor="middle">PA module 400–470 MHz, 30 W</text>
+<text x="575" y="990" class="b" text-anchor="middle">U3  RA60H4047M1</text>
+<text x="575" y="1007" class="v" text-anchor="middle">PA module 400–470 MHz, 60 W</text>
 <path class="c" d="M575 1070v6M564 1076h22M568 1080h14M572 1084h6"/>
 <text x="595" y="1084" class="s" text-anchor="start">flange</text>
 <polyline class="w" points="520,910 520,895 505,895"/>
@@ -576,7 +576,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <polyline class="w" points="630,910 630,895 645,895"/>
 <polygon points="645,895 654,885 712,885 712,905 654,905" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
 <text x="682.5" y="899.5" class="n" text-anchor="middle">+12V5</text>
-<text x="722" y="968" class="o" text-anchor="middle">≈ 30 W</text>
+<text x="722" y="968" class="o" text-anchor="middle">≈ 50 W</text>
 <rect x="760" y="915" width="420" height="165" rx="3" fill="none" stroke="#6b747d" stroke-dasharray="7 5"/>
 <text x="768" y="931" class="s" text-anchor="start">Low-pass with 7 elements, fc ≈ 480 MHz</text>
 <polyline class="rf" points="710,980 820,980"/>
@@ -647,7 +647,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="1305" y="1032" class="p" text-anchor="middle">GND</text>
 <text x="1310" y="1054" class="q" text-anchor="start"></text>
 <text x="1305" y="996" class="b" text-anchor="middle">U4</text>
-<text x="1305" y="1013" class="v" text-anchor="middle">Coupler 20 dB</text>
+<text x="1305" y="1013" class="v" text-anchor="middle">Coupled lines</text>
 <path class="c" d="M1305 1070v6M1294 1076h22M1298 1080h14M1302 1084h6"/>
 <polyline class="rf" points="1265,910 1265,895"/>
 <polygon points="1265,895 1256,885 1180,885 1180,905 1256,905" fill="#fbe6cf" stroke="#b3620a" stroke-width="1.4"/>
@@ -674,17 +674,18 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="1730" y="1024" class="r" text-anchor="end">ANT1</text>
 <text x="1730" y="1039" class="v" text-anchor="end">Omni antenna</text>
 <text x="42" y="1128" class="h" text-anchor="start">Notes</text>
-<text x="42" y="1146" class="v" xml:space="preserve">1. Draft for discussion, not built. Component values are starting points; the RF section has not been measured: tune the low-pass, calibrate the detectors.</text>
-<text x="42" y="1161" class="v" xml:space="preserve">2. The Pico keeps the minute itself (time by SNTP) and sends beacon, calls and broadcast. The HamBird server sets it up over Wi-Fi.</text>
-<text x="42" y="1176" class="v" xml:space="preserve">3. Sequence per frame: PA_INHIBIT low → D/A converter to the level → 10 ms → SX1268 transmits → D/A converter to 0 → PA_INHIBIT released.</text>
-<text x="42" y="1191" class="v" xml:space="preserve">4. VGG = 1.56 × DAC: 0 V off, about 5 V full power. D6 limits it to 5.6 V (absolute max. 6 V). Level plan: +20 dBm − 3 dB = 50 mW at the PA input.</text>
-<text x="42" y="1206" class="v" xml:space="preserve">5. During every frame the Pico measures forward and reflected power: SWR too high means half the level first, then off. TH1 pauses the transmitter on a hot heat sink.</text>
-<text x="42" y="1221" class="v" xml:space="preserve">6. U10 makes +3V3 from +5 V with a linear regulator: the radio module&#x27;s 140 mA and the measurement do not load the Pico&#x27;s switching regulator (+3V3PI for the Pico and the temperature sensor only).</text>
-<text x="42" y="1236" class="v" xml:space="preserve">7. Through-hole parts except U2 (1.27 mm pitch, on an adapter) and C13–C16 (porcelain chips, 500 V). U3 on a heat sink: ≈ 75 W DC input.</text>
+<text x="42" y="1145" class="v" xml:space="preserve">1. Draft for discussion, not built. Component values are starting points; the RF section has not been measured: tune the low-pass, calibrate the detectors.</text>
+<text x="42" y="1159" class="v" xml:space="preserve">2. The Pico keeps the minute itself (time by SNTP) and sends beacon, calls and broadcast. The HamBird server sets it up over Wi-Fi.</text>
+<text x="42" y="1173" class="v" xml:space="preserve">3. Sequence per frame: PA_INHIBIT low → D/A converter to the level → 10 ms → SX1268 transmits → D/A converter to 0 → PA_INHIBIT released.</text>
+<text x="42" y="1187" class="v" xml:space="preserve">4. VGG = 1.56 × DAC: 0 V off, about 5 V full power. D6 limits it to 5.6 V (absolute max. 6 V). Level plan: +20 dBm − 3 dB = 50 mW at the PA input.</text>
+<text x="42" y="1201" class="v" xml:space="preserve">5. During every frame the Pico measures forward and reflected power: SWR too high means half the level first, then off. TH1 pauses the transmitter on a hot heat sink.</text>
+<text x="42" y="1215" class="v" xml:space="preserve">6. U10 makes +3V3 from +5 V with a linear regulator: the radio module&#x27;s 140 mA and the measurement do not load the Pico&#x27;s switching regulator (+3V3PI for the Pico and the temperature sensor only).</text>
+<text x="42" y="1229" class="v" xml:space="preserve">7. Through-hole parts except U2 (1.27 mm pitch, on an adapter) and C13–C16 (porcelain chips, 500 V). U3 (60 W module, run at 50 W) on a heat sink: ≈ 125 W DC input, 10 A.</text>
+<text x="42" y="1243" class="v" xml:space="preserve">8. U4 is not a part: a second trace, about 28 mm beside the 50 Ω line, couples at roughly 25 dB. Width, gap and directivity are to be calculated and measured.</text>
 <rect x="1330" y="1120" width="420" height="120" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
 <path d="M1330 1182h420M1330 1211h420M1580 1182v58" stroke="#1e2227" stroke-width="1.2" fill="none"/>
 <text x="1344" y="1152" class="t1" text-anchor="start">HamBird transmitter unit</text>
-<text x="1344" y="1172" class="q" text-anchor="start">Schematic · Pico 2 W, SX1268, RA30H4047M1 · controlled over Wi-Fi</text>
+<text x="1344" y="1172" class="q" text-anchor="start">Schematic · Pico 2 W, SX1268, RA60H4047M1 · controlled over Wi-Fi</text>
 <text x="1344" y="1201" class="t2" text-anchor="start">Version 0.9 · as of 12/2026</text>
 <text x="1594" y="1201" class="t2" text-anchor="start">Sheet 1/1</text>
 <text x="1344" y="1230" class="t2" text-anchor="start">DJ0SH · hambird.de</text>

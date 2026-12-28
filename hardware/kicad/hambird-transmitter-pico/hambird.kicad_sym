@@ -124,14 +124,14 @@
 (pin power_in line (at -10.16 2.54 0) (length 2.54) (name "VIN" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
 (pin power_out line (at 10.16 2.54 180) (length 2.54) (name "VOUT" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
 (pin power_in line (at 0.0 -7.62 90) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))))
-(symbol "RA30H4047M1" (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+(symbol "RA60H4047M1" (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes)
 (property "Reference" "U" (at -10.16 6.35 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Value" "RA30H4047M1" (at 10.16 6.35 0) (effects (font (size 1.27 1.27)) (justify right)))
+(property "Value" "RA60H4047M1" (at 10.16 6.35 0) (effects (font (size 1.27 1.27)) (justify right)))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "Mitsubishi RF power module 400-470 MHz, 30 W, 12.5 V" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(symbol "RA30H4047M1_0_1" (rectangle (start -10.16 5.08) (end 10.16 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
-(symbol "RA30H4047M1_1_1"
+(property "Description" "Mitsubishi RF power module 400-470 MHz, 60 W, 12.5 V, run at 50 W" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "RA60H4047M1_0_1" (rectangle (start -10.16 5.08) (end 10.16 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
+(symbol "RA60H4047M1_1_1"
 (pin input line (at -12.7 2.54 0) (length 2.54) (name "Pin" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
 (pin input line (at -12.7 0.0 0) (length 2.54) (name "VGG" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
 (pin power_in line (at -12.7 -2.54 0) (length 2.54) (name "VDD" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
@@ -142,7 +142,7 @@
 (property "Value" "Coupler" (at 10.16 6.35 0) (effects (font (size 1.27 1.27)) (justify right)))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "Bidirectional coupler 50 Ohm, 20 dB, 400-470 MHz, 50 W: microstrip on the board or a ready-made part" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "Directional coupler: two coupled microstrip lines on the board, 50 Ohm, about 25 dB at 435 MHz. No part to buy" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (symbol "Coupler_0_1" (rectangle (start -10.16 5.08) (end 10.16 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "Coupler_1_1"
 (pin passive line (at -12.7 2.54 0) (length 2.54) (name "IN" (effects (font (size 1.27 1.27)))) (number "IN" (effects (font (size 1.27 1.27)))))

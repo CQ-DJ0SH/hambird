@@ -43,15 +43,15 @@ make_box("AD8307", "U", "Logarithmic detector DC to 500 MHz, 92 dB, DIP-8 (AD830
          [("4", "OUT", O), ("5", "INT", P), ("3", "OFS", P), ("2", "COM", "power_in")], half=7.62)
 make_box("LF33CV", "U", "Linear regulator 3.3 V, 0.5 A, low drop, TO-220 (LF33CV)",
          [("1", "VIN", "power_in")], [("3", "VOUT", "power_out")], [("2", "GND", "power_in")], half=7.62)
-make_box("RA30H4047M1", "U", "Mitsubishi RF power module 400-470 MHz, 30 W, 12.5 V",
+make_box("RA60H4047M1", "U", "Mitsubishi RF power module 400-470 MHz, 60 W, 12.5 V, run at 50 W",
          [("1", "Pin", I), ("2", "VGG", I), ("3", "VDD", "power_in")], [("4", "Pout", O)], [("5", "GND", "power_in")])
-make_box("Coupler", "U", "Bidirectional coupler 50 Ohm, 20 dB, 400-470 MHz, 50 W: microstrip on the board or a ready-made part",
+make_box("Coupler", "U", "Directional coupler: two coupled microstrip lines on the board, 50 Ohm, about 25 dB at 435 MHz. No part to buy",
          [("IN", "IN", P), ("FWD", "FWD", P)], [("OUT", "OUT", P), ("REV", "REV", P)], [("GND", "GND", "power_in")], numbers=False)
 
 # =============================================================== POWER SUPPLY
-box(15, 20, 405, 66, "Power supply: 12.5 V, at least 10 A; the logic through an isolated DC/DC converter")
+box(15, 20, 405, 66, "Power supply: 12.5 V, at least 15 A; the logic through an isolated DC/DC converter")
 part("Connector_Generic:Conn_01x02", "J1", "12.5 V in", 30, 44, {"1": "VIN", "2": "GND"}, r=180, props_at=(40, 34, 40, 36.5))
-part("Device:Fuse", "F1", "10 A", 52, 44, {"1": "VIN", "2": "+12V5"})
+part("Device:Fuse", "F1", "15 A", 52, 44, {"1": "VIN", "2": "+12V5"})
 part("Device:D_Zener", "D1", "P6KE15A", 78, 44, {"1": "+12V5", "2": "GND"}, r=180, footprint="Diode_THT:D_DO-15_P12.70mm_Horizontal", props_at=(82, 37, 82, 39.5))
 part("Device:C_Polarized", "C1", "1000u 25V", 100, 44, {"1": "+12V5", "2": "GND"})
 flag("+12V5", 122, 40); flag("GND", 134, 40)
@@ -122,7 +122,7 @@ box(15, 183, 200, 248, "RF path: 3 dB attenuator, PA module, low-pass with seven
 rt("R9", "300R", 26, 208, "RF_DRV", "GND")
 rt("R10", "18R", 38, 208, "RF_DRV", "RF_PA_IN")
 rt("R11", "300R", 50, 208, "RF_PA_IN", "GND")
-part("hambird:RA30H4047M1", "U3", "RA30H4047M1", 88, 206, {"1": "RF_PA_IN", "2": "VGG", "3": "+12V5", "4": "RF_PA_OUT", "5": "GND"},
+part("hambird:RA60H4047M1", "U3", "RA60H4047M1", 88, 206, {"1": "RF_PA_IN", "2": "VGG", "3": "+12V5", "4": "RF_PA_OUT", "5": "GND"},
      stub=5.08, props_at=(78, 195, 78, 197.5))
 part("Device:C_Polarized", "C10", "470u 25V", 26, 236, {"1": "+12V5", "2": "GND"})
 ct("C11", "100n", 42, 236, "+12V5")
@@ -136,8 +136,8 @@ for i, value in enumerate(("22n", "24n", "22n")):
 text("Low-pass: fc about 480 MHz. L3 to L5 air coils of silver-plated\nwire 1 mm. C13 to C16 porcelain chip capacitors, 500 V.", 112, 236, 1.2)
 
 # =============================================================== SWR
-box(205, 183, 405, 248, "SWR bridge: directional coupler behind the low-pass, two logarithmic detectors")
-part("hambird:Coupler", "U4", "coupler 20 dB", 232, 202, {"IN": "RF_FILT", "OUT": "RF_OUT", "FWD": "CPL_FWD", "REV": "CPL_REV", "GND": "GND"},
+box(205, 183, 405, 248, "SWR bridge: coupled lines on the board behind the low-pass, two logarithmic detectors")
+part("hambird:Coupler", "U4", "coupled lines", 232, 202, {"IN": "RF_FILT", "OUT": "RF_OUT", "FWD": "CPL_FWD", "REV": "CPL_REV", "GND": "GND"},
      stub=5.08, props_at=(222, 193, 222, 195.5))
 part("Connector:Conn_Coaxial", "J2", "N socket", 228, 232, {"1": "RF_OUT", "2": "GND"}, props_at=(232, 228, 232, 230.5))
 for i, (side, ref) in enumerate((("FWD", "U8"), ("REV", "U9"))):
@@ -158,10 +158,12 @@ box(15, 252, 285, 283, "Notes")
 text(
     "1) Draft for discussion, not built, no layout. Values are starting points; the RF section has not been measured: tune the low-pass and calibrate the detectors on the bench.\n"
     "2) Sequence per frame: PA_INHIBIT low, DAC to the level set, 10 ms, SX1268 transmits, DAC to 0, PA_INHIBIT released.\n"
-    "3) Detectors: 30 W = +44.8 dBm, coupler -20 dB, pad -20 dB: about +5 dBm at U8 (maximum +17 dBm). 25 mV/dB into the Pico's 12-bit ADC.\n"
-    "4) U3 on a heat sink: 30 W RF means about 75 W DC input. Flange = ground. RA30H4047M1 input: 50 mW nominal; set the SX1268 to about +20 dBm.\n"
+    "3) Detectors: 50 W = +47 dBm, coupler about -25 dB, pad -20 dB: about +2 dBm at U8 (maximum +17 dBm). 25 mV/dB into the Pico's 12-bit ADC.\n"
+    "4) U3 on a heat sink: 50 W RF means about 125 W DC input, 10 A. Flange = ground. RA60H4047M1 (60 W module, run at 50 W) input: 50 mW nominal; set the SX1268 to about +20 dBm.\n"
     "5) Wi-Fi in a metal case: the Pico sits behind a plastic window in the case wall, away from U3, or a board with an antenna socket takes its place (see README).\n"
     "6) Supply: U10 makes +3V3 from +5 V for U2, U6, U8 and U9, so the radio module's 140 mA and the measurement do not load the Pico's switching regulator.   "
-    "7) U2, U4 and U5 are modules: no pin numbers. PWR_FLAG symbols and NT1 are not parts to buy.", 18, 260, 1.15)
+    "7) U2 and U5 are modules: no pin numbers. PWR_FLAG symbols, NT1 and U4 are not parts to buy.\n"
+    "8) U4 is copper on the board: a second trace about 28 mm long beside the 50 Ohm line, its two ends go to the detectors. Width and gap are to be calculated for the board, coupling and directivity measured;\n"
+    "    on two-layer FR4 expect 10 to 15 dB of directivity, so a matched antenna may read as SWR 1.4: enough for the protection, the calibration (cal) takes the measured coupling.", 18, 260, 1.15)
 
-finish("HamBird transmitter unit with Pico 2 W", "0.9", "CSS paging transmitter 434.900 MHz, Pico 2 W, SX1268, RA30H4047M1, controlled over Wi-Fi")
+finish("HamBird transmitter unit with Pico 2 W", "0.9", "CSS paging transmitter 434.900 MHz, Pico 2 W, SX1268, RA60H4047M1, 50 W, controlled over Wi-Fi")

@@ -4,7 +4,7 @@
 |---|---|---|
 | Receiver (STM32WLE5CC) | [hambird-receiver.pdf](hambird-receiver/hambird-receiver.pdf) | `hambird-receiver/hambird-receiver.kicad_pro` |
 | Transmitter (Raspberry Pi, SX1268, RA60H3847M1) | [hambird-transmitter.pdf](hambird-transmitter/hambird-transmitter.pdf) | `hambird-transmitter/hambird-transmitter.kicad_pro` |
-| Transmitter unit (Pico 2 W, SX1268, RA30H4047M1), draft 0.9 | [hambird-transmitter-pico.pdf](hambird-transmitter-pico/hambird-transmitter-pico.pdf) | `hambird-transmitter-pico/hambird-transmitter-pico.kicad_pro` |
+| Transmitter unit (Pico 2 W, SX1268, RA60H4047M1, 50 W), draft 0.9 | [hambird-transmitter-pico.pdf](hambird-transmitter-pico/hambird-transmitter-pico.pdf) | `hambird-transmitter-pico/hambird-transmitter-pico.kicad_pro` |
 
 Status: schematics only, **no board layout**, nothing built. Written with KiCad 10; the files use the KiCad 9 format.
 
