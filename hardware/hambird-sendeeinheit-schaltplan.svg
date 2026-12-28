@@ -326,23 +326,23 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <polyline class="w" points="880,280 950,280"/>
 <polygon points="950,280 959,270 1008,270 1008,290 959,290" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
 <text x="983.0" y="284.5" class="n" text-anchor="middle">3V3A</text>
-<rect class="c ic" x="1000" y="420" width="90" height="60" rx="3"/>
-<polyline class="w" points="970,440 1000,440"/>
-<text x="1007" y="444.5" class="p" text-anchor="start"></text>
-<text x="995" y="435" class="q" text-anchor="end"></text>
-<polyline class="w" points="1090,440 1120,440"/>
-<text x="1083" y="444.5" class="p" text-anchor="end"> </text>
-<text x="1095" y="435" class="q" text-anchor="start"></text>
-<polyline class="w" points="1045,480 1045,510"/>
-<text x="1045" y="472" class="p" text-anchor="middle">  </text>
-<text x="1050" y="494" class="q" text-anchor="start"></text>
-<text x="1045" y="446" class="b" text-anchor="middle">U10</text>
-<text x="1045" y="463" class="v" text-anchor="middle">LF33CV</text>
-<polygon points="970,440 961,430 921,430 921,450 961,450" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
-<text x="941.5" y="444.5" class="n" text-anchor="middle">+5V</text>
-<polygon points="1120,440 1129,430 1178,430 1178,450 1129,450" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
-<text x="1153.0" y="444.5" class="n" text-anchor="middle">3V3A</text>
-<path class="c" d="M1045 510v6M1034 516h22M1038 520h14M1042 524h6"/>
+<rect class="c ic" x="1030" y="420" width="72" height="60" rx="3"/>
+<polyline class="w" points="1000,440 1030,440"/>
+<text x="1037" y="444.5" class="p" text-anchor="start"></text>
+<text x="1025" y="435" class="q" text-anchor="end"></text>
+<polyline class="w" points="1102,440 1132,440"/>
+<text x="1095" y="444.5" class="p" text-anchor="end"> </text>
+<text x="1107" y="435" class="q" text-anchor="start"></text>
+<polyline class="w" points="1066,480 1066,510"/>
+<text x="1066" y="472" class="p" text-anchor="middle">  </text>
+<text x="1071" y="494" class="q" text-anchor="start"></text>
+<text x="1066" y="446" class="b" text-anchor="middle">U10</text>
+<text x="1066" y="463" class="v" text-anchor="middle">LF33CV</text>
+<polygon points="1000,440 991,430 951,430 951,450 991,450" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
+<text x="971.5" y="444.5" class="n" text-anchor="middle">+5V</text>
+<polygon points="1132,440 1141,430 1190,430 1190,450 1141,450" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
+<text x="1165.0" y="444.5" class="n" text-anchor="middle">3V3A</text>
+<path class="c" d="M1066 510v6M1055 516h22M1059 520h14M1063 524h6"/>
 <text x="1065" y="380" class="q" text-anchor="middle">Linearregler 3,3 V für Funkmodul,</text>
 <text x="1065" y="395" class="q" text-anchor="middle">D/A-Wandler und Detektoren</text>
 <path class="c" d="M840 720v6M829 726h22M833 730h14M837 734h6"/>

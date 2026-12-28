@@ -168,7 +168,7 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
     s.text(660, 332, "SPI0", "s", "middle")
     x, yy = u2["VCC"]; s.wire((x, yy), (950, yy)); s.label(950, yy, "3V3A", "R", "pwr")
     # the regulator for radio module and measurement
-    u10 = s.ic(1000, 420, 90, 60, [(1045, 446, "middle"), ("U10", "b"), ("LF33CV", "v")], [("L", 440, "", ""), ("R", 440, " ", ""), ("B", 1045, "  ", "")])
+    u10 = s.ic(1030, 420, 72, 60, [(1066, 446, "middle"), ("U10", "b"), ("LF33CV", "v")], [("L", 440, "", ""), ("R", 440, " ", ""), ("B", 1066, "  ", "")])
     s.label(*u10[""], "+5V", "L", "pwr"); s.label(*u10[" "], "3V3A", "R", "pwr"); s.gnd(*u10["  "])
     for i, line in enumerate(t["reg"]):
         s.text(1065, 395 - (len(t["reg"]) - 1 - i) * 15, line, "q", "middle")
