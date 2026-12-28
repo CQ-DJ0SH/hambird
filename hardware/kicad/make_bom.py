@@ -150,7 +150,6 @@ TRANSMITTER_PICO = {
 }
 TRANSMITTER_PICO_EXTRA = [
     ("-", "1", "Heat sink for U3, about 125 W DC input at 50 W RF", "", "", "Open", "", ""),
-    ("-", "1", "Power supply 12.5 V, 15 A", "", "", "Open", "", ""),
     ("-", "1", "Cavity band-pass filter 70 cm", "", "", "Open", "Between J2 and the antenna", ""),
     ("-", "1", "Antenna 70 cm, omnidirectional, with coaxial cable", "", "", "Open", "", ""),
     ("-", "1", "Shielded housing, with a way out for the Wi-Fi", "", "", "Open", "", ""),
