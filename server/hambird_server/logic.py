@@ -155,7 +155,9 @@ class State:
             "subscribers": sorted(self.subscribers),
             "heard": [asdict(h) for h in self.heard_list()],
             "feed": [asdict(r) for r in self.feed],
-            "calls": [asdict(c) for c in self.calls],
+            # locked_until: the same pair raises no call again before this time (0: no lock from this call)
+            "calls": [{**asdict(c), "locked_until": c.ts + CALL_REPEAT_S if self._paged.get((c.target, c.source)) == c.ts else 0}
+                      for c in self.calls],
             "broadcast_frame": self.broadcast_frame(),
             "stations": len(self.heard),
         }

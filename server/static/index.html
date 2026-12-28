@@ -265,6 +265,7 @@ section h2, section > p, section > form { flex: none; }
 .callcard .who .arrow { color: var(--muted); margin: 0 .45rem; font-family: var(--sans); font-weight: 400; }
 .callcard time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .86rem; align-self: center; }
 .callcard .hex { grid-column: 2 / -1; }
+.callcard .lock { grid-column: 2 / -1; font-size: .78rem; color: var(--warn, #b26a00); }
 form { display: flex; gap: .5rem; margin: .2rem 0 .8rem; }
 input { flex: 1; min-width: 0; font: inherit; font-family: var(--mono); text-transform: uppercase; padding: .45rem .7rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--input); color: var(--ink); }
 input::placeholder { text-transform: none; font-family: var(--sans); color: var(--muted); }
@@ -589,6 +590,7 @@ const DE = {
   "fetching the files": "holt die Dateien", "files checked": "Dateien geprüft", "restarting": "startet neu", "update done": "Update fertig", "update failed": "Update fehlgeschlagen", "updating": "Update", "updating the firmware": "aktualisiert die Firmware",
   "Send the firmware to the unit? It stops transmitting, fetches the files, and restarts.": "Firmware an die Einheit senden? Sie hört auf zu senden, holt die Dateien und startet neu.",
   "Firmware {0} offered to the unit.": "Firmware {0} der Einheit angeboten.", "No transmitter unit is connected.": "Keine Sendeeinheit verbunden.", "There is no firmware for the unit on this server.": "Auf diesem Server liegt keine Firmware für die Einheit.",
+  "No new call for this pair for {0}": "Erneuter Ruf für dieses Paar gesperrt, noch {0}",
   "Radio module": "Funkmodul", "Radio chip on this machine (SPI)": "Funkchip an diesem Rechner (SPI)", "Transmitter unit over Wi-Fi (remote API)": "Sendeeinheit über WLAN (Remote-API)",
   "A transmitter unit of its own (Pico W with radio chip and power amplifier) keeps the minute and sends the frames itself. It connects to this server, gets settings, calls and the list of stations heard, and reports power, SWR and temperature.": "Eine eigenständige Sendeeinheit (Pico W mit Funkchip und Endstufe) hält den Minutentakt und sendet die Frames selbst. Sie verbindet sich mit diesem Server, bekommt Einstellungen, Rufe und die Gehört-Liste und meldet Leistung, SWR und Temperatur.",
   "Address for the unit": "Adresse für die Einheit", "Key": "Schlüssel", "Create new key": "Neuen Schlüssel erzeugen", "set": "gesetzt", "none yet": "noch keiner",
@@ -1111,7 +1113,8 @@ function render() {
     if (c.source_name) who.append(el("span", "dim", " · " + c.source_name));
     const time = el("time", "", stamp(c.ts)); time.title = new Date(c.ts * 1000).toLocaleString(LOCALE());
     const bell = el("i", "ico hot"); bell.setAttribute("aria-hidden", "true"); bell.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
-    card.append(bell, who, time, el("div", "hex", tf("Call frame {0}", c.frame))); return card; })); }
+    const lock = el("div", "lock"); lock.dataset.until = c.locked_until || 0; lock.hidden = true;
+    card.append(bell, who, time, el("div", "hex", tf("Call frame {0}", c.frame)), lock); return card; })); callLocks(); }
   $("#calls .empty").hidden = s.calls.length > 0;
   seenCall = newest === null ? 0 : newest;
   $("#n-calls").textContent = s.calls.length; $("#n-heard").textContent = tf("{0} of {1}", s.heard.length, 16);
@@ -1424,6 +1427,16 @@ $("#relay-form").onsubmit = async e => {
   $("#relay-error").textContent = r.ok ? "" : t("Call sign or frequency invalid. Frequency in MHz, e.g. 439.425.");
 };
 $("#sim").onsubmit = e => { e.preventDefault(); post("/api/simulate", $("#simcall")); };
+// The same pair raises no call again for five minutes: the time left, on the call's card
+function callLocks() {
+  const now = Date.now() / 1000 + skew;
+  for (const lock of document.querySelectorAll("#calls .lock")) {
+    const left = Math.ceil(lock.dataset.until - now);
+    lock.hidden = !(left > 0);
+    if (left > 0) lock.textContent = tf("No new call for this pair for {0}", Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"));
+  }
+}
+setInterval(callLocks, 1000);
 connect(); setInterval(render, 5000);
 </script>
 </body>
