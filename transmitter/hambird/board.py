@@ -176,5 +176,9 @@ class Board:
     def name(self):
         return os.uname().machine[:40]
 
+    def restart(self):
+        self.pa(0)
+        machine.reset()
+
     def reset_cause(self):
         return RESETS.get(machine.reset_cause(), "reset")

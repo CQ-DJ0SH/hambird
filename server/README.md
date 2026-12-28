@@ -144,7 +144,8 @@ create a key; the unit is given the address shown there and the key. It then con
 gets settings, calls and the list of stations heard, keeps the minute itself, and reports every frame with
 forward power and SWR, and its temperature. The dashboard shows it in the same section. The power amplifier
 level, the SWR and temperature limits and the time after which a unit without contact stops are set in the same
-tab. The key is kept in `HAMBIRD_DATA/transmitter.key` and is shown only once, when it is made. What goes over
+tab, and so is the button that sends the unit a new firmware (the installer puts it into
+`/opt/hambird-server/unit-firmware`). The key is kept in `HAMBIRD_DATA/transmitter.key` and is shown only once, when it is made. What goes over
 the link: [docs/transmitter-api.md](../docs/transmitter-api.md). Tried with the firmware on a simulated board
 only; no unit has been built yet.
 

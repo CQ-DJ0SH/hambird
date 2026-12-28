@@ -1,18 +1,21 @@
 """HamBird transmitter unit: started by MicroPython after power-on. Settings of this unit are in config.py
-(copy config.example.py)."""
-import asyncio
-import binascii
+(copy config.example.py). This file and bootcheck.py are not replaced by a firmware update over Wi-Fi: they
+hold the way back. A firmware that does not start, or ends, leads to a restart, and after three starts
+without an answer from the server to the firmware before it."""
+import sys
+import time
 
 import machine
 
-import config
-from hambird.board import Board
-from hambird.unit import Unit
+import bootcheck
 
-board = Board(config.WIFI_SSID, config.WIFI_PASSWORD, getattr(config, "CAL_FWD_DB", 40.0), getattr(config, "CAL_REV_DB", 40.0))
-unit_id = getattr(config, "UNIT_ID", "") or "pico-" + binascii.hexlify(machine.unique_id()).decode()[-6:]
-unit = Unit(board, config.SERVER, binascii.unhexlify(config.KEY), unit_id, getattr(config, "NTP", "pool.ntp.org"))
+note = bootcheck.check()
 try:
-    asyncio.run(unit.run())
-finally:
-    board.pa(0)                   # whatever ended the program: the amplifier is off
+    from hambird import start
+    start.run(note)
+except KeyboardInterrupt:
+    raise
+except Exception as e:                # noqa: BLE001
+    sys.print_exception(e)
+time.sleep(5)
+machine.reset()

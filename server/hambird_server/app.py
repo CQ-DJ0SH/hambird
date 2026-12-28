@@ -273,6 +273,16 @@ def unit_key() -> bytes | None:
 
 
 lora.forward = unit_send
+# The unit's firmware this server can hand out: next to the server where it is installed, in the repository otherwise
+_HERE = Path(__file__).resolve().parent.parent
+UNIT_FIRMWARE = Path(os.environ.get("HAMBIRD_UNIT_FIRMWARE") or
+                     (_HERE / "unit-firmware" if (_HERE / "unit-firmware").is_dir() else _HERE.parent / "transmitter"))
+
+
+def unit_firmware() -> dict:
+    """Version and number of files of the firmware on offer, for the dashboard; empty if there is none."""
+    found = remote.firmware(UNIT_FIRMWARE)
+    return {"version": found["version"], "files": len(found["files"])} if found else {}
 
 
 def apply_lora(values: dict) -> None:
@@ -403,7 +413,7 @@ def snapshot() -> dict:
             "connection": {"tmv71_ws": conn["tmv71_ws"], "hub_ws": conn["hub_ws"], "hub_key_set": bool(conn["hub_key"]),
                            "source": conn["source"], "audio_device": conn["audio_device"],
                            "set_frequency": conn["frequency"], "audio_ready": audio_ready(), "region": conn["region"]},
-            "register": register_status(), "version": __version__, "lora": {**lora.snapshot(), "key_set": unit_key() is not None}}
+            "register": register_status(), "version": __version__, "lora": {**lora.snapshot(), "key_set": unit_key() is not None, "firmware": unit_firmware()}}
 
 
 def take(r: Recognition) -> None:
@@ -762,6 +772,20 @@ async def new_unit_key() -> dict:
     return {"key": key}
 
 
+@app.post("/api/lora/firmware")
+async def send_unit_firmware() -> dict:
+    """Tells the unit connected to fetch the firmware this server has. The unit stops transmitting, fetches
+    and checks the files, restarts, and goes back to its old firmware if the new one does not reach the server."""
+    found = remote.firmware(UNIT_FIRMWARE)
+    if not found:
+        raise HTTPException(404, "no firmware for the unit on this server")
+    if lora.unit is None:
+        raise HTTPException(409, "no transmitter unit is connected")
+    unit_send({"t": "ota", **found})
+    log.info("transmitter unit: firmware %s offered, %d files", found["version"], len(found["files"]))
+    return {"ok": True, "version": found["version"]}
+
+
 @app.websocket("/ws/transmitter")
 async def ws_transmitter(ws: WebSocket) -> None:
     """The transmitter unit's connection (docs/transmitter-api.md): one unit at a time, the newest wins."""
@@ -809,6 +833,14 @@ async def ws_transmitter(ws: WebSocket) -> None:
                 unit_send({"t": "ack"})               # the unit takes silence for a lost server
             elif msg["t"] == "frame":
                 lora.unit_frame(msg)
+            elif msg["t"] == "ota":
+                lora.unit_ota(msg)
+                log.info("transmitter unit: firmware update %s %s", lora.unit["ota"]["state"], lora.unit["ota"]["detail"])
+            elif msg["t"] == "ota_get":
+                piece = remote.firmware_chunk(UNIT_FIRMWARE, msg)
+                if piece:
+                    unit_send(piece)
+                continue
             publish_local()
     except (ValueError, asyncio.TimeoutError, WebSocketDisconnect, RuntimeError) as e:
         log.info("transmitter unit gone: %s", e or type(e).__name__)

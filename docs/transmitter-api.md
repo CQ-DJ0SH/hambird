@@ -1,10 +1,10 @@
 # Transmitter unit: the link to the HamBird server
 
-Version 0.2. How the transmitter unit with the Raspberry Pi Pico W
+Version 0.3. How the transmitter unit with the Raspberry Pi Pico W
 ([schematic](../hardware/kicad/hambird-transmitter-pico/hambird-transmitter-pico.pdf),
 [firmware](../transmitter/README.md)) and the HamBird server with its dashboard work together over Wi-Fi.
 Server and firmware implement what is written here and have been tried against each other with a simulated
-board; the hardware is not built. The firmware update is described but not implemented on either side.
+board; the hardware is not built. The firmware update has been tried the same way, across the restart.
 
 ## Who does what
 
@@ -42,16 +42,18 @@ what is said, and it does not have to. One unit is connected at a time; a new on
 | `heard` | `calls` (up to 16) | The stations heard last, for the broadcast frame. |
 | `stop` | | Stop transmitting at once and stay off until the next `config` with `enabled`. |
 | `ack` | | Answer to every `status`. A unit that hears nothing for 45 seconds connects anew. |
-| `ota` | `version`, `url`, `size`, `sha256` | A firmware to fetch, see below. |
+| `ota` | `version`, `files` (each `path`, `size`, `sha256`) | A firmware to fetch, see below. |
+| `ota_data` | `path`, `offset`, `data` | A piece of a firmware file the unit asked for. |
 
 ## Unit to server
 
 | `t` | Fields | Meaning |
 |---|---|---|
 | `hello` | `id`, `board`, `firmware`, `reset` (reason of the last restart) | First message. |
-| `status` | `state` (`off`, `starting`, `ready`, `fault`), `fault`, `clock_synced`, `next`, `last_beacon`, `late_ms`, `fwd_w`, `rev_w`, `swr`, `temp_c`, `pa_level`, `queue`, `counts`, `airtime_hour`, `wifi_dbm`, `uptime` | Every 10 seconds and after every change of state. `fwd_w`, `rev_w` and `swr` are those of the last frame. |
+| `status` | `state` (`off`, `starting`, `ready`, `fault`, `updating`), `fault`, `clock_synced`, `next`, `last_beacon`, `late_ms`, `fwd_w`, `rev_w`, `swr`, `temp_c`, `pa_level`, `queue`, `counts`, `airtime_hour`, `wifi_dbm`, `uptime` | Every 10 seconds and after every change of state. `fwd_w`, `rev_w` and `swr` are those of the last frame. |
 | `frame` | `ts`, `kind`, `hex`, `airtime`, `fwd_w`, `swr` | After every frame sent: what went out and what the bridge measured meanwhile. |
-| `ota` | `state` (`fetching`, `checked`, `restarting`, `failed`), `detail` | Progress of a firmware update. |
+| `ota` | `state` (`fetching`, `checked`, `restarting`, `done`, `failed`), `detail` | Progress of a firmware update. |
+| `ota_get` | `path`, `offset` | Asks for a piece of a firmware file. |
 
 The names follow the server's own transmitter (`/api/lora`, `lora.py`), so the dashboard shows either one in the
 same section; power, SWR and temperature are added for the unit.
@@ -87,19 +89,24 @@ same section; power, SWR and temperature are added for the unit.
 
 ## Firmware over Wi-Fi
 
-Not implemented yet. The plan:
+The firmware is MicroPython, so an update replaces files: those of the folder `hambird`. `main.py` and
+`bootcheck.py`, which hold the way back, and `config.py` with the Wi-Fi password and the key are never sent
+and never replaced. MicroPython itself is renewed over USB only.
 
-Meant for the Pico 2 W, whose boot ROM knows two firmware slots (A/B) and takes a new one on trial.
+1. The dashboard's button "Send firmware to the unit" makes the server send `ota` with the version and, for
+   every file, path, size and SHA-256. The server offers the firmware installed next to it
+   (`/opt/hambird-server/unit-firmware`, or `HAMBIRD_UNIT_FIRMWARE`).
+2. The unit stops transmitting (`state: "updating"`) and asks for every file that differs from its own, piece
+   by piece: `{"t": "ota_get", "path", "offset"}` is answered with `{"t": "ota_data", "path", "offset", "data"}`,
+   up to 1024 bytes in base64. Like every message these travel sealed, so nobody else can feed the unit code.
+3. Each file is written next to the old one and its SHA-256 compared. One wrong checksum and nothing is changed.
+4. Only when all files are there does the unit note the update in `ota.json`, move the old files aside, put
+   the new ones in place and restart.
+5. The new firmware is on trial: when the server has answered its first `status`, it removes the old files
+   and reports `done`. If it does not get that far, by a fault at the start or because it cannot reach the
+   server, `main.py` puts the old files back at the fourth start.
 
-1. The server sends `ota` with the address of the image on the server itself, its size and its SHA-256. The
-   message is covered by the session's `mac` like every other.
-2. The unit stops transmitting, fetches the image into the slot not in use and compares the SHA-256.
-3. It restarts into the new slot on trial. Only when the new firmware has reached the server again and exchanged
-   a `status` does it confirm the slot. Without that the boot ROM returns to the old firmware at the next restart.
-4. The reset button and the USB socket stay the way back if both slots fail.
-
-On a Pico W of the first generation the same is possible with a small bootloader of its own, at the price of
-half the flash.
+The unit reports its progress with `ota` messages: `fetching`, `checked`, `restarting`, `done`, `failed`.
 
 ## Open points
 

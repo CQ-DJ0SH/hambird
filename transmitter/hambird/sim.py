@@ -76,5 +76,13 @@ class Board:
     def name(self):
         return "simulated board"
 
+    def restart(self):
+        self.restarted = True
+        if self.real_time:                    # on a desk: the program ends where a Pico would restart
+            print("restart", flush=True)
+            import os
+            os._exit(0)
+        raise SystemExit(0)
+
     def reset_cause(self):
         return "power on"

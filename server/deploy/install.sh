@@ -66,8 +66,14 @@ fi
 
 say "Server in /opt/hambird-server"
 install -d /opt/hambird-server
-rm -rf /opt/hambird-server/hambird_server /opt/hambird-server/static
+rm -rf /opt/hambird-server/hambird_server /opt/hambird-server/static /opt/hambird-server/unit-firmware
 cp -R "$SRC/hambird_server" "$SRC/static" /opt/hambird-server/
+# the firmware of a transmitter unit, which the dashboard can send to it
+if [ -d "$SRC/../transmitter/hambird" ]; then
+    install -d /opt/hambird-server/unit-firmware
+    cp -R "$SRC/../transmitter/hambird" /opt/hambird-server/unit-firmware/
+    rm -rf /opt/hambird-server/unit-firmware/hambird/__pycache__ /opt/hambird-server/unit-firmware/hambird/sim.py
+fi
 cp "$SRC/requirements.txt" "$SRC/requirements-audio.txt" /opt/hambird-server/
 find /opt/hambird-server/hambird_server -name __pycache__ -prune -exec rm -rf {} +
 [ -x /opt/hambird-server/.venv/bin/python ] || python3 -m venv /opt/hambird-server/.venv

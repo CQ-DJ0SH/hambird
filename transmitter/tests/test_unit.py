@@ -132,6 +132,117 @@ class Logic(unittest.TestCase):
         self.assertEqual(u.heard, ["DL1ABC", "DB0SP"])
 
 
+class Update(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp() + "/"
+        os.mkdir(self.root + "hambird")
+
+    def put(self, name, text):
+        with open(self.root + name, "w") as f:
+            f.write(text)
+
+    def get(self, name):
+        with open(self.root + name) as f:
+            return f.read()
+
+    def test_only_firmware_files_are_taken(self):
+        for good in ("hambird/unit.py", "hambird/sx126x.py"):
+            self.assertTrue(unit.ota_path_ok(good))
+        for bad in ("main.py", "config.py", "hambird/../config.py", "hambird/sub/x.py", "hambird/x.txt", "/hambird/x.py", "hambird/.py", 7):
+            self.assertFalse(unit.ota_path_ok(bad))
+        u = make()
+        u.linked = True
+        u.handle({"t": "ota", "version": "9", "files": [{"path": "config.py", "size": 5, "sha256": "0" * 64}]})
+        self.assertIsNone(u.ota)
+        self.assertEqual(u.out[-1]["state"], "failed")
+
+    def test_fetch_swap_and_confirm(self):
+        import asyncio
+        import base64
+        import hashlib
+        import bootcheck
+        new = "print('new firmware')\n" * 90                                   # more than one piece
+        u = unit.Unit(Board(real_time=False), "ws://x/ws", KEY, "t1", data_dir=self.root)
+        u.linked = True
+        self.put("hambird/unit.py", "old")
+        self.put("hambird/same.py", "same")
+        files = [{"path": "hambird/unit.py", "size": len(new), "sha256": hashlib.sha256(new.encode()).hexdigest()},
+                 {"path": "hambird/same.py", "size": 4, "sha256": hashlib.sha256(b"same").hexdigest()}]
+
+        async def server():                                                      # answers what the unit asks for
+            while True:
+                for m in [m for m in u.out if m["t"] == "ota_get"]:
+                    u.out.remove(m)
+                    piece = new.encode()[m["offset"]:m["offset"] + 1024]
+                    u.handle({"t": "ota_data", "path": m["path"], "offset": m["offset"], "data": base64.b64encode(piece).decode()})
+                await asyncio.sleep(0.01)
+
+        async def run():
+            task = asyncio.create_task(server())
+            unit.asyncio.sleep, real = (lambda s: real(min(s, 0.02))), asyncio.sleep
+            try:
+                await u._update({"version": "9", "files": files})
+            finally:
+                unit.asyncio.sleep = real
+                task.cancel()
+        with self.assertRaises(SystemExit):                                      # where a Pico restarts
+            asyncio.run(run())
+        self.assertEqual((self.get("hambird/unit.py"), self.get("hambird/unit.py.old")), (new, "old"))
+        self.assertFalse(os.path.exists(self.root + "hambird/same.py.old"))      # unchanged files are left alone
+        self.assertEqual(json.loads(self.get("ota.json"))["files"], ["hambird/unit.py"])
+        self.assertEqual(bootcheck.check(self.root), "firmware on trial")
+        u.out.clear()
+        u.handle({"t": "ack"})                                                   # the server answered the new firmware
+        self.assertFalse(os.path.exists(self.root + "ota.json") or os.path.exists(self.root + "hambird/unit.py.old"))
+        self.assertEqual(u.out[-1]["state"], "done")
+        self.assertEqual(bootcheck.check(self.root), "")
+
+    def test_wrong_checksum_changes_nothing(self):
+        import asyncio
+        import base64
+        u = unit.Unit(Board(real_time=False), "ws://x/ws", KEY, "t1", data_dir=self.root)
+        u.linked = True
+        self.put("hambird/unit.py", "old")
+
+        async def run():
+            real = asyncio.sleep
+            unit.asyncio.sleep = lambda s: real(0)
+
+            async def server():
+                while True:
+                    for m in [m for m in u.out if m["t"] == "ota_get"]:
+                        u.out.remove(m)
+                        u.handle({"t": "ota_data", "path": m["path"], "offset": 0, "data": base64.b64encode(b"evil").decode()})
+                    await real(0.01)
+            task = asyncio.create_task(server())
+            try:
+                await u._update({"version": "9", "files": [{"path": "hambird/unit.py", "size": 4, "sha256": "0" * 64}]})
+            finally:
+                unit.asyncio.sleep = real
+                task.cancel()
+        with self.assertRaises(OSError):
+            asyncio.run(run())
+        self.assertEqual(self.get("hambird/unit.py"), "old")
+        self.assertEqual(os.listdir(self.root + "hambird"), ["unit.py"])
+        self.assertFalse(os.path.exists(self.root + "ota.json"))
+
+    def test_way_back_after_three_starts(self):
+        import bootcheck
+        self.put("hambird/unit.py", "broken")
+        self.put("hambird/unit.py.old", "good")
+        self.put("hambird/added.py", "new file")
+        self.put("hambird/link.py", "untouched")                                 # the update stopped before swapping this one
+        self.put("hambird/link.py.new", "half")
+        self.put("ota.json", json.dumps({"version": "9", "files": ["hambird/unit.py", "hambird/added.py", "hambird/link.py", "config.py"], "tries": 0}))
+        self.put("config.py", "secret")
+        for _ in range(3):
+            self.assertEqual(bootcheck.check(self.root), "firmware on trial")
+        self.assertEqual(bootcheck.check(self.root), "firmware rolled back")
+        self.assertEqual(sorted(os.listdir(self.root + "hambird")), ["link.py", "unit.py"])
+        self.assertEqual((self.get("hambird/unit.py"), self.get("hambird/link.py"), self.get("config.py")), ("good", "untouched", "secret"))
+        self.assertEqual(bootcheck.check(self.root), "")
+
+
 class Chip(unittest.TestCase):
     def test_set_up(self):
         sent = []

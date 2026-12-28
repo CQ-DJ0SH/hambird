@@ -454,6 +454,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
         <label>Address for the unit</label><output id="lo-address"></output>
         <label>Key</label><div class="row"><span id="lo-keystate"></span><button type="button" class="plain" id="lo-newkey">Create new key</button></div>
         <output id="lo-key" hidden></output>
+        <label>Firmware</label><div class="row"><span id="lo-fwstate"></span><button type="button" class="plain" id="lo-fwsend">Send firmware to the unit</button></div>
         <label for="lo-pa_level">Power amplifier level (0 to 4095)</label><input id="lo-pa_level" type="number" min="0" max="4095" step="1">
         <label for="lo-swr_limit">Switch off above SWR</label><input id="lo-swr_limit" type="number" min="1.2" max="10" step="0.1">
         <label for="lo-temp_limit">Pause above heat sink temperature (°C)</label><input id="lo-temp_limit" type="number" min="30" max="100" step="1">
@@ -584,6 +585,10 @@ const DE = {
   "Not a valid call sign (A–Z, 0–9, at most 9 characters).": "Kein gültiges Rufzeichen (A–Z, 0–9, höchstens 9 Zeichen).",
   // CSS transmitter: the section on the dashboard
   "CSS transmitter": "CSS-Sender",
+  "Send firmware to the unit": "Firmware an die Einheit senden", "unit {0}": "Einheit {0}", "no unit connected": "keine Einheit verbunden", "on this server {0}": "auf diesem Server {0}", "none on this server": "keine auf diesem Server",
+  "fetching the files": "holt die Dateien", "files checked": "Dateien geprüft", "restarting": "startet neu", "update done": "Update fertig", "update failed": "Update fehlgeschlagen", "updating": "Update", "updating the firmware": "aktualisiert die Firmware",
+  "Send the firmware to the unit? It stops transmitting, fetches the files, and restarts.": "Firmware an die Einheit senden? Sie hört auf zu senden, holt die Dateien und startet neu.",
+  "Firmware {0} offered to the unit.": "Firmware {0} der Einheit angeboten.", "No transmitter unit is connected.": "Keine Sendeeinheit verbunden.", "There is no firmware for the unit on this server.": "Auf diesem Server liegt keine Firmware für die Einheit.",
   "Radio module": "Funkmodul", "Radio chip on this machine (SPI)": "Funkchip an diesem Rechner (SPI)", "Transmitter unit over Wi-Fi (remote API)": "Sendeeinheit über WLAN (Remote-API)",
   "A transmitter unit of its own (Pico W with radio chip and power amplifier) keeps the minute and sends the frames itself. It connects to this server, gets settings, calls and the list of stations heard, and reports power, SWR and temperature.": "Eine eigenständige Sendeeinheit (Pico W mit Funkchip und Endstufe) hält den Minutentakt und sendet die Frames selbst. Sie verbindet sich mit diesem Server, bekommt Einstellungen, Rufe und die Gehört-Liste und meldet Leistung, SWR und Temperatur.",
   "Address for the unit": "Adresse für die Einheit", "Key": "Schlüssel", "Create new key": "Neuen Schlüssel erzeugen", "set": "gesetzt", "none yet": "noch keiner",
@@ -1265,7 +1270,7 @@ function loraPanel(l, now) {
   pill("#p-lora", !ready ? (l.state === "error" ? "bad" : "warn") : c.transmit && c.beacon ? "ok" : "warn",
        t(l.state === "error" ? "CSS: error" : waiting ? "CSS: no unit" : !ready ? "CSS starting" : c.transmit && c.beacon ? "CSS on air" : "CSS listening only"));
   $("#p-lora").title = l.error || mhzText(c.frequency);
-  $("#lora-state").textContent = !on ? t("off") : l.state === "error" ? t("error") : waiting ? t("no unit") : !ready ? t("starting") : mhzText(c.frequency);
+  $("#lora-state").textContent = !on ? t("off") : l.state === "error" ? t("error") : waiting ? t("no unit") : l.state === "updating" ? t("updating") : !ready ? t("starting") : mhzText(c.frequency);
   $("#lora-off").hidden = on; $("#lora-on").hidden = !on;
   const warn = $("#lora-warn"), notes = [];
   if (on && l.state === "error" && !remote) notes.push(tf("Radio chip does not respond: {0}. Retrying every 15 seconds.", l.error));
@@ -1281,13 +1286,17 @@ function loraPanel(l, now) {
   const formKey = JSON.stringify(c);
   if (formKey !== loraKey && !$("#lora-form").contains(document.activeElement)) { loraKey = formKey; loraFill(c); }
   $("#lo-keystate").textContent = t(l.key_set ? "set" : "none yet");
+  const fw = l.firmware || {}, un = l.unit, ota = un && un.ota;
+  $("#lo-fwstate").textContent = [un ? tf("unit {0}", un.firmware || "?") : t("no unit connected"), fw.version ? tf("on this server {0}", fw.version) : t("none on this server"),
+    ota ? t(OTA_STATE[ota.state] || ota.state) + (ota.state === "failed" && ota.detail ? ": " + ota.detail : "") : ""].filter(Boolean).join(" · ");
+  $("#lo-fwsend").disabled = !un || !fw.version || l.state === "updating";
   if (!on) return;
   const listen = c.listen && !remote, w = x => x === null || x === undefined ? "–" : num(x >= 10 ? x.toFixed(0) : x.toFixed(1)) + " W";
   $("#lora").classList.toggle("nolisten", !listen); $("#lora-counts-title").textContent = t(remote ? "Counters and transmitter unit" : listen ? "Counters and reception" : "Counters");
   const mw = Math.pow(10, c.power / 10), a = l.airtimes, left = l.next - now;
   facts($("#lora-radio"), [
     remote ? [t("Transmitter unit"), u ? [u.id, u.board, u.firmware && tf("firmware {0}", u.firmware)].filter(Boolean).join(" · ") || "–" : t("not connected"), u ? "" : "bad"] : [t("Radio chip"), l.chip || "–"],
-    [t("State"), ready ? (remote ? t("ready") : t(CHIP_MODE[l.mode]) || l.mode || "–") : t(l.state === "error" ? "error" : waiting ? "waiting for the unit" : "starting"), l.state === "error" ? "bad" : ""],
+    [t("State"), ready ? (remote ? t("ready") : t(CHIP_MODE[l.mode]) || l.mode || "–") : t(l.state === "error" ? "error" : waiting ? "waiting for the unit" : l.state === "updating" ? "updating the firmware" : "starting"), l.state === "error" ? "bad" : ""],
     [t("Frequency"), mhzText(c.frequency)],
     ["Modulation", "CSS · SF" + c.sf + " · " + num(c.bw / 1000) + " kHz · CR 4/" + c.cr],
     [t("Preamble"), tf("{0} symbols · {1} ms per symbol", c.preamble, num(a.symbol_ms))],
@@ -1326,6 +1335,16 @@ function loraPanel(l, now) {
 }
 const LO_CHECKS = ["enabled", "transmit", "beacon", "listen", "dio2_rf"], LO_NUMBERS = ["power", "sf", "bw", "cr", "preamble", "sender", "slot", "spi_bus", "spi_device", "cs", "reset", "busy", "txen", "rxen", "tcxo", "pa_level", "swr_limit", "temp_limit", "lost_contact_s"];
 const UNIT_FAULT = {swr: "SWR above the limit", temperature: "heat sink too hot", radio: "radio chip does not respond", clock: "clock not set", contact: "contact to the server was lost"};
+const OTA_STATE = {fetching: "fetching the files", checked: "files checked", restarting: "restarting", done: "update done", failed: "update failed"};
+$("#lo-fwsend").onclick = async () => {
+  const note = $("#lorase-note"); note.className = "";
+  if (!confirm(t("Send the firmware to the unit? It stops transmitting, fetches the files, and restarts."))) return;
+  try {
+    const r = await fetch("/api/lora/firmware", {method: "POST"}), d = await r.json().catch(() => ({}));
+    note.className = r.ok ? "" : "bad";
+    note.textContent = r.ok ? tf("Firmware {0} offered to the unit.", d.version) : r.status === 409 ? t("No transmitter unit is connected.") : r.status === 404 ? t("There is no firmware for the unit on this server.") : tf("Failed ({0})", r.status);
+  } catch (err) { note.className = "bad"; note.textContent = t("Server cannot be reached"); }
+};
 const loraMode = () => { $("#lora-form").classList.toggle("remote-mode", $("#lo-module").value === "remote"); $("#lo-address").textContent = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/transmitter"; };
 $("#lo-module").onchange = loraMode;
 $("#lo-newkey").onclick = async () => {

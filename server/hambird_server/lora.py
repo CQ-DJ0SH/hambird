@@ -224,7 +224,7 @@ class Lora:
             return
         r = remote.status(msg)
         self.unit.update(r, reported=time.time())
-        if self.settings["enabled"]:
+        if self.settings["enabled"] or r["state"] == "updating":
             self.status.update(state="error" if r["state"] == "fault" else r["state"], error=r["fault"], next=r["next"],
                                last_beacon=r["last_beacon"], late_ms=r["late_ms"], counts={**self.status["counts"], **r["counts"]})
 
@@ -238,6 +238,10 @@ class Lora:
         for key in ("fwd_w", "swr"):
             if measured[key] is not None:
                 self.unit[key] = measured[key]
+
+    def unit_ota(self, msg: dict) -> None:
+        if self.unit:
+            self.unit["ota"] = {**remote.ota(msg), "at": time.time()}
 
     def unit_gone(self) -> None:
         self.unit = None

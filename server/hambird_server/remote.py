@@ -11,6 +11,7 @@ fraction); here they become seconds.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import json
@@ -22,7 +23,11 @@ BODY_MAX = 4096
 # What of the settings the unit is told, and under which name
 CONFIG = ("enabled", "frequency", "sf", "bw", "cr", "preamble", "net_id", "sender", "slot", "beacon", "call_repeats",
           "broadcast_min", "duty_limit", "pa_level", "swr_limit", "temp_limit", "lost_contact_s")
-STATES = ("off", "starting", "ready", "fault")
+STATES = ("off", "starting", "ready", "fault", "updating")
+FIRMWARE_RE = re.compile(r"^hambird/[a-z0-9_]+\.py$")       # what of the firmware goes to a unit over the link
+FIRMWARE_SKIP = ("hambird/sim.py",)
+CHUNK = 1024
+OTA_STATES = ("fetching", "checked", "restarting", "done", "failed")
 KINDS = ("beacon", "call", "broadcast")
 
 
@@ -113,3 +118,42 @@ def frame(msg: dict) -> tuple[float, str, bytes, dict] | None:
     except ValueError:
         return None
     return ts / 1000, kind, data, {"fwd_w": number(msg.get("fwd_w"), 0, 1000), "swr": number(msg.get("swr"), 1, 99)}
+
+
+def firmware(folder) -> dict | None:
+    """The firmware in `folder` as a unit is told of it: its version (VERSION in hambird/unit.py) and every file
+    with size and SHA-256. None if there is none. Only the folder hambird goes over the link: main.py with the
+    way back to the old firmware, and config.py with the Wi-Fi password and the key, stay as they are on the unit."""
+    try:
+        files = sorted(p for p in (folder / "hambird").iterdir() if p.is_file())
+        version = re.search(r'^VERSION = "([0-9A-Za-z.+-]{1,24})"', (folder / "hambird" / "unit.py").read_text(), re.M)
+    except OSError:
+        return None
+    out = []
+    for p in files:
+        path = "hambird/" + p.name
+        if FIRMWARE_RE.match(path) and path not in FIRMWARE_SKIP:
+            data = p.read_bytes()
+            if data:
+                out.append({"path": path, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+    return {"version": version.group(1), "files": out} if version and out else None
+
+
+def firmware_chunk(folder, msg: dict) -> dict | None:
+    """The piece of a firmware file a unit asks for with ota_get; None if it asks for anything else."""
+    path, offset = msg.get("path"), msg.get("offset")
+    if not isinstance(path, str) or not FIRMWARE_RE.match(path) or path in FIRMWARE_SKIP:
+        return None
+    if isinstance(offset, bool) or not isinstance(offset, int) or not 0 <= offset < 1 << 20:
+        return None
+    try:
+        with open(folder / path, "rb") as f:
+            f.seek(offset)
+            data = f.read(CHUNK)
+    except OSError:
+        return None
+    return {"t": "ota_data", "path": path, "offset": offset, "data": base64.b64encode(data).decode()}
+
+
+def ota(msg: dict) -> dict:
+    return {"state": msg.get("state") if msg.get("state") in OTA_STATES else "failed", "detail": text(msg.get("detail"), 60)}

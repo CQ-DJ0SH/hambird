@@ -4,13 +4,16 @@ hardware goes through `board` (board.py on the Pico, sim.py on a desk). Runs und
 
 Times are whole milliseconds since 1970: MicroPython's floats are too short for them."""
 import asyncio
+import binascii
+import hashlib
 import json
+import os
 import time
 
 from . import protocol
 from .link import Seal, WebSocket
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 DEFAULTS = {"enabled": False, "frequency": 434900000, "sf": 9, "bw": 125000, "cr": 5, "preamble": 8, "net_id": 0x2B,
             "sender": 1, "slot": 0, "beacon": True, "call_repeats": 3, "broadcast_min": 10, "duty_limit": 10,
             "drive_dbm": 17, "pa_level": 0, "swr_limit": 2.5, "temp_limit": 70, "lost_contact_s": 300}
@@ -26,6 +29,39 @@ STATUS_MS = 10000
 SILENT_MS = 45000                 # nothing from the server for this long: connect anew
 SWR_MIN_W = 0.5                   # below this forward power the bridge says nothing about the antenna
 SETTINGS_FILE = "settings.json"
+OTA_FILE = "ota.json"             # written before new files are put in place, removed when they have proved themselves
+OTA_FILES_MAX, OTA_SIZE_MAX = 16, 65536
+OTA_WAIT_S = 20                   # for one piece of a file
+
+
+def ota_path_ok(path):
+    """Only files of the folder hambird are replaced: not main.py, which holds the way back, and not config.py."""
+    if not isinstance(path, str) or not path.startswith("hambird/") or not path.endswith(".py") or len(path) > 40:
+        return False
+    name = path[8:-3]
+    return len(name) > 0 and all("a" <= c <= "z" or "0" <= c <= "9" or c == "_" for c in name)
+
+
+def exists(path):
+    try:
+        os.stat(path)
+        return True
+    except OSError:
+        return False
+
+
+def file_sha(path):
+    try:
+        h = hashlib.sha256()
+        with open(path, "rb") as f:
+            while True:
+                data = f.read(1024)
+                if not data:
+                    break
+                h.update(data)
+        return hexlify(h.digest())
+    except OSError:
+        return ""
 
 
 def check(values, base=None):
@@ -95,9 +131,11 @@ def hexlify(data):
 
 
 class Unit:
-    def __init__(self, board, url, key, unit_id, ntp="pool.ntp.org", data_dir=""):
+    def __init__(self, board, url, key, unit_id, ntp="pool.ntp.org", data_dir="", boot_note=""):
         self.board, self.url, self.key, self.id, self.ntp = board, url, key, unit_id, ntp
+        self.root, self.boot_note = data_dir, boot_note
         self.file = data_dir + SETTINGS_FILE
+        self.ota = self.chunk = None          # the firmware being fetched, and the piece that came last
         self.s = dict(DEFAULTS)
         self.stopped = False                  # the server said stop: off until its next config
         self.queue, self.heard, self.out = [], [], []
@@ -146,10 +184,26 @@ class Unit:
         elif kind == "stop":
             self.stopped = True
             del self.queue[:]
+        elif kind == "ack":
+            self.confirm()
+            return
+        elif kind == "ota_data":
+            self.chunk = msg
+            return
+        elif kind == "ota":
+            files = msg.get("files")
+            if self.ota is None and isinstance(files, list) and 0 < len(files) <= OTA_FILES_MAX and all(
+                    [isinstance(f, dict) and ota_path_ok(f.get("path")) and isinstance(f.get("size"), int)
+                     and 0 < f["size"] <= OTA_SIZE_MAX and isinstance(f.get("sha256"), str) and len(f["sha256"]) == 64 for f in files]):
+                self.ota = {"version": str(msg.get("version"))[:24], "files": files}
+            else:
+                self.say({"t": "ota", "state": "failed", "detail": "not accepted"})
         self.status_due = True
 
     # -- what the unit says
     def state(self):
+        if self.ota:
+            return "updating"
         if self.fault:
             return "fault"
         if not self.s["enabled"] or self.stopped:
@@ -200,7 +254,7 @@ class Unit:
             self.fault = ""
         if was != self.fault:
             self.status_due = True
-        return not self.fault and s["enabled"] and not self.stopped
+        return not self.fault and s["enabled"] and not self.stopped and not self.ota
 
     # -- one frame
     def send_frame(self, kind, frame):
@@ -318,7 +372,8 @@ class Unit:
                 if hello.get("t") != "challenge":
                     raise OSError("no challenge")
                 seal = Seal(self.key, str(hello["nonce"]))
-                await ws.send(seal.write({"t": "hello", "id": self.id, "board": b.name(), "firmware": VERSION, "reset": b.reset_cause()}))
+                await ws.send(seal.write({"t": "hello", "id": self.id, "board": b.name(), "firmware": VERSION,
+                                          "reset": self.boot_note or b.reset_cause()}))
                 del self.out[:]
                 self.linked, self.status_due = True, True
                 talk = asyncio.create_task(self._talk(ws, seal))
@@ -341,6 +396,93 @@ class Unit:
                     await ws.close()
             await asyncio.sleep(10)
 
+    # -- firmware over the link
+    def confirm(self):
+        """The server answered: a firmware on trial has proved itself. Its predecessor is removed."""
+        if not exists(self.root + OTA_FILE):
+            return
+        try:
+            with open(self.root + OTA_FILE) as f:
+                files = json.loads(f.read()).get("files", [])
+            for path in files:
+                if ota_path_ok(path) and exists(self.root + path + ".old"):
+                    os.remove(self.root + path + ".old")
+            os.remove(self.root + OTA_FILE)
+            self.say({"t": "ota", "state": "done", "detail": VERSION})
+        except (OSError, ValueError) as e:
+            print("confirm:", e)
+
+    async def _fetch(self, f):
+        """Fetches one file piece by piece into <path>.new and compares its SHA-256."""
+        path, h, offset = f["path"], hashlib.sha256(), 0
+        with open(self.root + path + ".new", "wb") as out:
+            while offset < f["size"]:
+                self.chunk = None
+                if not self.linked:
+                    raise OSError("the server is gone")
+                self.say({"t": "ota_get", "path": path, "offset": offset})
+                for _ in range(OTA_WAIT_S * 20):
+                    c = self.chunk
+                    if c and c.get("path") == path and c.get("offset") == offset:
+                        break
+                    await asyncio.sleep(0.05)
+                else:
+                    raise OSError("no data for " + path)
+                data = binascii.a2b_base64(c.get("data") or "")
+                if not data or offset + len(data) > f["size"]:
+                    raise OSError("bad data for " + path)
+                out.write(data)
+                h.update(data)
+                offset += len(data)
+        if hexlify(h.digest()) != f["sha256"]:
+            raise OSError("checksum of " + path)
+
+    async def _update(self, ota):
+        root = self.root
+        await asyncio.sleep(4)                # a frame that is going out ends first
+        self.say({"t": "ota", "state": "fetching", "detail": ota["version"]})
+        try:
+            os.mkdir(root + "hambird")
+        except OSError:
+            pass
+        changed = [f for f in ota["files"] if file_sha(root + f["path"]) != f["sha256"]]
+        try:
+            for f in changed:
+                await self._fetch(f)
+        except Exception:
+            for f in changed:
+                if exists(root + f["path"] + ".new"):
+                    os.remove(root + f["path"] + ".new")
+            raise
+        if not changed:
+            self.say({"t": "ota", "state": "done", "detail": "already " + ota["version"]})
+            return
+        self.say({"t": "ota", "state": "checked", "detail": "%d files" % len(changed)})
+        paths = [f["path"] for f in changed]
+        with open(root + OTA_FILE, "w") as out:              # from here on main.py knows the way back
+            out.write(json.dumps({"version": ota["version"], "files": paths, "tries": 0}))
+        for path in paths:
+            if exists(root + path + ".old"):
+                os.remove(root + path + ".old")
+            if exists(root + path):
+                os.rename(root + path, root + path + ".old")
+            os.rename(root + path + ".new", root + path)
+        self.say({"t": "ota", "state": "restarting", "detail": ota["version"]})
+        await asyncio.sleep(2)                # the report goes out first
+        self.board.restart()
+
+    async def updates(self):
+        while True:
+            if self.ota:
+                try:
+                    await self._update(self.ota)
+                except Exception as e:
+                    print("update:", e)
+                    self.say({"t": "ota", "state": "failed", "detail": str(e)[:60]})
+                self.ota = None
+                self.status_due = True
+            await asyncio.sleep(0.5)
+
     async def watch(self):
         """Clock, LEDs and the watchdog."""
         b, synced_at, blink = self.board, None, 0
@@ -360,4 +502,4 @@ class Unit:
             await asyncio.sleep(0.5)
 
     async def run(self):
-        await asyncio.gather(self.slots(), self.link(), self.watch())
+        await asyncio.gather(self.slots(), self.link(), self.watch(), self.updates())

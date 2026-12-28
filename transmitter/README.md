@@ -21,13 +21,18 @@ keyed a transmitter.** The hardware is a draft that has not been built either. E
 - Four LEDs: error, sync, TX, beacon. A watchdog restarts a firmware that hangs.
 - Keeps the server's settings in its flash and goes on with them after a restart.
 
-Not in this version: firmware update over Wi-Fi, listening between frames.
+- Takes a new firmware over Wi-Fi when the dashboard sends it: the files of the folder `hambird` are fetched
+  over the sealed link, checked by SHA-256 and put in place; a firmware that does not reach the server again
+  is replaced by the one before it at the fourth start.
+
+Not in this version: listening between frames. MicroPython itself is renewed over USB.
 
 ## Files
 
 | File | |
 |---|---|
-| `main.py` | Start: reads `config.py`, runs the unit. |
+| `main.py`, `bootcheck.py` | Start, and the way back from a firmware that does not work. Never replaced over Wi-Fi. |
+| `hambird/start.py` | Reads `config.py` and runs the unit. |
 | `config.example.py` | Wi-Fi, server address, key. Copy to `config.py`. |
 | `hambird/unit.py` | The logic: slots, frames, guards, the talk with the server. No hardware in it. |
 | `hambird/board.py` | The hardware: pins, radio bus, D/A converter, detectors, NTC, LEDs, Wi-Fi, time. |
@@ -43,7 +48,7 @@ Not in this version: firmware update over Wi-Fi, listening between frames.
    key". The key is shown once.
 3. Copy `config.example.py` to `config.py` and fill in Wi-Fi, the server's address as the dashboard shows it,
    and the key. `config.py` holds a password and the key: it stays on the unit and out of any repository.
-4. Copy `main.py`, `config.py` and the folder `hambird` (without `sim.py`) to the board, for example with
+4. Copy `main.py`, `bootcheck.py`, `config.py` and the folder `hambird` (without `sim.py`) to the board, for example with
    `mpremote cp -r`.
 5. Leave the power amplifier level at 0 in the dashboard until the unit is on a dummy load and the detectors
    are calibrated (`CAL_FWD_DB`, `CAL_REV_DB`: the attenuation from the socket to each detector).
