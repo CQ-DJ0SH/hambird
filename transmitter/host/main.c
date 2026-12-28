@@ -21,7 +21,9 @@ static int setup_page(int port) {
     setsockopt(waiting, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof yes);
     if (waiting < 0 || bind(waiting, (struct sockaddr *)&at, sizeof at) || listen(waiting, 4)) return perror("listen"), 1;
     setvbuf(stdout, NULL, _IOLBF, 0);
-    printf("set-up page at http://127.0.0.1:%d/\n", port);
+    char home[40];
+    snprintf(home, sizeof home, "127.0.0.1:%d", port);
+    printf("set-up page at http://%s/\n", home);
     for (bool key_set = false;;) {
         int c = accept(waiting, NULL, NULL), n = 0, full = 0, len = 0;
         hb_setup got;
@@ -31,7 +33,7 @@ static int setup_page(int port) {
             if (r <= 0) break;
             n += (int)r;
         }
-        if (full > 0 && hb_setup_answer(req, full, "HamBird-Unit-SIM0", key_set, &got, resp, sizeof resp, &len)) {
+        if (full > 0 && hb_setup_answer(req, full, "HamBird-Unit-SIM0", home, key_set, &got, resp, sizeof resp, &len)) {
             printf("would keep: ssid \"%s\", password %s, key %s\n", got.ssid, got.password[0] ? "given" : "none", got.key[0] ? "given" : "as it is");
             key_set = true;
         }

@@ -80,15 +80,42 @@ static const char STYLE[] =
     "@media(prefers-color-scheme:dark){body{background:#1d1f23;color:#e9e7e2}input{background:#2a2d33;color:inherit;border-color:#555a63}"
     "small,.n{color:#a4a8b0}.e{background:#4a2018}}</style></head><body><main>";
 
+/* The value of the request's Host line, without spaces; empty if there is none. */
+static void host_of(const char *req, int n, char *out, int max) {
+    static const char name[] = "\nhost:";
+    out[0] = 0;
+    for (int i = 0; i + (int)sizeof name < n; i++) {
+        size_t k = 0;
+        if (req[i] == '\r' && req[i + 1] == '\n' && req[i + 2] == '\r') return;       /* the headers end here */
+        while (k < sizeof name - 1 && (req[i + (int)k] | (req[i + (int)k] >= 'A' && req[i + (int)k] <= 'Z' ? 32 : 0)) == name[k]) k++;
+        if (k < sizeof name - 1) continue;
+        int o = 0;
+        for (i += (int)k; i < n && req[i] == ' '; i++) {
+        }
+        for (; i < n && req[i] > ' ' && o < max - 1; i++) out[o++] = req[i];
+        out[o] = 0;
+        return;
+    }
+}
+
 /* Answers a complete request. Returns true if the form was filled in properly: `out` then holds what to keep
- * (an empty key: keep the one there is), and the answer says that the unit restarts. */
-bool hb_setup_answer(const char *req, int n, const char *name, bool key_set, hb_setup *out, char *resp, int max, int *resp_len) {
+ * (an empty key: keep the one there is), and the answer says that the unit restarts. `home` is the unit's own
+ * address in the hotspot: a request for any other host is sent there. A phone that has just joined asks for a
+ * page of its maker to see whether it is online; sent to this page instead, it opens it by itself. */
+bool hb_setup_answer(const char *req, int n, const char *name, const char *home, bool key_set, hb_setup *out, char *resp, int max, int *resp_len) {
     static char page[HB_SETUP_PAGE];
     char ssid[200] = "";
     const char *error = NULL, *body = NULL;
     bool saved = false;
     int o = 0;
+    char host[80];
     memset(out, 0, sizeof *out);
+    host_of(req, n, host, sizeof host);
+    if (host[0] && strcmp(host, home)) {
+        *resp_len = snprintf(resp, (size_t)max, "HTTP/1.1 302 Found\r\nLocation: http://%s/\r\nCache-Control: no-store\r\n"
+                                                "Connection: close\r\nContent-Length: 0\r\n\r\n", home);
+        return false;
+    }
     if (n > 5 && !memcmp(req, "POST ", 5)) {
         for (int i = 0; i + 3 < n; i++)
             if (!memcmp(req + i, "\r\n\r\n", 4)) {
@@ -152,4 +179,28 @@ void hb_setup_password(const uint8_t *serial, int n, char out[11]) {
     hb_sha256_final(&c, sum);
     for (int i = 0; i < 10; i++) out[i] = letters[sum[i] % (sizeof letters - 1)];
     out[10] = 0;
+}
+
+/* The answer to a question for a name's address: whatever the name, it is `ip`. Questions for anything else
+ * than an IPv4 address get an empty answer. Returns the answer's length, 0 if the query is none. */
+int hb_setup_dns(const uint8_t *query, int n, const uint8_t ip[4], uint8_t *out, int max) {
+    int i = 12;
+    if (n < 17 || (query[2] & 0xF8) || query[4] != 0 || query[5] != 1) return 0;        /* a standard query with one question */
+    while (i < n && query[i]) {
+        if (query[i] & 0xC0) return 0;
+        i += 1 + query[i];
+    }
+    i += 5;                                                /* the root label, type and class */
+    if (i > n || i + 16 > max) return 0;
+    bool address = query[i - 4] == 0 && query[i - 3] == 1 && query[i - 2] == 0 && query[i - 1] == 1;
+    memcpy(out, query, (size_t)i);
+    out[2] = (uint8_t)(0x84 | (query[2] & 1));             /* an answer, authoritative, recursion as asked */
+    out[3] = 0;
+    out[6] = 0, out[7] = address ? 1 : 0;
+    memset(out + 8, 0, 4);
+    if (!address) return i;
+    static const uint8_t head[] = {0xC0, 0x0C, 0, 1, 0, 1, 0, 0, 0, 30, 0, 4};       /* the name asked, A, IN, 30 s, four bytes */
+    memcpy(out + i, head, sizeof head);
+    memcpy(out + i + sizeof head, ip, 4);
+    return i + (int)sizeof head + 4;
 }

@@ -55,8 +55,8 @@ A unit needs three things of its own: the Wi-Fi's name, its password, and the ke
 (Settings, tab "CSS transmitter"). There are two ways to give them.
 
 **Its own hotspot.** A unit without settings opens a Wi-Fi of its own, `HamBird-Unit-` and four characters, and
-the beacon LED blinks slowly. Join it with a phone, open `http://192.168.4.1/`, fill in the three fields and
-save: the unit restarts and joins the Wi-Fi named. The hotspot has a password of ten characters, made from the
+the beacon LED blinks slowly. Join it with a phone: the page for the settings opens by itself, as the sign-in page of a public Wi-Fi does
+(if not, open `http://192.168.4.1/`). Fill in the three fields and save: the unit restarts and joins the Wi-Fi named. The hotspot has a password of ten characters, made from the
 board's serial number; `show` on the console prints it, so it can go onto a label before a unit is handed on.
 A unit that has settings opens the hotspot only when the set-up button (SW2, at GP6) is held while it starts,
 and goes back to work after ten minutes if nobody saves. The amplifier stays off while the hotspot is up, and
@@ -75,7 +75,8 @@ or the name `hambird-unit`, is entered in the dashboard. `port` (8461 unless set
 the link.
 
 The page and the reading of its form are tested on a desk (`build/hambird-unit-host setup 8080` shows the page
-at `http://127.0.0.1:8080/`); the hotspot itself and its hand-out of addresses have not run on a board.
+at `http://127.0.0.1:8080/`); the hotspot itself, its hand-out of addresses and whether a phone opens the page by
+itself have not been tried on a board.
 
 ## Firmware update
 

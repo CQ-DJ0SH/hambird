@@ -139,7 +139,8 @@ void hal_ota_clear(void);
 #define HB_SETUP_RESPONSE (HB_SETUP_PAGE + 200)
 typedef struct { char ssid[33], password[64], key[65]; } hb_setup;
 int hb_setup_complete(const char *req, int n);
-bool hb_setup_answer(const char *req, int n, const char *name, bool key_set, hb_setup *out, char *resp, int max, int *resp_len);
+bool hb_setup_answer(const char *req, int n, const char *name, const char *home, bool key_set, hb_setup *out, char *resp, int max, int *resp_len);
+int hb_setup_dns(const uint8_t *query, int n, const uint8_t ip[4], uint8_t *out, int max);    /* every name is this unit */
 void hb_setup_password(const uint8_t *serial, int n, char out[11]);
 
 #endif

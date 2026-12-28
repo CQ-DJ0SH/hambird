@@ -336,7 +336,7 @@ static void test_setup(void) {
     char pass[11], other[11];
     const char *get = "GET / HTTP/1.1\r\nHost: 192.168.4.1\r\n\r\n";
     CHECK(hb_setup_complete(get, (int)strlen(get)) == (int)strlen(get) && hb_setup_complete(get, 10) == 0);
-    CHECK(!hb_setup_answer(get, (int)strlen(get), "HamBird-Unit-A1B2", false, &got, resp, sizeof resp, &n) && n > 500);
+    CHECK(!hb_setup_answer(get, (int)strlen(get), "HamBird-Unit-A1B2", "192.168.4.1", false, &got, resp, sizeof resp, &n) && n > 500);
     CHECK(strstr(resp, "HamBird-Unit-A1B2") && strstr(resp, "name=\"k\"") && strstr(resp, "Content-Length: "));
     CHECK(atoi(strstr(resp, "Content-Length: ") + 16) == n - (int)(strstr(resp, "\r\n\r\n") + 4 - resp));
 
@@ -345,21 +345,43 @@ static void test_setup(void) {
 #define POST(body) snprintf(post, sizeof post, "POST /save HTTP/1.1\r\nContent-Type: application/x-www-form-urlencoded\r\ncontent-length: %d\r\n\r\n%s", (int)strlen(body), body)
     POST("s=Mein+Netz%20%26+mehr&p=geheim%2B123&k=" KEY);
     CHECK(hb_setup_complete(post, (int)strlen(post)) == (int)strlen(post) && hb_setup_complete(post, (int)strlen(post) - 1) == 0);
-    CHECK(hb_setup_answer(post, (int)strlen(post), "u", false, &got, resp, sizeof resp, &n));
+    CHECK(hb_setup_answer(post, (int)strlen(post), "u", "192.168.4.1", false, &got, resp, sizeof resp, &n));
     CHECK(!strcmp(got.ssid, "Mein Netz & mehr") && !strcmp(got.password, "geheim+123") && !strcmp(got.key, KEY));
     CHECK(strstr(resp, "Mein Netz &amp; mehr") && !strstr(resp, "geheim") && !strstr(resp, KEY));        /* nothing secret comes back */
 
     POST("s=Netz&p=kurz&k=" KEY);                          /* a password too short */
-    CHECK(!hb_setup_answer(post, (int)strlen(post), "u", false, &got, resp, sizeof resp, &n) && strstr(resp, "class=\"e\"") && strstr(resp, "value=\"Netz\""));
+    CHECK(!hb_setup_answer(post, (int)strlen(post), "u", "192.168.4.1", false, &got, resp, sizeof resp, &n) && strstr(resp, "class=\"e\"") && strstr(resp, "value=\"Netz\""));
     POST("s=Netz&p=&k=123");                               /* not a key */
-    CHECK(!hb_setup_answer(post, (int)strlen(post), "u", false, &got, resp, sizeof resp, &n) && strstr(resp, "class=\"e\""));
+    CHECK(!hb_setup_answer(post, (int)strlen(post), "u", "192.168.4.1", false, &got, resp, sizeof resp, &n) && strstr(resp, "class=\"e\""));
     POST("s=Netz&p=&k=");                                  /* no key: only if the unit has one */
-    CHECK(!hb_setup_answer(post, (int)strlen(post), "u", false, &got, resp, sizeof resp, &n));
-    CHECK(hb_setup_answer(post, (int)strlen(post), "u", true, &got, resp, sizeof resp, &n) && !got.key[0] && !got.password[0]);
+    CHECK(!hb_setup_answer(post, (int)strlen(post), "u", "192.168.4.1", false, &got, resp, sizeof resp, &n));
+    CHECK(hb_setup_answer(post, (int)strlen(post), "u", "192.168.4.1", true, &got, resp, sizeof resp, &n) && !got.key[0] && !got.password[0]);
     POST("s=&p=&k=" KEY);                                  /* no name */
-    CHECK(!hb_setup_answer(post, (int)strlen(post), "u", true, &got, resp, sizeof resp, &n));
+    CHECK(!hb_setup_answer(post, (int)strlen(post), "u", "192.168.4.1", true, &got, resp, sizeof resp, &n));
     POST("s=%3Cscript%3E%22&p=12345678&k=" KEY);           /* what is typed cannot become part of the page */
-    CHECK(hb_setup_answer(post, (int)strlen(post), "u", true, &got, resp, sizeof resp, &n) && !strstr(resp, "<script>") && strstr(resp, "&lt;script&gt;&quot;"));
+    CHECK(hb_setup_answer(post, (int)strlen(post), "u", "192.168.4.1", true, &got, resp, sizeof resp, &n) && !strstr(resp, "<script>") && strstr(resp, "&lt;script&gt;&quot;"));
+
+    /* a phone's own test page, asked of this unit: it is sent to the set-up page, which then opens by itself */
+    const char *probe = "GET /hotspot-detect.html HTTP/1.0\r\nHost: captive.apple.com\r\nUser-Agent: CaptiveNetworkSupport\r\n\r\n";
+    CHECK(!hb_setup_answer(probe, (int)strlen(probe), "u", "192.168.4.1", false, &got, resp, sizeof resp, &n));
+    CHECK(!strncmp(resp, "HTTP/1.1 302 ", 13) && strstr(resp, "Location: http://192.168.4.1/\r\n") && n == (int)strlen(resp));
+    POST("s=Netz&p=12345678&k=" KEY);                      /* a form sent to another host is not taken */
+    char *h = strstr(post, "Content-Type");
+    char moved[700];
+    snprintf(moved, sizeof moved, "%.*sHost: example.org\r\n%s", (int)(h - post), post, h);
+    CHECK(!hb_setup_answer(moved, (int)strlen(moved), "u", "192.168.4.1", false, &got, resp, sizeof resp, &n) && !strncmp(resp, "HTTP/1.1 302 ", 13));
+
+    /* every name's address is the unit */
+    static const uint8_t ask[] = {0x12, 0x34, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 7, 'c', 'a', 'p', 't', 'i', 'v', 'e', 5, 'a', 'p', 'p', 'l', 'e', 3, 'c', 'o', 'm', 0, 0, 1, 0, 1};
+    static const uint8_t ip[4] = {192, 168, 4, 1};
+    uint8_t dns[100], six[sizeof ask];
+    int len = hb_setup_dns(ask, sizeof ask, ip, dns, sizeof dns);
+    CHECK(len == (int)sizeof ask + 16 && dns[0] == 0x12 && dns[1] == 0x34 && (dns[2] & 0x80) && !(dns[3] & 15) && dns[7] == 1);
+    CHECK(!memcmp(dns + 12, ask + 12, sizeof ask - 12) && !memcmp(dns + len - 4, ip, 4) && dns[sizeof ask] == 0xC0 && dns[sizeof ask + 1] == 12);
+    memcpy(six, ask, sizeof ask);
+    six[sizeof ask - 3] = 28;                              /* an IPv6 address: there is none */
+    CHECK(hb_setup_dns(six, sizeof six, ip, dns, sizeof dns) == (int)sizeof six && dns[7] == 0);
+    CHECK(!hb_setup_dns(ask, 10, ip, dns, sizeof dns) && !hb_setup_dns(ask, sizeof ask, ip, dns, 20) && !hb_setup_dns(ask, sizeof ask - 6, ip, dns, sizeof dns));
 
     static char big[HB_SETUP_REQUEST + 10];
     memset(big, 'a', sizeof big - 1);
