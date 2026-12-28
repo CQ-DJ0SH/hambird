@@ -70,7 +70,7 @@ text("U5 isolates the logic supply from the 12.5 V feed.\nIts output ground GND_
 # =============================================================== CONTROL
 box(15, 71, 262, 178, "Control: Raspberry Pi Pico 2 W, SX1268 module, LEDs, temperature")
 part("hambird:Pico_W", "U1", "Pico 2 W", 76, 124,
-     {"39": "+5V", "36": "+3V3", "38": "GND_ISO", "33": "GND_ISO", "30": "RUN",
+     {"39": "+5V", "36": "+3V3PI", "38": "GND_ISO", "33": "GND_ISO", "30": "RUN",
       "4": "LED_ERR", "5": "LED_SYNC", "6": "LED_TX", "7": "LED_BCN", "9": "SETUP", "31": "ADC_FWD", "32": "ADC_REV", "34": "ADC_TEMP",
       "25": "SPI_MOSI", "21": "SPI_MISO", "24": "SPI_SCK", "22": "LORA_NSS", "26": "LORA_NRST", "27": "LORA_BUSY", "29": "LORA_DIO1",
       "19": "LORA_TXEN", "20": "LORA_RXEN", "14": "DAC_SCK", "15": "DAC_SDI", "17": "DAC_CS", "16": "PA_INHIBIT"},
@@ -78,7 +78,7 @@ part("hambird:Pico_W", "U1", "Pico 2 W", 76, 124,
 part("Switch:SW_Push", "SW1", "Reset", 34, 162, {"1": "RUN", "2": "GND_ISO"}, props_at=(30, 155, 30, 157.5))
 part("Switch:SW_Push", "SW2", "Setup", 28, 144, {"1": "SETUP", "2": "GND_ISO"}, props_at=(24, 137, 24, 139.5))
 text("SW2 held at the start: the unit opens its\nhotspot for the first settings.", 19, 171, 1.3)
-rt("R20", "10k", 74, 162, "+3V3", "ADC_TEMP")
+rt("R20", "10k", 74, 162, "+3V3PI", "ADC_TEMP")
 part("Device:Thermistor_NTC", "TH1", "10k NTC", 90, 162, {"1": "ADC_TEMP", "2": "GND_ISO"}, props_at=(94, 160, 94, 162.5))
 text("TH1 sits on the heat sink of U3.", 104, 166, 1.3)
 for i, (ref, net, colour) in enumerate((("D2", "LED_ERR", "red"), ("D3", "LED_SYNC", "green"), ("D4", "LED_TX", "yellow"), ("D5", "LED_BCN", "blue"))):
@@ -87,35 +87,35 @@ for i, (ref, net, colour) in enumerate((("D2", "LED_ERR", "red"), ("D3", "LED_SY
     part("Device:LED", ref, colour, x + 12, 92, {"2": f"{net}_A", "1": "GND_ISO"}, r=90,
          footprint="LED_THT:LED_D3.0mm", props_at=(x + 16, 90, x + 16, 92.5))
 text("Error (red), Sync (green: the clock follows a time server), TX (yellow: a frame\ngoes out), Beacon (blue: flashes with every beacon).", 150, 110, 1.3)
-part("hambird:LF33CV", "U10", "LF33CV", 148, 128, {"1": "+5V", "3": "3V3A", "2": "GND_ISO"}, stub=5.08, props_at=(140, 118, 140, 120.5))
-part("Device:C_Polarized", "C5", "10u 16V", 178, 130, {"1": "3V3A", "2": "GND_ISO"})
-ct("C6", "100n", 192, 130, "3V3A", "GND_ISO")
-text("U10 feeds the radio module, the D/A converter\nand the detectors (3V3A); the Pico's own regulator\n(+3V3) feeds only the Pico and the divider of TH1.", 130, 148, 1.3)
+part("hambird:LF33CV", "U10", "LF33CV", 148, 128, {"1": "+5V", "3": "+3V3", "2": "GND_ISO"}, stub=5.08, props_at=(140, 118, 140, 120.5))
+part("Device:C_Polarized", "C5", "10u 16V", 178, 130, {"1": "+3V3", "2": "GND_ISO"})
+ct("C6", "100n", 192, 130, "+3V3", "GND_ISO")
+text("U10 feeds the radio module, the D/A converter\nand the detectors (+3V3); the Pico's own regulator\n(+3V3PI) feeds only the Pico and the divider of TH1.", 130, 148, 1.3)
 part("hambird:SX1268_Module", "U2", "E22-400M22S", 232, 146,
      {"MOSI": "SPI_MOSI", "MISO": "SPI_MISO", "SCK": "SPI_SCK", "NSS": "LORA_NSS", "NRST": "LORA_NRST", "BUSY": "LORA_BUSY",
-      "DIO1": "LORA_DIO1", "TXEN": "LORA_TXEN", "RXEN": "LORA_RXEN", "VCC": "3V3A", "GND": "GND", "ANT": "RF_DRV"},
+      "DIO1": "LORA_DIO1", "TXEN": "LORA_TXEN", "RXEN": "LORA_RXEN", "VCC": "+3V3", "GND": "GND", "ANT": "RF_DRV"},
      stub=5.08, props_at=(220, 129, 220, 131.5))
 text("U2 is the one part with fine pitch (1.27 mm, castellated):\nsoldered by hand to an adapter board with pin strips.", 130, 170, 1.3)
 
 # =============================================================== GATE VOLTAGE
 box(267, 71, 405, 178, "TX enable and power: D/A converter, amplifier x1.56, inhibit")
 part("hambird:MCP4921", "U6", "MCP4921-E/P", 298, 92,
-     {"1": "3V3A", "2": "DAC_CS", "3": "DAC_SCK", "4": "DAC_SDI", "8": "DAC_OUT", "6": "3V3A", "5": "GND_ISO", "7": "GND_ISO"},
+     {"1": "+3V3", "2": "DAC_CS", "3": "DAC_SCK", "4": "DAC_SDI", "8": "DAC_OUT", "6": "+3V3", "5": "GND_ISO", "7": "GND_ISO"},
      stub=5.08, stubs={"5": 12.7}, props_at=(290, 81, 290, 83.5))
-ct("C7", "100n", 350, 92, "3V3A", "GND_ISO")
+ct("C7", "100n", 350, 92, "+3V3", "GND_ISO")
 part("hambird:LM358", "U7", "LM358P", 298, 124,
      {"3": "DAC_OUT", "2": "VGG_FB", "5": "GND_ISO", "6": "OPB", "1": "VGG_AMP", "7": "OPB", "8": "+12V5", "4": "GND"},
      stub=5.08, props_at=(290, 113, 290, 115.5))
 rt("R5", "5k6", 346, 124, "VGG_AMP", "VGG_FB")
 rt("R6", "10k", 362, 124, "VGG_FB", "GND")
 ct("C8", "100n", 378, 124, "+12V5")
-rt("R8", "100k", 280, 156, "3V3A", "PA_INHIBIT")
+rt("R8", "100k", 280, 156, "+3V3", "PA_INHIBIT")
 part("Transistor_FET:2N7000", "Q1", "2N7000", 304, 158, {"2": "PA_INHIBIT", "3": "VGG", "1": "GND"}, props_at=(310, 156.7, 310, 159.3))
 rt("R7", "470R", 346, 156, "VGG_AMP", "VGG")
 part("Device:D_Zener", "D6", "5V6", 364, 156, {"1": "VGG", "2": "GND"}, r=180, footprint="Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal", props_at=(368, 149, 368, 151.5))
 ct("C9", "100n", 392, 156, "VGG")
 text("VGG = 1.56 x DAC: 0 V off, about 5 V full power. D6 limits VGG to 5.6 V (6 V absolute maximum).\n"
-     "Q1 holds VGG at ground until the Pico pulls PA_INHIBIT low: off at boot, after a crash and without a Pico (R8 at 3V3A).", 270, 173, 1.15)
+     "Q1 holds VGG at ground until the Pico pulls PA_INHIBIT low: off at boot, after a crash and without a Pico (R8 at +3V3).", 270, 173, 1.15)
 
 # =============================================================== RF PATH
 box(15, 183, 200, 248, "RF path: 3 dB attenuator, PA module, low-pass with seven elements")
@@ -148,7 +148,7 @@ for i, (side, ref) in enumerate((("FWD", "U8"), ("REV", "U9"))):
     rt(f"R{14 + i * 4}", "51R", 288, y, f"DET_{side}", "GND")
     ct(f"C{n}", "1n", 300, y, f"DET_{side}", f"{side}_INP")
     ct(f"C{n + 1}", "1n", 312, y, f"{side}_INM", "GND")
-    part("hambird:AD8307", ref, "AD8307ANZ", 344, y, {"8": f"{side}_INP", "1": f"{side}_INM", "6": "3V3A", "7": "3V3A", "4": f"{side}_DET", "2": "GND"},
+    part("hambird:AD8307", ref, "AD8307ANZ", 344, y, {"8": f"{side}_INP", "1": f"{side}_INM", "6": "+3V3", "7": "+3V3", "4": f"{side}_DET", "2": "GND"},
          stub=5.08, stubs={"7": 12.7}, props_at=(336, y - 9, 336, y - 6.5))
     rt(f"R{15 + i * 4}", "1k", 378, y, f"{side}_DET", f"ADC_{side}")
     ct(f"C{n + 2}", "100n", 392, y, f"ADC_{side}", "GND_ISO")
@@ -161,7 +161,7 @@ text(
     "3) Detectors: 30 W = +44.8 dBm, coupler -20 dB, pad -20 dB: about +5 dBm at U8 (maximum +17 dBm). 25 mV/dB into the Pico's 12-bit ADC.\n"
     "4) U3 on a heat sink: 30 W RF means about 75 W DC input. Flange = ground. RA30H4047M1 input: 50 mW nominal; set the SX1268 to about +20 dBm.\n"
     "5) Wi-Fi in a metal case: the Pico sits behind a plastic window in the case wall, away from U3, or a board with an antenna socket takes its place (see README).\n"
-    "6) Supply: U10 makes 3V3A from +5 V for U2, U6, U8 and U9, so the radio module's 140 mA and the measurement do not load the Pico's switching regulator.   "
+    "6) Supply: U10 makes +3V3 from +5 V for U2, U6, U8 and U9, so the radio module's 140 mA and the measurement do not load the Pico's switching regulator.   "
     "7) U2, U4 and U5 are modules: no pin numbers. PWR_FLAG symbols and NT1 are not parts to buy.", 18, 260, 1.15)
 
 finish("HamBird transmitter unit with Pico 2 W", "0.9", "CSS paging transmitter 434.900 MHz, Pico 2 W, SX1268, RA30H4047M1, controlled over Wi-Fi")

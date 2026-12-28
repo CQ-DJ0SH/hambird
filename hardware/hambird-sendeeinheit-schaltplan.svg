@@ -187,8 +187,8 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <polygon points="240,330 231,320 191,320 191,340 231,340" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
 <text x="211.5" y="334.5" class="n" text-anchor="middle">+5V</text>
 <polyline class="w" points="240,330 300,330"/>
-<polygon points="240,360 231,350 182,350 182,370 231,370" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
-<text x="207.0" y="364.5" class="n" text-anchor="middle">+3V3</text>
+<polygon points="240,360 231,350 164,350 164,370 231,370" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
+<text x="198.0" y="364.5" class="n" text-anchor="middle">+3V3PI</text>
 <polyline class="w" points="240,360 300,360"/>
 <polyline class="w" points="300,390 280,390 280,398"/>
 <path class="c" d="M280 398v6M269 404h22M273 408h14M277 412h6"/>
@@ -325,7 +325,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="660" y="332" class="s" text-anchor="middle">SPI0</text>
 <polyline class="w" points="880,280 950,280"/>
 <polygon points="950,280 959,270 1008,270 1008,290 959,290" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
-<text x="983.0" y="284.5" class="n" text-anchor="middle">3V3A</text>
+<text x="983.0" y="284.5" class="n" text-anchor="middle">+3V3</text>
 <rect class="c ic" x="1030" y="420" width="72" height="60" rx="3"/>
 <polyline class="w" points="1000,440 1030,440"/>
 <text x="1037" y="444.5" class="p" text-anchor="start"></text>
@@ -341,7 +341,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <polygon points="1000,440 991,430 951,430 951,450 991,450" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
 <text x="971.5" y="444.5" class="n" text-anchor="middle">+5V</text>
 <polygon points="1132,440 1141,430 1190,430 1190,450 1141,450" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
-<text x="1165.0" y="444.5" class="n" text-anchor="middle">3V3A</text>
+<text x="1165.0" y="444.5" class="n" text-anchor="middle">+3V3</text>
 <path class="c" d="M1066 510v6M1055 516h22M1059 520h14M1063 524h6"/>
 <text x="1065" y="380" class="q" text-anchor="middle">Linearregler 3,3 V für Funkmodul,</text>
 <text x="1065" y="395" class="q" text-anchor="middle">D/A-Wandler und Detektoren</text>
@@ -362,8 +362,8 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <polygon points="640,760 649,750 752,750 752,770 649,770" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
 <text x="700.0" y="764.5" class="n" text-anchor="middle">PA_INHIBIT</text>
 <text x="615" y="652" class="s" text-anchor="middle">SPI1</text>
-<polygon points="1040,600 1031,590 982,590 982,610 1031,610" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
-<text x="1007.0" y="604.5" class="n" text-anchor="middle">+3V3</text>
+<polygon points="1040,600 1031,590 964,590 964,610 1031,610" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
+<text x="998.0" y="604.5" class="n" text-anchor="middle">+3V3PI</text>
 <polyline class="w" points="1040,600 1080,600"/>
 <polyline class="w" points="1080,600 1080,610"/>
 <polyline class="w" points="1080,650 1080,660"/>
@@ -414,8 +414,8 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <path class="c" d="M1390 440v6M1379 446h22M1383 450h14M1387 454h6"/>
 <polyline class="w" points="1480,325 1500,325"/>
 <polygon points="1500,325 1509,315 1558,315 1558,335 1509,335" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
-<text x="1533.0" y="329.5" class="n" text-anchor="middle">3V3A</text>
-<text x="1345" y="290" class="s" text-anchor="start">D/A-Wandler 12 Bit · VREF = 3V3A</text>
+<text x="1533.0" y="329.5" class="n" text-anchor="middle">+3V3</text>
+<text x="1345" y="290" class="s" text-anchor="start">D/A-Wandler 12 Bit · VREF = +3V3</text>
 <rect class="c ic" x="1560" y="350" width="130" height="90" rx="3"/>
 <polyline class="w" points="1530,375 1560,375"/>
 <text x="1567" y="379.5" class="p" text-anchor="start">+</text>
@@ -480,7 +480,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="1645" y="593" class="r" text-anchor="start">D6</text>
 <text x="1645" y="608" class="v" text-anchor="start">5,6 V</text>
 <path class="c" d="M1630 615v6M1619 621h22M1623 625h14M1627 629h6"/>
-<text x="1225" y="532" class="q" text-anchor="start">R8 100 kΩ hält PA_INHIBIT an 3V3A: Q1 leitet,</text>
+<text x="1225" y="532" class="q" text-anchor="start">R8 100 kΩ hält PA_INHIBIT an +3V3: Q1 leitet,</text>
 <text x="1225" y="546" class="q" text-anchor="start">VGG = 0 V, bis der Pico freigibt, auch ohne Pico.</text>
 <rect x="1210" y="670" width="540" height="180" rx="4" fill="#f5f6f2" stroke="#c4c8c2"/>
 <text x="1222" y="692" class="h" text-anchor="start">SWR-Messung: zwei logarithmische Detektoren</text>
@@ -518,7 +518,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <polyline class="w" points="1434,786 1440,786"/>
 <polygon points="1650,786 1659,776 1699,776 1699,796 1659,796" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
 <text x="1678.5" y="790.5" class="n" text-anchor="middle">REV</text>
-<text x="1225" y="838" class="q" text-anchor="start">je Zweig: 56 Ω ∥ · 470 Ω · 51 Ω ∥ (−20 dB), 1 kΩ / 100 nF zum A/D-Eingang · U8, U9 an 3V3A</text>
+<text x="1225" y="838" class="q" text-anchor="start">je Zweig: 56 Ω ∥ · 470 Ω · 51 Ω ∥ (−20 dB), 1 kΩ / 100 nF zum A/D-Eingang · U8, U9 an +3V3</text>
 <rect x="30" y="870" width="1720" height="230" rx="4" fill="#f5f6f2" stroke="#c4c8c2"/>
 <text x="42" y="892" class="h" text-anchor="start">HF-Pfad 434,900 MHz</text>
 <polygon points="140,980 131,970 64,970 64,990 131,990" fill="#fbe6cf" stroke="#b3620a" stroke-width="1.4"/>
@@ -679,7 +679,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="42" y="1176" class="v" xml:space="preserve">3. Ablauf je Frame: PA_INHIBIT auf Low → D/A-Wandler auf den Pegel → 10 ms → SX1268 sendet → D/A-Wandler auf 0 → PA_INHIBIT freigeben.</text>
 <text x="42" y="1191" class="v" xml:space="preserve">4. VGG = 1,56 × DAC: 0 V aus, etwa 5 V volle Leistung. D6 begrenzt auf 5,6 V (absolut max. 6 V). Pegelplan: +20 dBm − 3 dB = 50 mW am PA-Eingang.</text>
 <text x="42" y="1206" class="v" xml:space="preserve">5. Während jedes Frames misst der Pico Vor- und Rücklauf: bei zu hohem SWR erst halber Pegel, dann aus. TH1 pausiert den Sender bei heißem Kühlkörper.</text>
-<text x="42" y="1221" class="v" xml:space="preserve">6. U10 erzeugt 3V3A linear aus +5 V: Die rund 140 mA des Funkmoduls und die Messung belasten den Schaltregler des Pico nicht (+3V3 nur für den Pico und den Temperaturfühler).</text>
+<text x="42" y="1221" class="v" xml:space="preserve">6. U10 erzeugt +3V3 linear aus +5 V: Die rund 140 mA des Funkmoduls und die Messung belasten den Schaltregler des Pico nicht (+3V3PI nur für den Pico und den Temperaturfühler).</text>
 <text x="42" y="1236" class="v" xml:space="preserve">7. Bedrahtete Bauteile bis auf U2 (Raster 1,27 mm, auf Adapter) und C13–C16 (Porzellan-Chips, 500 V). U3 auf Kühlkörper: ≈ 75 W Aufnahme.</text>
 <rect x="1330" y="1120" width="420" height="120" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
 <path d="M1330 1182h420M1330 1211h420M1580 1182v58" stroke="#1e2227" stroke-width="1.2" fill="none"/>

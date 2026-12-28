@@ -25,9 +25,9 @@ T = {
         pico=("Raspberry Pi Pico 2 W", "gesockelt", "WLAN · Zeit per SNTP"), mod=("SX1268-Modul", "E22-400M22S", "TCXO, +22 dBm"),
         leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", setup="Setup", heat="am Kühlkörper von U3",
         reg=("Linearregler 3,3 V für Funkmodul,", "D/A-Wandler und Detektoren"),
-        dac="D/A-Wandler 12 Bit", opamp="½ LM358", vref="VREF = 3V3A", vplus="V+ = +12V5",
-        inhibit=("R8 100 kΩ hält PA_INHIBIT an 3V3A: Q1 leitet,", "VGG = 0 V, bis der Pico freigibt, auch ohne Pico."),
-        det="je Zweig: 56 Ω ∥ · 470 Ω · 51 Ω ∥ (−20 dB), 1 kΩ / 100 nF zum A/D-Eingang · U8, U9 an 3V3A", detname="log. Detektor",
+        dac="D/A-Wandler 12 Bit", opamp="½ LM358", vref="VREF = +3V3", vplus="V+ = +12V5",
+        inhibit=("R8 100 kΩ hält PA_INHIBIT an +3V3: Q1 leitet,", "VGG = 0 V, bis der Pico freigibt, auch ohne Pico."),
+        det="je Zweig: 56 Ω ∥ · 470 Ω · 51 Ω ∥ (−20 dB), 1 kΩ / 100 nF zum A/D-Eingang · U8, U9 an +3V3", detname="log. Detektor",
         coupler="Richtkoppler 20 dB", pa="PA-Modul 400–470 MHz, 30 W", flange="Flansch", pin="Pin", pout="Pout",
         level1="≈ +20 dBm", level2="≈ +17 dBm", level3="≈ 30 W",
         notes_h="Hinweise",
@@ -37,7 +37,7 @@ T = {
             "3. Ablauf je Frame: PA_INHIBIT auf Low → D/A-Wandler auf den Pegel → 10 ms → SX1268 sendet → D/A-Wandler auf 0 → PA_INHIBIT freigeben.",
             "4. VGG = 1,56 × DAC: 0 V aus, etwa 5 V volle Leistung. D6 begrenzt auf 5,6 V (absolut max. 6 V). Pegelplan: +20 dBm − 3 dB = 50 mW am PA-Eingang.",
             "5. Während jedes Frames misst der Pico Vor- und Rücklauf: bei zu hohem SWR erst halber Pegel, dann aus. TH1 pausiert den Sender bei heißem Kühlkörper.",
-            "6. U10 erzeugt 3V3A linear aus +5 V: Die rund 140 mA des Funkmoduls und die Messung belasten den Schaltregler des Pico nicht (+3V3 nur für den Pico und den Temperaturfühler).",
+            "6. U10 erzeugt +3V3 linear aus +5 V: Die rund 140 mA des Funkmoduls und die Messung belasten den Schaltregler des Pico nicht (+3V3PI nur für den Pico und den Temperaturfühler).",
             "7. Bedrahtete Bauteile bis auf U2 (Raster 1,27 mm, auf Adapter) und C13–C16 (Porzellan-Chips, 500 V). U3 auf Kühlkörper: ≈ 75 W Aufnahme.",
         ],
     ),
@@ -55,9 +55,9 @@ T = {
         pico=("Raspberry Pi Pico 2 W", "on sockets", "Wi-Fi · time by SNTP"), mod=("SX1268 module", "E22-400M22S", "TCXO, +22 dBm"),
         leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", setup="Setup", heat="on the heat sink of U3",
         reg=("Linear regulator 3.3 V for radio module,", "D/A converter and detectors"),
-        dac="D/A converter 12 bit", opamp="½ LM358", vref="VREF = 3V3A", vplus="V+ = +12V5",
-        inhibit=("R8 100 kΩ holds PA_INHIBIT at 3V3A: Q1 conducts,", "VGG = 0 V until released, also without a Pico."),
-        det="each branch: 56 Ω ∥ · 470 Ω · 51 Ω ∥ (−20 dB), 1 kΩ / 100 nF to the A/D input · U8, U9 on 3V3A", detname="log detector",
+        dac="D/A converter 12 bit", opamp="½ LM358", vref="VREF = +3V3", vplus="V+ = +12V5",
+        inhibit=("R8 100 kΩ holds PA_INHIBIT at +3V3: Q1 conducts,", "VGG = 0 V until released, also without a Pico."),
+        det="each branch: 56 Ω ∥ · 470 Ω · 51 Ω ∥ (−20 dB), 1 kΩ / 100 nF to the A/D input · U8, U9 on +3V3", detname="log detector",
         coupler="Coupler 20 dB", pa="PA module 400–470 MHz, 30 W", flange="flange", pin="Pin", pout="Pout",
         level1="≈ +20 dBm", level2="≈ +17 dBm", level3="≈ 30 W",
         notes_h="Notes",
@@ -67,7 +67,7 @@ T = {
             "3. Sequence per frame: PA_INHIBIT low → D/A converter to the level → 10 ms → SX1268 transmits → D/A converter to 0 → PA_INHIBIT released.",
             "4. VGG = 1.56 × DAC: 0 V off, about 5 V full power. D6 limits it to 5.6 V (absolute max. 6 V). Level plan: +20 dBm − 3 dB = 50 mW at the PA input.",
             "5. During every frame the Pico measures forward and reflected power: SWR too high means half the level first, then off. TH1 pauses the transmitter on a hot heat sink.",
-            "6. U10 makes 3V3A from +5 V with a linear regulator: the radio module's 140 mA and the measurement do not load the Pico's switching regulator (+3V3 for the Pico and the temperature sensor only).",
+            "6. U10 makes +3V3 from +5 V with a linear regulator: the radio module's 140 mA and the measurement do not load the Pico's switching regulator (+3V3PI for the Pico and the temperature sensor only).",
             "7. Through-hole parts except U2 (1.27 mm pitch, on an adapter) and C13–C16 (porcelain chips, 500 V). U3 on a heat sink: ≈ 75 W DC input.",
         ],
     ),
@@ -140,7 +140,7 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
           ("R", 660, "GP10 SCK", "14"), ("R", 690, "GP11 MOSI", "15"), ("R", 720, "GP13 CS", "17"), ("R", 760, "GP12", "16")]
     u1 = s.ic(330, 300, 230, 520, [(345, 782, "start"), ("U1  " + t["pico"][0], "b"), (t["pico"][1] + " · " + t["pico"][2], "v")], lp + rp)
     s.label(240, 330, "+5V", "L", "pwr"); s.wire((240, 330), u1["VSYS"])
-    s.label(240, 360, "+3V3", "L", "pwr"); s.wire((240, 360), u1["3V3 OUT"])
+    s.label(240, 360, "+3V3PI", "L", "pwr"); s.wire((240, 360), u1["3V3 OUT"])
     s.wire(u1["GND"], (280, 390), (280, 398)); s.gnd(280, 398)
     s.wire(u1["RUN"], (200, 430)); s.wire((150, 430), (120, 430), (120, 442)); s.gnd(120, 442)
     s.add(f'<circle class="c f" cx="200" cy="430" r="3.5"/><circle class="c f" cx="150" cy="430" r="3.5"/><path class="c" d="M153 419h44M175 419v-8"/>')
@@ -166,10 +166,10 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
                  ("GP21", "BUSY"), ("GP22", "DIO1"), ("GP14", "TXEN"), ("GP15", "RXEN")):
         s.wire(u1[a], u2[b])
     s.text(660, 332, "SPI0", "s", "middle")
-    x, yy = u2["VCC"]; s.wire((x, yy), (950, yy)); s.label(950, yy, "3V3A", "R", "pwr")
+    x, yy = u2["VCC"]; s.wire((x, yy), (950, yy)); s.label(950, yy, "+3V3", "R", "pwr")
     # the regulator for radio module and measurement
     u10 = s.ic(1030, 420, 72, 60, [(1066, 446, "middle"), ("U10", "b"), ("LF33CV", "v")], [("L", 440, "", ""), ("R", 440, " ", ""), ("B", 1066, "  ", "")])
-    s.label(*u10[""], "+5V", "L", "pwr"); s.label(*u10[" "], "3V3A", "R", "pwr"); s.gnd(*u10["  "])
+    s.label(*u10[""], "+5V", "L", "pwr"); s.label(*u10[" "], "+3V3", "R", "pwr"); s.gnd(*u10["  "])
     for i, line in enumerate(t["reg"]):
         s.text(1065, 395 - (len(t["reg"]) - 1 - i) * 15, line, "q", "middle")
     s.gnd(*u2["GND"])
@@ -178,7 +178,7 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
         x, yy = u1[name]; s.wire((x, yy), (640, yy)); s.label(640, yy, net, "R")
     s.text(615, 652, "SPI1", "s", "middle")
     # temperature
-    s.label(1040, 600, "+3V3", "L", "pwr"); s.wire((1040, 600), (1080, 600))
+    s.label(1040, 600, "+3V3PI", "L", "pwr"); s.wire((1040, 600), (1080, 600))
     s.res_v(1080, 630, "R20", "10 kΩ"); s.dot(1080, 660)
     s.wire((1080, 660), (1120, 660)); s.label(1120, 660, "TEMP", "R")
     s.res_v(1080, 690, "TH1", "10 kΩ NTC"); s.add(f'<path class="c" d="M1066 708l28 -36h8"/>'); s.gnd(1080, 720)
@@ -192,7 +192,7 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
     for pin, net in (("SCK", "DAC_SCK"), ("SDI", "DAC_SDI"), ("CS", "DAC_CS")):
         s.label(*u6[pin], net, "L")
     s.gnd(*u6["GND"])
-    x, yy = u6["VDD"]; s.wire((x, yy), (1500, yy)); s.label(1500, yy, "3V3A", "R", "pwr")
+    x, yy = u6["VDD"]; s.wire((x, yy), (1500, yy)); s.label(1500, yy, "+3V3", "R", "pwr")
     s.text(1345, 290, t["dac"] + " · " + t["vref"], "s")
     u7 = s.ic(1560, 350, 130, 90, [(1612, 380, "middle"), ("U7", "b"), (t["opamp"], "v")],
               [("L", 375, "+", "3"), ("L", 415, "−", "2"), ("R", 395, "OUT", "1")])
