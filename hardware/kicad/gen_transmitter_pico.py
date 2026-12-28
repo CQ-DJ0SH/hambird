@@ -90,7 +90,7 @@ text("Error (red), Sync (green: the clock follows a time server), TX (yellow: a 
 part("hambird:LF33CV", "U10", "LF33CV", 148, 128, {"1": "+5V", "3": "3V3A", "2": "GND_ISO"}, stub=5.08, props_at=(140, 118, 140, 120.5))
 part("Device:C_Polarized", "C5", "10u 16V", 178, 130, {"1": "3V3A", "2": "GND_ISO"})
 ct("C6", "100n", 192, 130, "3V3A", "GND_ISO")
-text("U10 feeds the radio module, the D/A converter\nand the detectors (3V3A); the Pico's own regulator\n(+3V3) feeds only the Pico and the LEDs.", 130, 148, 1.3)
+text("U10 feeds the radio module, the D/A converter\nand the detectors (3V3A); the Pico's own regulator\n(+3V3) feeds only the Pico and the divider of TH1.", 130, 148, 1.3)
 part("hambird:SX1268_Module", "U2", "E22-400M22S", 232, 146,
      {"MOSI": "SPI_MOSI", "MISO": "SPI_MISO", "SCK": "SPI_SCK", "NSS": "LORA_NSS", "NRST": "LORA_NRST", "BUSY": "LORA_BUSY",
       "DIO1": "LORA_DIO1", "TXEN": "LORA_TXEN", "RXEN": "LORA_RXEN", "VCC": "3V3A", "GND": "GND", "ANT": "RF_DRV"},
@@ -109,13 +109,13 @@ part("hambird:LM358", "U7", "LM358P", 298, 124,
 rt("R5", "5k6", 346, 124, "VGG_AMP", "VGG_FB")
 rt("R6", "10k", 362, 124, "VGG_FB", "GND")
 ct("C8", "100n", 378, 124, "+12V5")
-rt("R8", "100k", 280, 156, "+3V3", "PA_INHIBIT")
+rt("R8", "100k", 280, 156, "3V3A", "PA_INHIBIT")
 part("Transistor_FET:2N7000", "Q1", "2N7000", 304, 158, {"2": "PA_INHIBIT", "3": "VGG", "1": "GND"}, props_at=(310, 156.7, 310, 159.3))
 rt("R7", "470R", 346, 156, "VGG_AMP", "VGG")
 part("Device:D_Zener", "D6", "5V6", 364, 156, {"1": "VGG", "2": "GND"}, r=180, footprint="Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal", props_at=(368, 149, 368, 151.5))
 ct("C9", "100n", 392, 156, "VGG")
 text("VGG = 1.56 x DAC: 0 V off, about 5 V full power. D6 limits VGG to 5.6 V (6 V absolute maximum).\n"
-     "Q1 holds VGG at ground until the Pico pulls PA_INHIBIT low: off at boot and after a crash.", 270, 173, 1.15)
+     "Q1 holds VGG at ground until the Pico pulls PA_INHIBIT low: off at boot, after a crash and without a Pico (R8 at 3V3A).", 270, 173, 1.15)
 
 # =============================================================== RF PATH
 box(15, 183, 200, 248, "RF path: 3 dB attenuator, PA module, low-pass with seven elements")

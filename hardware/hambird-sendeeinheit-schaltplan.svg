@@ -480,8 +480,8 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="1645" y="593" class="r" text-anchor="start">D6</text>
 <text x="1645" y="608" class="v" text-anchor="start">5,6 V</text>
 <path class="c" d="M1630 615v6M1619 621h22M1623 625h14M1627 629h6"/>
-<text x="1225" y="532" class="q" text-anchor="start">R8 100 kΩ hält PA_INHIBIT an +3V3:</text>
-<text x="1225" y="546" class="q" text-anchor="start">Q1 leitet, VGG = 0 V, bis der Pico freigibt.</text>
+<text x="1225" y="532" class="q" text-anchor="start">R8 100 kΩ hält PA_INHIBIT an 3V3A: Q1 leitet,</text>
+<text x="1225" y="546" class="q" text-anchor="start">VGG = 0 V, bis der Pico freigibt, auch ohne Pico.</text>
 <rect x="1210" y="670" width="540" height="180" rx="4" fill="#f5f6f2" stroke="#c4c8c2"/>
 <text x="1222" y="692" class="h" text-anchor="start">SWR-Messung: zwei logarithmische Detektoren</text>
 <polygon points="1330,728 1321,718 1245,718 1245,738 1321,738" fill="#fbe6cf" stroke="#b3620a" stroke-width="1.4"/>
@@ -679,7 +679,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="42" y="1176" class="v" xml:space="preserve">3. Ablauf je Frame: PA_INHIBIT auf Low → D/A-Wandler auf den Pegel → 10 ms → SX1268 sendet → D/A-Wandler auf 0 → PA_INHIBIT freigeben.</text>
 <text x="42" y="1191" class="v" xml:space="preserve">4. VGG = 1,56 × DAC: 0 V aus, etwa 5 V volle Leistung. D6 begrenzt auf 5,6 V (absolut max. 6 V). Pegelplan: +20 dBm − 3 dB = 50 mW am PA-Eingang.</text>
 <text x="42" y="1206" class="v" xml:space="preserve">5. Während jedes Frames misst der Pico Vor- und Rücklauf: bei zu hohem SWR erst halber Pegel, dann aus. TH1 pausiert den Sender bei heißem Kühlkörper.</text>
-<text x="42" y="1221" class="v" xml:space="preserve">6. U10 erzeugt 3V3A linear aus +5 V: Die rund 140 mA des Funkmoduls und die Messung belasten den Schaltregler des Pico nicht (+3V3 nur für Pico und LEDs).</text>
+<text x="42" y="1221" class="v" xml:space="preserve">6. U10 erzeugt 3V3A linear aus +5 V: Die rund 140 mA des Funkmoduls und die Messung belasten den Schaltregler des Pico nicht (+3V3 nur für den Pico und den Temperaturfühler).</text>
 <text x="42" y="1236" class="v" xml:space="preserve">7. Bedrahtete Bauteile bis auf U2 (Raster 1,27 mm, auf Adapter) und C13–C16 (Porzellan-Chips, 500 V). U3 auf Kühlkörper: ≈ 75 W Aufnahme.</text>
 <rect x="1330" y="1120" width="420" height="120" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
 <path d="M1330 1182h420M1330 1211h420M1580 1182v58" stroke="#1e2227" stroke-width="1.2" fill="none"/>

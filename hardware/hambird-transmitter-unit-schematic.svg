@@ -480,8 +480,8 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="1645" y="593" class="r" text-anchor="start">D6</text>
 <text x="1645" y="608" class="v" text-anchor="start">5.6 V</text>
 <path class="c" d="M1630 615v6M1619 621h22M1623 625h14M1627 629h6"/>
-<text x="1225" y="532" class="q" text-anchor="start">R8 100 kΩ holds PA_INHIBIT at +3V3:</text>
-<text x="1225" y="546" class="q" text-anchor="start">Q1 conducts, VGG = 0 V, until the Pico releases it.</text>
+<text x="1225" y="532" class="q" text-anchor="start">R8 100 kΩ holds PA_INHIBIT at 3V3A: Q1 conducts,</text>
+<text x="1225" y="546" class="q" text-anchor="start">VGG = 0 V until released, also without a Pico.</text>
 <rect x="1210" y="670" width="540" height="180" rx="4" fill="#f5f6f2" stroke="#c4c8c2"/>
 <text x="1222" y="692" class="h" text-anchor="start">SWR bridge: two logarithmic detectors</text>
 <polygon points="1330,728 1321,718 1245,718 1245,738 1321,738" fill="#fbe6cf" stroke="#b3620a" stroke-width="1.4"/>
@@ -679,7 +679,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="42" y="1176" class="v" xml:space="preserve">3. Sequence per frame: PA_INHIBIT low → D/A converter to the level → 10 ms → SX1268 transmits → D/A converter to 0 → PA_INHIBIT released.</text>
 <text x="42" y="1191" class="v" xml:space="preserve">4. VGG = 1.56 × DAC: 0 V off, about 5 V full power. D6 limits it to 5.6 V (absolute max. 6 V). Level plan: +20 dBm − 3 dB = 50 mW at the PA input.</text>
 <text x="42" y="1206" class="v" xml:space="preserve">5. During every frame the Pico measures forward and reflected power: SWR too high means half the level first, then off. TH1 pauses the transmitter on a hot heat sink.</text>
-<text x="42" y="1221" class="v" xml:space="preserve">6. U10 makes 3V3A from +5 V with a linear regulator: the radio module&#x27;s 140 mA and the measurement do not load the Pico&#x27;s switching regulator (+3V3 for Pico and LEDs only).</text>
+<text x="42" y="1221" class="v" xml:space="preserve">6. U10 makes 3V3A from +5 V with a linear regulator: the radio module&#x27;s 140 mA and the measurement do not load the Pico&#x27;s switching regulator (+3V3 for the Pico and the temperature sensor only).</text>
 <text x="42" y="1236" class="v" xml:space="preserve">7. Through-hole parts except U2 (1.27 mm pitch, on an adapter) and C13–C16 (porcelain chips, 500 V). U3 on a heat sink: ≈ 75 W DC input.</text>
 <rect x="1330" y="1120" width="420" height="120" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
 <path d="M1330 1182h420M1330 1211h420M1580 1182v58" stroke="#1e2227" stroke-width="1.2" fill="none"/>
