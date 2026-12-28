@@ -10,7 +10,7 @@ and beacon.
 
 State: the core is tested on a desk and has run against the HamBird server there, without hardware. The
 firmware for the Pico 2 W builds, but it has not run on a board yet: pins, radio bus, Wi-Fi, the clock and the
-update in the flash are untried.
+update with the boot ROM's two slots are untried.
 
 ## Layout
 
@@ -42,10 +42,12 @@ The firmware for the Pico 2 W needs the Pico SDK (tried with 2.3.1) and arm-none
     cmake -S . -B build/pico -DCMAKE_BUILD_TYPE=Release
     cmake --build build/pico
 
-This gives `build/pico/hambird-unit-pico2_w.uf2`, which goes onto the board over USB the first time (hold
-BOOTSEL while plugging in, copy the file to the drive that appears), and `hambird-unit-pico2_w.bin`, which the
-server sends to a unit: put it into `/opt/hambird-server/unit-firmware/bin/` (the server's installer does that
-if the file is built). The firmware is for the Pico 2 W (RP2350) only; it does not run on the first Pico W (RP2040).
+This gives three files in `build/pico`. Two go onto the board over USB the first time, in this order, each by
+holding BOOTSEL while plugging in and copying the file to the drive that appears: `partitions.uf2`, which
+divides the flash into two slots for the firmware and a part for the settings, then
+`hambird-unit-pico2_w.uf2`. The third, `hambird-unit-pico2_w.bin`, is what the server sends to a unit: put it
+into `/opt/hambird-server/unit-firmware/bin/` (the server's installer does that if the file is built). The
+firmware is for the Pico 2 W (RP2350) only; it does not run on the first Pico W (RP2040).
 
 ## Setting up a unit
 
@@ -63,15 +65,17 @@ name `hambird-unit`, is entered in the dashboard. `port` (8461 unless set), `ntp
 ## Firmware update
 
 The dashboard's button "Send firmware to the unit" makes the server offer the `.bin`. The unit stops
-transmitting, fetches the file piece by piece over the sealed link into a part of the flash of its own and
-compares its SHA-256 there. Only then it copies the running firmware aside, writes the new one over it from a
-routine in RAM, and restarts. The new firmware is on trial until the server has answered it; it restarts when
-that has not happened after three minutes, and at the fourth start the firmware before comes back.
+transmitting, fetches the file piece by piece over the sealed link into the slot that does not run, and compares
+its SHA-256 there. The running firmware is not touched, so a power failure during an update costs nothing. Then
+the boot ROM of the RP2350 starts the new firmware on trial ("try before you buy"): it stays only when it tells
+the boot ROM so, and it does that when the server has answered it. Any restart before that brings the firmware
+before back: a fault, the watchdog, or the unit itself after three minutes without the server. Among two
+firmwares that both stay, the boot ROM takes the higher version; a.b.c counts as (100 a + b).c.
 
-Two limits. There is no separate boot loader: a firmware that fails before its first lines run cannot bring
-the old one back. And if the power fails during the few seconds in which the flash is rewritten, the unit
-needs a firmware over USB; that way always works, because the Pico's USB boot loader is in ROM.
+Limits. All of this is written from the SDK's description of the boot ROM and has not run on a board; to be
+tried there first is that the trial lasts as long as the firmware feeds the watchdog, since the boot ROM starts
+a trial with a watchdog of about 17 seconds. An update needs the partition table: a board that got only the
+firmware over USB runs, but refuses updates. The way over USB always works, because the boot loader is in ROM.
 
-The flash, from its start: the firmware (at most 640 KB; it has about 380 KB), the firmware fetched, the
-firmware before, then one sector each for the update's state, the settings the server sent, and the unit's own
-settings. See `pico/board.h`.
+The flash: the table of partitions, slot A and slot B of 1 MB each (the firmware has about 380 KB), and at the
+end one sector each for the update's note, the settings the server sent, and the unit's own settings. See `pico/board.h`.

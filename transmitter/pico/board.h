@@ -9,16 +9,14 @@ enum { PIN_LED_ERROR = 2, PIN_LED_SYNC, PIN_LED_TX, PIN_LED_BEACON };
 enum { PIN_DAC_SCK = 10, PIN_DAC_SDI, PIN_PA_INHIBIT, PIN_DAC_CS, PIN_TXEN, PIN_RXEN, PIN_MISO, PIN_NSS, PIN_SCK, PIN_MOSI, PIN_NRST, PIN_BUSY };
 enum { PIN_ADC_FWD = 26, PIN_ADC_REV, PIN_ADC_TEMP };
 
-/* The 4 MB of flash of the Pico 2 W, from its start:
- *   0x000000  the firmware that runs, at most 1 MB
- *   0x100000  a firmware fetched from the server, until it is checked
- *   0x200000  the firmware before the last update: the way back
- *   0x3E0000  what an update left to do or to confirm
+/* The 4 MB of flash of the Pico 2 W, as pico/partitions.json divides them:
+ *   the table of partitions at the start
+ *   slot A and slot B, 1 MB each: the firmware that runs and the one before, or one on its way in
+ *   0x3E0000  what an update left to confirm
  *   0x3E1000  the settings the server sent last
- *   0x3E2000  this unit's own settings: Wi-Fi, key, port. An update never touches them. */
+ *   0x3E2000  this unit's own settings: Wi-Fi, key, port. An update never touches them.
+ * Where the slots are is asked of the boot ROM, not written here. */
 #define APP_MAX 0x100000u
-#define STAGING_OFF 0x100000u
-#define PREVIOUS_OFF 0x200000u
 #define STATE_OFF 0x3E0000u
 #define SETTINGS_OFF 0x3E1000u
 #define CONFIG_OFF 0x3E2000u

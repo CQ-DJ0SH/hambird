@@ -56,6 +56,5 @@ behind the low-pass, and shows its state on four LEDs. No bill of materials yet.
   directly behind a window of plastic in the case wall, on the side away from the PA, in a chamber of its own with
   feed-through capacitors on its lines; or a board with an antenna socket (U.FL to an SMA socket in the wall) takes
   its place, which changes the firmware's target but not the circuit.
-- **Firmware over Wi-Fi:** the firmware keeps the one before in the flash and goes back to it if a new one does
-  not confirm itself. The boot ROM of the Pico 2 W could do this by itself with two firmware slots; the firmware
-  does not use that yet.
+- **Firmware over Wi-Fi:** the boot ROM of the Pico 2 W holds two firmware slots. A new firmware goes into the
+  free one, runs on trial, and the one before comes back by itself if the new one does not confirm itself.

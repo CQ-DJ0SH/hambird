@@ -624,7 +624,7 @@ static void watch(void) {
     }
     if (mono - u.watch_at < 500) return;
     u.watch_at = mono;
-    if (mono - u.started > TRIAL_MS && hal_ota_applied()) {        /* counted by the board: after three starts the old one is back */
+    if (mono - u.started > TRIAL_MS && hal_ota_applied()) {        /* the board brings the firmware before back, at once or after some starts */
         hal_pa(0);
         hal_restart();
     }

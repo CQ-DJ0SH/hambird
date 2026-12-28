@@ -2,13 +2,14 @@
 #include <math.h>
 #include <string.h>
 #include "pico/stdlib.h"
+#include "pico/bootrom.h"
+#include "boot/picobin.h"
+#include "boot/picoboot_constants.h"
 #include "pico/cyw43_arch.h"
 #include "pico/rand.h"
 #include "hardware/adc.h"
 #include "hardware/flash.h"
 #include "hardware/spi.h"
-#include "hardware/structs/psm.h"
-#include "hardware/structs/watchdog.h"
 #include "hardware/sync.h"
 #include "hardware/watchdog.h"
 #include "lwip/dns.h"
@@ -24,7 +25,8 @@ static uint8_t sector[SECTOR];
 const char version_mark[] = HB_VERSION_MARK;
 
 /* ---- flash */
-#define AT(offset) ((const uint8_t *)(XIP_BASE + (offset)))
+/* The flash by its own addresses: the running firmware sees its slot at XIP_BASE, wherever the slot is. */
+#define AT(offset) ((const uint8_t *)(XIP_NOCACHE_NOALLOC_NOTRANSLATE_BASE + (offset)))
 
 static void flash_put(uint32_t offset, const uint8_t *data) {      /* one sector */
     uint32_t irq = save_and_disable_interrupts();
@@ -59,69 +61,73 @@ void hal_settings_save(const char *text) {
     if (n <= SECTOR && memcmp(AT(SETTINGS_OFF), text, n)) flash_text(SETTINGS_OFF, text, n);      /* written only when changed */
 }
 
-/* ---- a new firmware. It is fetched into a place of its own and checked there. Then the running firmware is
- * kept as the way back, and a routine in RAM writes the new one over it and restarts. The new firmware is on
- * trial until the server has answered it; after three starts without that, the one before comes back. If the
- * power fails while the routine writes (a few seconds), the unit needs a firmware over USB. */
-#define STATE_MAGIC 0x4842534Fu
-#define STATE_TRIAL 3u                 /* 3 -> 1 needs no erase */
-#define STATE_ROLLED 1u
-typedef struct { uint32_t magic, state, previous_size, tries; } ota_state;
-extern char __flash_binary_end;
+/* ---- a new firmware. The flash holds two slots for it (pico/partitions.json), and the boot ROM of the RP2350
+ * picks between them. A new firmware is written into the slot that does not run and checked there; the running
+ * one is not touched, so a power failure costs nothing. Then the boot ROM starts the new one on trial: it is
+ * built as "try before you buy" and stays only if it tells the boot ROM so, which it does when the server has
+ * answered it. A restart before that, by a fault, by the watchdog or by the unit itself after three minutes
+ * without the server, brings back the firmware before. */
+#define STATE_MAGIC 0x48425332u
+#define STATE_TRIAL 3u
+typedef struct { uint32_t magic, state, slot; } ota_state;
+static uint32_t work[1024];            /* what the boot ROM asks for as work area */
+static uint32_t target_off, target_size;
 static int ota_filled, ota_sector;
+static bool trial;
 
 static const ota_state *state(void) { return (const ota_state *)AT(STATE_OFF); }
 
-static void state_program(const ota_state *s) {            /* clears bits only: no erase */
-    static uint8_t page[FLASH_PAGE_SIZE];
-    memset(page, 0xFF, sizeof page);
-    memcpy(page, s, sizeof *s);
+static bool slot_place(int n, uint32_t *off, uint32_t *size) {
+    uint32_t b[3], want = PT_INFO_PARTITION_LOCATION_AND_FLAGS | PT_INFO_SINGLE_PARTITION;
+    int r = rom_get_partition_table_info(b, 3, want | ((uint32_t)n << 24));
+    if (r < 0 && rom_load_partition_table((uint8_t *)work, sizeof work, false) == BOOTROM_OK)     /* not read yet, after a restart by the watchdog */
+        r = rom_get_partition_table_info(b, 3, want | ((uint32_t)n << 24));
+    if (r != 3 || b[0] != want) return false;
+    uint32_t first = (b[1] >> PICOBIN_PARTITION_LOCATION_FIRST_SECTOR_LSB) & 0x1fffu;
+    uint32_t last = (b[1] >> PICOBIN_PARTITION_LOCATION_LAST_SECTOR_LSB) & 0x1fffu;
+    *off = first * SECTOR;
+    *size = (last + 1 - first) * SECTOR;
+    return last >= first && *off + *size <= STATE_OFF;
+}
+
+/* The slot the running firmware is in, 0 or 1; -1 if the flash has no two slots. */
+static int slot_running(void) {
+    intptr_t home = rom_flash_runtime_to_storage_addr(XIP_BASE);
+    uint32_t off, size;
+    for (int n = 0; n < 2; n++)
+        if (slot_place(n, &off, &size) && home >= 0 && (uint32_t)home == off) return n;
+    return -1;
+}
+
+static void state_erase(void) {
     uint32_t irq = save_and_disable_interrupts();
-    flash_range_program(STATE_OFF, page, FLASH_PAGE_SIZE);
+    flash_range_erase(STATE_OFF, SECTOR);
     restore_interrupts(irq);
 }
 
-/* Copies a firmware over the running one and restarts. Runs from RAM with interrupts off, and calls nothing
- * that lives in flash: the SDK's flash routines are in RAM as well. */
-static void __no_inline_not_in_flash_func(replace_firmware)(uint32_t from, uint32_t size) {
-    (void)save_and_disable_interrupts();
-    hw_clear_bits(&watchdog_hw->ctrl, WATCHDOG_CTRL_ENABLE_BITS);
-    for (uint32_t off = 0; off < size; off += SECTOR) {
-        const volatile uint8_t *src = (const volatile uint8_t *)(XIP_BASE + from + off);
-        for (uint32_t i = 0; i < SECTOR; i++) sector[i] = src[i];
-        flash_range_erase(off, SECTOR);
-        flash_range_program(off, sector, SECTOR);
-    }
-    psm_hw->wdsel = PSM_WDSEL_BITS & ~(PSM_WDSEL_ROSC_BITS | PSM_WDSEL_XOSC_BITS);
-    hw_set_bits(&watchdog_hw->ctrl, WATCHDOG_CTRL_TRIGGER_BITS);
-    for (;;) {
-    }
-}
-
 static void ota_boot(void) {
+    boot_info_t info;
+    bool pending = rom_get_boot_info(&info) && (info.tbyb_and_update_info & BOOT_TBYB_AND_UPDATE_FLAG_BUY_PENDING);
     const ota_state *s = state();
-    if (s->magic != STATE_MAGIC) return;
-    if (s->state == STATE_ROLLED) {
-        cause = "firmware rolled back";
-        hal_ota_clear();
-    } else if (s->state == STATE_TRIAL) {
-        ota_state next = *s;
-        int starts = 32 - __builtin_popcount(s->tries);
-        if (starts >= 3 && s->previous_size && s->previous_size <= APP_MAX) {
-            next.state = STATE_ROLLED;
-            state_program(&next);
-            replace_firmware(PREVIOUS_OFF, s->previous_size);
+    if (s->magic == STATE_MAGIC && s->state == STATE_TRIAL) {
+        if ((int)s->slot != slot_running()) {
+            cause = "firmware rolled back";
+            state_erase();
+        } else if (pending) {
+            cause = "firmware on trial";
+            trial = true;
+        } else {
+            state_erase();                                 /* confirmed already, the note was left over */
         }
-        next.tries = s->tries << 1;
-        state_program(&next);
-        cause = "firmware on trial";
+    } else if (pending) {
+        rom_explicit_buy((uint8_t *)work, sizeof work);    /* put on over USB: nothing to wait for */
     }
 }
 
-static void sha_flash(uint32_t offset, int size, uint8_t out[32]) {
+static void sha_flash(const uint8_t *from, int size, uint8_t out[32]) {
     hb_sha256 c;
     hb_sha256_init(&c);
-    hb_sha256_update(&c, AT(offset), (size_t)size);
+    hb_sha256_update(&c, from, (size_t)size);
     hb_sha256_final(&c, out);
 }
 
@@ -129,22 +135,26 @@ const char *hal_ota_name(void) { return "hambird-unit-pico2_w.bin"; }
 int hal_ota_max(void) { return APP_MAX; }
 bool hal_ota_same(int size, const uint8_t sha[32]) {
     uint8_t have[32];
-    sha_flash(0, size, have);
+    sha_flash((const uint8_t *)XIP_BASE, size, have);
     return !memcmp(have, sha, 32);
 }
 bool hal_ota_begin(int size) {
+    int running = slot_running();
     ota_filled = ota_sector = 0;
-    return size > 0 && size <= (int)APP_MAX;
+    target_size = 0;
+    if (running < 0 || !slot_place(1 - running, &target_off, &target_size)) return false;      /* no two slots in this flash */
+    if (target_size > APP_MAX) target_size = APP_MAX;
+    return size > 0 && (uint32_t)size <= target_size;
 }
 static void ota_flush(void) {
     if (!ota_filled) return;
     memset(sector + ota_filled, 0xFF, SECTOR - (size_t)ota_filled);
-    flash_put(STAGING_OFF + (uint32_t)ota_sector * SECTOR, sector);
+    flash_put(target_off + (uint32_t)ota_sector * SECTOR, sector);
     ota_sector++;
     ota_filled = 0;
 }
 bool hal_ota_write(int offset, const uint8_t *data, int n) {
-    if (offset != ota_sector * (int)SECTOR + ota_filled || offset + n > (int)APP_MAX) return false;
+    if (offset != ota_sector * (int)SECTOR + ota_filled || (uint32_t)(offset + n) > target_size) return false;
     while (n) {
         int take = (int)SECTOR - ota_filled < n ? (int)SECTOR - ota_filled : n;
         memcpy(sector + ota_filled, data, (size_t)take);
@@ -158,26 +168,26 @@ bool hal_ota_write(int offset, const uint8_t *data, int n) {
 bool hal_ota_check(int size, const uint8_t sha[32]) {
     uint8_t have[32];
     ota_flush();
-    sha_flash(STAGING_OFF, size, have);
+    if (!target_size || (uint32_t)size > target_size) return false;
+    sha_flash(AT(target_off), size, have);
     return !memcmp(have, sha, 32);
 }
 void hal_ota_apply(int size) {
-    uint32_t running = (uint32_t)((uintptr_t)&__flash_binary_end - XIP_BASE);
-    ota_state s = {STATE_MAGIC, STATE_TRIAL, running, 0xFFFFFFFFu};
-    if (running > APP_MAX) return;
-    for (uint32_t off = 0; off < running; off += SECTOR) {         /* the way back */
-        memcpy(sector, AT(off), SECTOR);
-        flash_put(PREVIOUS_OFF + off, sector);
-        watchdog_update();
-    }
+    int running = slot_running();
+    ota_state s = {STATE_MAGIC, STATE_TRIAL, (uint32_t)(1 - running)};
+    (void)size;
+    if (running < 0 || !target_size) return;
     flash_text(STATE_OFF, &s, sizeof s);
-    replace_firmware(STAGING_OFF, (uint32_t)size);
+    rom_reboot(REBOOT2_FLAG_REBOOT_TYPE_FLASH_UPDATE | REBOOT2_FLAG_NO_RETURN_ON_SUCCESS, 100, XIP_BASE + target_off, 0);
+    for (;;) {
+    }
 }
-bool hal_ota_applied(void) { return state()->magic == STATE_MAGIC && state()->state == STATE_TRIAL; }
-void hal_ota_clear(void) {
-    uint32_t irq = save_and_disable_interrupts();
-    flash_range_erase(STATE_OFF, SECTOR);
-    restore_interrupts(irq);
+bool hal_ota_applied(void) { return trial; }
+void hal_ota_clear(void) {                                 /* the server has answered: this firmware stays */
+    if (!trial) return;
+    rom_explicit_buy((uint8_t *)work, sizeof work);
+    state_erase();
+    trial = false;
 }
 
 /* ---- time */

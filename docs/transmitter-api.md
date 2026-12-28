@@ -105,12 +105,12 @@ of the flash that an update does not touch.
 3. The unit stops transmitting (`state: "updating"`) and asks for the file piece by piece:
    `{"t": "ota_get", "path", "offset"}` is answered with `{"t": "ota_data", "path", "offset", "data"}`, up to
    1024 bytes in base64. Like every message these travel sealed, so nobody else can feed the unit code.
-4. The file goes into a part of the flash of its own, and its SHA-256 is compared there. A wrong checksum and
-   nothing is changed. A firmware the unit already runs is not fetched.
-5. Then the unit keeps the running firmware as the way back, writes the new one over it and restarts.
-6. The new firmware is on trial: when the server has answered its first `status`, it reports `done`. A firmware
-   on trial that has no answer three minutes after its start restarts, and at the fourth start the firmware
-   before comes back.
+4. The file goes into the firmware slot that does not run, and its SHA-256 is compared there. A wrong checksum
+   and nothing is changed. A firmware the unit already runs is not fetched.
+5. Then the unit restarts into the new firmware; the one that ran stays in its slot as the way back.
+6. The new firmware is on trial: when the server has answered its first `status`, it tells the boot ROM that it
+   stays and reports `done`. Any restart before that brings the firmware before back, and the unit restarts by
+   itself when it has no answer three minutes after its start.
 
 The unit reports its progress with `ota` messages: `fetching`, `checked`, `restarting`, `done`, `failed`.
 Limits of this way are named in the [firmware's README](../transmitter/README.md).
