@@ -39,3 +39,5 @@ xcuserdata/
 # Transmitter unit: Wi-Fi password and the key shared with the server
 transmitter/config.py
 transmitter/settings.json
+transmitter/c/build/
+transmitter/c/tests/vectors.h

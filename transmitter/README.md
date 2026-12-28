@@ -27,6 +27,8 @@ keyed a transmitter.** The hardware is a draft that has not been built either. E
 
 Not in this version: listening between frames. MicroPython itself is renewed over USB.
 
+The same unit in C, without MicroPython, is in [c/](c/): one program, built with the Pico SDK.
+
 ## Files
 
 | File | |

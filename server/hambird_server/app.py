@@ -281,7 +281,7 @@ UNIT_FIRMWARE = Path(os.environ.get("HAMBIRD_UNIT_FIRMWARE") or
 
 def unit_firmware() -> dict:
     """Version and number of files of the firmware on offer, for the dashboard; empty if there is none."""
-    found = remote.firmware(UNIT_FIRMWARE)
+    found = remote.firmware(UNIT_FIRMWARE, (lora.unit or {}).get("image", ""))
     return {"version": found["version"], "files": len(found["files"])} if found else {}
 
 
@@ -776,11 +776,11 @@ async def new_unit_key() -> dict:
 async def send_unit_firmware() -> dict:
     """Tells the unit connected to fetch the firmware this server has. The unit stops transmitting, fetches
     and checks the files, restarts, and goes back to its old firmware if the new one does not reach the server."""
-    found = remote.firmware(UNIT_FIRMWARE)
-    if not found:
-        raise HTTPException(404, "no firmware for the unit on this server")
     if lora.unit is None:
         raise HTTPException(409, "no transmitter unit is connected")
+    found = remote.firmware(UNIT_FIRMWARE, lora.unit.get("image", ""))
+    if not found:
+        raise HTTPException(404, "no firmware for the unit on this server")
     unit_send({"t": "ota", **found})
     log.info("transmitter unit: firmware %s offered, %d files", found["version"], len(found["files"]))
     return {"ok": True, "version": found["version"]}

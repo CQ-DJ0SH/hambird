@@ -26,6 +26,10 @@ CONFIG = ("enabled", "frequency", "sf", "bw", "cr", "preamble", "net_id", "sende
 STATES = ("off", "starting", "ready", "fault", "updating")
 FIRMWARE_RE = re.compile(r"^hambird/[a-z0-9_]+\.py$")       # what of the firmware goes to a unit over the link
 FIRMWARE_SKIP = ("hambird/sim.py",)
+IMAGE_RE = re.compile(r"^[a-z0-9_-]{1,40}\.bin$")            # a unit with the firmware in C names the one file it takes
+IMAGE_MAX = 1 << 20
+VERSION_MARK = re.compile(rb"HBUNIT-VERSION=([0-9A-Za-z.+-]{1,24})\x00")
+_images: dict = {}                                            # (path, mtime, size) -> what firmware() found
 CHUNK = 1024
 OTA_STATES = ("fetching", "checked", "restarting", "done", "failed")
 KINDS = ("beacon", "call", "broadcast")
@@ -88,8 +92,9 @@ def text(v, n: int = 40) -> str:
 
 
 def hello(msg: dict) -> dict:
+    image = text(msg.get("image"), 44)
     return {"id": text(msg.get("id"), 24), "board": text(msg.get("board")), "firmware": text(msg.get("firmware"), 24),
-            "reset": text(msg.get("reset"))}
+            "reset": text(msg.get("reset")), "image": image if IMAGE_RE.match(image) else ""}
 
 
 def status(msg: dict) -> dict:
@@ -120,10 +125,31 @@ def frame(msg: dict) -> tuple[float, str, bytes, dict] | None:
     return ts / 1000, kind, data, {"fwd_w": number(msg.get("fwd_w"), 0, 1000), "swr": number(msg.get("swr"), 1, 99)}
 
 
-def firmware(folder) -> dict | None:
-    """The firmware in `folder` as a unit is told of it: its version (VERSION in hambird/unit.py) and every file
-    with size and SHA-256. None if there is none. Only the folder hambird goes over the link: main.py with the
-    way back to the old firmware, and config.py with the Wi-Fi password and the key, stay as they are on the unit."""
+def firmware(folder, image: str = "") -> dict | None:
+    """The firmware in `folder` as a unit is told of it: its version and every file with size and SHA-256.
+    None if there is none.
+
+    A unit with the MicroPython firmware gets the files of the folder hambird (version: VERSION in
+    hambird/unit.py); main.py with the way back to the old firmware, and config.py with the Wi-Fi password and
+    the key, stay as they are on the unit. A unit with the firmware in C names its `image`, one file in the
+    folder bin, whose version is written inside it."""
+    if image:
+        if not IMAGE_RE.match(image):
+            return None
+        try:
+            p = folder / "bin" / image
+            st = p.stat()
+            key = (str(p), st.st_mtime_ns, st.st_size)
+            if key not in _images:
+                data = p.read_bytes()
+                version = VERSION_MARK.search(data)
+                _images.clear()
+                _images[key] = {"version": version.group(1).decode(), "files": [
+                    {"path": "bin/" + image, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}]} \
+                    if version and 0 < len(data) <= IMAGE_MAX else None
+            return _images[key]
+        except OSError:
+            return None
     try:
         files = sorted(p for p in (folder / "hambird").iterdir() if p.is_file())
         version = re.search(r'^VERSION = "([0-9A-Za-z.+-]{1,24})"', (folder / "hambird" / "unit.py").read_text(), re.M)
@@ -142,7 +168,9 @@ def firmware(folder) -> dict | None:
 def firmware_chunk(folder, msg: dict) -> dict | None:
     """The piece of a firmware file a unit asks for with ota_get; None if it asks for anything else."""
     path, offset = msg.get("path"), msg.get("offset")
-    if not isinstance(path, str) or not FIRMWARE_RE.match(path) or path in FIRMWARE_SKIP:
+    if not isinstance(path, str) or path in FIRMWARE_SKIP:
+        return None
+    if not FIRMWARE_RE.match(path) and not (path.startswith("bin/") and IMAGE_RE.match(path[4:])):
         return None
     if isinstance(offset, bool) or not isinstance(offset, int) or not 0 <= offset < 1 << 20:
         return None

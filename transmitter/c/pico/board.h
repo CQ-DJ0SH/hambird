@@ -1,0 +1,40 @@
+/* The transmitter unit's hardware as in hardware/kicad/hambird-transmitter-pico, and what of the flash is
+ * used for what. GPIO numbers, not pin numbers of the board. */
+#ifndef BOARD_H
+#define BOARD_H
+#include <stdbool.h>
+#include <stdint.h>
+
+enum { PIN_LED_ERROR = 2, PIN_LED_SYNC, PIN_LED_TX, PIN_LED_BEACON };
+enum { PIN_DAC_SCK = 10, PIN_DAC_SDI, PIN_PA_INHIBIT, PIN_DAC_CS, PIN_TXEN, PIN_RXEN, PIN_MISO, PIN_NSS, PIN_SCK, PIN_MOSI, PIN_NRST, PIN_BUSY };
+enum { PIN_ADC_FWD = 26, PIN_ADC_REV, PIN_ADC_TEMP };
+
+/* The 2 MB of flash, from its start:
+ *   0x000000  the firmware that runs, at most 640 KB
+ *   0x0A0000  a firmware fetched from the server, until it is checked
+ *   0x140000  the firmware before the last update: the way back
+ *   0x1E0000  what an update left to do or to confirm
+ *   0x1E1000  the settings the server sent last
+ *   0x1E2000  this unit's own settings: Wi-Fi, server, key. An update never touches them. */
+#define APP_MAX 0x0A0000u
+#define STAGING_OFF 0x0A0000u
+#define PREVIOUS_OFF 0x140000u
+#define STATE_OFF 0x1E0000u
+#define SETTINGS_OFF 0x1E1000u
+#define CONFIG_OFF 0x1E2000u
+#define SECTOR 4096u
+
+#define CONFIG_MAGIC 0x48424346u
+typedef struct {
+    uint32_t magic;
+    char ssid[33], password[65], server[128], ntp[64], id[24];
+    uint8_t key[32];
+    bool key_set;
+    float cal_fwd_db, cal_rev_db;
+} unit_config;
+
+extern unit_config config;
+void board_init(void);                 /* pins, the amplifier off, an update's unfinished business */
+void board_net_start(void);            /* Wi-Fi with the settings in `config` */
+void config_save(void);
+#endif

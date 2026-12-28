@@ -49,7 +49,7 @@ what is said, and it does not have to. One unit is connected at a time; a new on
 
 | `t` | Fields | Meaning |
 |---|---|---|
-| `hello` | `id`, `board`, `firmware`, `reset` (reason of the last restart) | First message. |
+| `hello` | `id`, `board`, `firmware`, `reset` (reason of the last restart), `image` (only a unit with the firmware in C: the file it takes as its firmware) | First message. |
 | `status` | `state` (`off`, `starting`, `ready`, `fault`, `updating`), `fault`, `clock_synced`, `next`, `last_beacon`, `late_ms`, `fwd_w`, `rev_w`, `swr`, `temp_c`, `pa_level`, `queue`, `counts`, `airtime_hour`, `wifi_dbm`, `uptime` | Every 10 seconds and after every change of state. `fwd_w`, `rev_w` and `swr` are those of the last frame. |
 | `frame` | `ts`, `kind`, `hex`, `airtime`, `fwd_w`, `swr` | After every frame sent: what went out and what the bridge measured meanwhile. |
 | `ota` | `state` (`fetching`, `checked`, `restarting`, `done`, `failed`), `detail` | Progress of a firmware update. |
@@ -107,6 +107,17 @@ and never replaced. MicroPython itself is renewed over USB only.
    server, `main.py` puts the old files back at the fourth start.
 
 The unit reports its progress with `ota` messages: `fetching`, `checked`, `restarting`, `done`, `failed`.
+
+A firmware on trial that has no answer from the server three minutes after its start restarts, so that a
+server it cannot reach is counted as well.
+
+A unit with the firmware in C (`transmitter/c`) is one program, so one file is replaced: the unit names it in
+`hello` as `image`, the server looks for it in the folder `bin` of its unit firmware
+(`/opt/hambird-server/unit-firmware/bin/hambird-unit-pico_w.bin`) and offers it as the one entry of `files`,
+with the path `bin/<image>`. The unit fetches it into a part of the flash of its own, compares the SHA-256
+there, keeps the running firmware as the way back, writes the new one over it and restarts. Trial,
+confirmation and the way back at the fourth start are the same. The unit's own settings (Wi-Fi, server, key)
+are in a part of the flash that an update does not touch.
 
 ## Open points
 

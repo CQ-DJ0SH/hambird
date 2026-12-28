@@ -13,7 +13,7 @@ import time
 from . import protocol
 from .link import Seal, WebSocket
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 DEFAULTS = {"enabled": False, "frequency": 434900000, "sf": 9, "bw": 125000, "cr": 5, "preamble": 8, "net_id": 0x2B,
             "sender": 1, "slot": 0, "beacon": True, "call_repeats": 3, "broadcast_min": 10, "duty_limit": 10,
             "drive_dbm": 17, "pa_level": 0, "swr_limit": 2.5, "temp_limit": 70, "lost_contact_s": 300}
@@ -32,6 +32,7 @@ SETTINGS_FILE = "settings.json"
 OTA_FILE = "ota.json"             # written before new files are put in place, removed when they have proved themselves
 OTA_FILES_MAX, OTA_SIZE_MAX = 16, 65536
 OTA_WAIT_S = 20                   # for one piece of a file
+TRIAL_MS = 180000                 # a firmware on trial that the server has not answered by then starts anew
 
 
 def ota_path_ok(path):
@@ -136,6 +137,7 @@ class Unit:
         self.root, self.boot_note = data_dir, boot_note
         self.file = data_dir + SETTINGS_FILE
         self.ota = self.chunk = None          # the firmware being fetched, and the piece that came last
+        self.trial = exists(data_dir + OTA_FILE)
         self.s = dict(DEFAULTS)
         self.stopped = False                  # the server said stop: off until its next config
         self.queue, self.heard, self.out = [], [], []
@@ -399,6 +401,7 @@ class Unit:
     # -- firmware over the link
     def confirm(self):
         """The server answered: a firmware on trial has proved itself. Its predecessor is removed."""
+        self.trial = False
         if not exists(self.root + OTA_FILE):
             return
         try:
@@ -490,6 +493,9 @@ class Unit:
             b.feed()
             blink ^= 1
             now = b.mono_ms()
+            if self.trial and now - self.started > TRIAL_MS:      # main.py counts: after three starts the old one is back
+                b.pa(0)
+                b.restart()
             if b.online() and (synced_at is None or now - synced_at > HOUR_MS):
                 if await b.sync_time(self.ntp):
                     synced_at = now

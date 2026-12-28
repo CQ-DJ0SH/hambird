@@ -205,3 +205,23 @@ class Unit(unittest.TestCase):
         for bad in ({"path": "config.py", "offset": 0}, {"path": "hambird/../config.py", "offset": 0}, {"path": "hambird/sim.py", "offset": 0},
                     {"path": "hambird/unit.py", "offset": -1}, {"path": "hambird/missing.py", "offset": 0}, {"path": 3}):
             self.assertIsNone(remote.firmware_chunk(folder, bad))
+
+    def test_firmware_in_c_for_the_unit(self):
+        import hashlib
+        import tempfile
+        from pathlib import Path
+        from hambird_server import remote
+        folder = Path(tempfile.mkdtemp())
+        (folder / "bin").mkdir()
+        data = b"\x00" * 3000 + b"HBUNIT-VERSION=0.3.0\x00" + b"\x01" * 500
+        (folder / "bin" / "hambird-unit-pico_w.bin").write_bytes(data)
+        (folder / "bin" / "no-version.bin").write_bytes(b"\x00" * 100)
+        found = remote.firmware(folder, "hambird-unit-pico_w.bin")
+        self.assertEqual(found, {"version": "0.3.0", "files": [
+            {"path": "bin/hambird-unit-pico_w.bin", "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}]})
+        for image in ("no-version.bin", "missing.bin", "../secret.bin", "x.txt"):
+            self.assertIsNone(remote.firmware(folder, image))
+        self.assertEqual(remote.hello({"id": "a", "image": "hambird-unit-pico_w.bin"})["image"], "hambird-unit-pico_w.bin")
+        self.assertEqual(remote.hello({"id": "a", "image": "../../etc/passwd"})["image"], "")
+        self.assertIsNotNone(remote.firmware_chunk(folder, {"path": "bin/hambird-unit-pico_w.bin", "offset": 1024}))
+        self.assertIsNone(remote.firmware_chunk(folder, {"path": "bin/../bin/hambird-unit-pico_w.bin", "offset": 0}))
