@@ -50,7 +50,7 @@ behind the low-pass, and shows its state on four LEDs. No bill of materials yet.
   module has castellated pads at 1.27 mm (soldered by hand to an adapter), and the four capacitors of the low-pass are
   porcelain chips, because wire leads are inductors at 434 MHz and the capacitors carry the full RF current.
 - **Supply:** the isolated converter feeds the logic only. PA and logic share the RF ground in any case, so the
-  two grounds meet at one point (NT1). The unit as a whole is isolated from the station when its 12.5 V come from
+  two grounds meet at one point (NT1). The unit as a whole is isolated from the station when its supply (12.5 to 13.8 V) comes from
   a supply of its own, since Wi-Fi is its only other connection besides the antenna.
 - **Wi-Fi in a metal case:** the Pico 2 W has its antenna on the board and no socket for another one. Either it sits
   directly behind a window of plastic in the case wall, on the side away from the PA, in a chamber of its own with

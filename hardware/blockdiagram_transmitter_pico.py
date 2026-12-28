@@ -17,7 +17,7 @@ T = {
         dac=("D/A-Wandler + Verstärker", "Gate-Spannung: Pegel und", "Tastung je Frame"), gate="VGG",
         meas=("Messung", "2 × AD8307: Vorlauf, Rücklauf", "NTC am Kühlkörper"), adc="A/D: Vorlauf, Rücklauf, Temperatur",
         leds=("4 LEDs", "Error · Sync · TX · Beacon"), spi="SPI", fwd="Vor-/Rücklauf", temp="Temperatur",
-        supply="Versorgung", s1=("12,5 V", "Netzteil, 15 A"), s2=("DC/DC-Wandler", "galvanisch getrennt, 5 V"), s3=("Linearregler", "3,3 V"),
+        supply="Versorgung", s1=("12,5 bis 13,8 V", "Netzteil, 15 A"), s2=("DC/DC-Wandler", "galvanisch getrennt, 5 V"), s3=("Linearregler", "3,3 V"),
         to1="→ Endstufe", to2="→ Pico 2 W, LEDs", to3="→ Funkmodul, D/A-Wandler, Detektoren",
         note="Entwurf, nicht aufgebaut. Der Pico hält den Takt selbst: fällt der Server aus, sendet er bis zur eingestellten Frist weiter und schaltet dann ab."),
     "en": dict(
@@ -30,7 +30,7 @@ T = {
         dac=("D/A converter + amplifier", "gate voltage: level and", "keying per frame"), gate="VGG",
         meas=("Measurement", "2 × AD8307: forward, reflected", "NTC on the heat sink"), adc="A/D: forward, reflected, temperature",
         leds=("4 LEDs", "Error · Sync · TX · Beacon"), spi="SPI", fwd="forward / reflected", temp="temperature",
-        supply="Supply", s1=("12.5 V", "power supply, 15 A"), s2=("DC/DC converter", "isolated, 5 V"), s3=("Linear regulator", "3.3 V"),
+        supply="Supply", s1=("12.5 to 13.8 V", "power supply, 15 A"), s2=("DC/DC converter", "isolated, 5 V"), s3=("Linear regulator", "3.3 V"),
         to1="→ power amplifier", to2="→ Pico 2 W, LEDs", to3="→ radio module, D/A converter, detectors",
         note="Draft, not built. The Pico keeps the timing itself: if the server fails it goes on sending until the time set, then switches off."),
 }

@@ -15,13 +15,13 @@ T = {
         file="hambird-sendeeinheit-schaltplan.svg", comma=",",
         title="HamBird-Sendeeinheit", sub="Schaltplan · Pico 2 W, SX1268, RA60H4047M1 · über WLAN gesteuert",
         rev="Version 0.9 · Stand 12/2026", sheet="Blatt 1/1",
-        s_pwr="Stromversorgung: 12,5 V, Logik über galvanisch getrennten DC/DC-Wandler",
+        s_pwr="Stromversorgung: 12,5 bis 13,8 V, Logik über galvanisch getrennten DC/DC-Wandler",
         s_ctl="Steuerung: Raspberry Pi Pico 2 W, SX1268-Modul, LEDs, Temperatur",
         s_gate="Sendefreigabe und Leistung: D/A-Wandler, Verstärker ×1,56, Sperre",
         s_swr="SWR-Messung: zwei logarithmische Detektoren",
         s_rf="HF-Pfad 434,900 MHz", pad="3-dB-Dämpfungsglied", lpf="Tiefpass mit 7 Elementen, fg ≈ 480 MHz",
         ext="extern am Standort", cav=("Cavity-", "Bandpass", "70 cm"), ant="Rundstrahler", coax="Koax 50 Ω", nsock="N-Buchse",
-        pwr_in="12,5 V / ≥ 15 A", dcdc="DC/DC isoliert", iso=("U5 trennt die Logikversorgung von der 12,5-V-Zuleitung.", "Logik- und HF-Masse treffen sich nur in einem Punkt (NT1)", "neben U3: Der Rückstrom der Endstufe bleibt aus der Logik."),
+        pwr_in="12,5–13,8 V / ≥ 15 A", dcdc="DC/DC isoliert", iso=("U5 trennt die Logikversorgung von der Zuleitung der Endstufe.", "Logik- und HF-Masse treffen sich nur in einem Punkt (NT1)", "neben U3: Der Rückstrom der Endstufe bleibt aus der Logik."),
         pico=("Raspberry Pi Pico 2 W", "gesockelt", "WLAN · Zeit per SNTP"), mod=("SX1268-Modul", "E22-400M22S", "TCXO, +22 dBm"),
         leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", setup="Setup", heat="am Kühlkörper von U3",
         reg=("Linearregler 3,3 V für Funkmodul,", "D/A-Wandler und Detektoren"),
@@ -46,13 +46,13 @@ T = {
         file="hambird-transmitter-unit-schematic.svg", comma=".",
         title="HamBird transmitter unit", sub="Schematic · Pico 2 W, SX1268, RA60H4047M1 · controlled over Wi-Fi",
         rev="Version 0.9 · as of 12/2026", sheet="Sheet 1/1",
-        s_pwr="Power supply: 12.5 V, the logic through an isolated DC/DC converter",
+        s_pwr="Power supply: 12.5 to 13.8 V, the logic through an isolated DC/DC converter",
         s_ctl="Control: Raspberry Pi Pico 2 W, SX1268 module, LEDs, temperature",
         s_gate="TX enable and power: D/A converter, amplifier ×1.56, inhibit",
         s_swr="SWR bridge: two logarithmic detectors",
         s_rf="RF path 434.900 MHz", pad="3 dB attenuator", lpf="Low-pass with 7 elements, fc ≈ 480 MHz",
         ext="external, on site", cav=("Cavity", "band-pass", "70 cm"), ant="Omni antenna", coax="Coax 50 Ω", nsock="N socket",
-        pwr_in="12.5 V / ≥ 15 A", dcdc="DC/DC isolated", iso=("U5 isolates the logic supply from the 12.5 V feed.", "Logic ground and RF ground meet at one point only (NT1),", "next to U3: the PA's return current stays out of the logic."),
+        pwr_in="12.5–13.8 V / ≥ 15 A", dcdc="DC/DC isolated", iso=("U5 isolates the logic supply from the amplifier's feed.", "Logic ground and RF ground meet at one point only (NT1),", "next to U3: the PA's return current stays out of the logic."),
         pico=("Raspberry Pi Pico 2 W", "on sockets", "Wi-Fi · time by SNTP"), mod=("SX1268 module", "E22-400M22S", "TCXO, +22 dBm"),
         leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", setup="Setup", heat="on the heat sink of U3",
         reg=("Linear regulator 3.3 V for radio module,", "D/A converter and detectors"),
@@ -113,7 +113,7 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
     s.wire((120, y), (160, y)); s.fuse_h(190, y, "F1", "15 A")
     s.wire((220, y), (470, y))
     s.wire((120, y + 40), (160, y + 40), (160, y + 62)); s.gnd(160, y + 62)
-    s.dot(270, y); s.wire((270, y), (270, y + 10)); s.diode_v(270, y + 30, "D1", "P6KE15A"); s.gnd(270, y + 50)
+    s.dot(270, y); s.wire((270, y), (270, y + 10)); s.diode_v(270, y + 30, "D1", "P6KE18A"); s.gnd(270, y + 50)
     s.dot(370, y); s.wire((370, y), (370, y + 10)); s.cap_v(370, y + 30, "C1", "1000 µF / 25 V", True); s.gnd(370, y + 50)
     s.label(470, y, "+12V5", "R", "pwr")
 

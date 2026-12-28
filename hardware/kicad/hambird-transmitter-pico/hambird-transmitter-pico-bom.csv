@@ -8,7 +8,7 @@ C10,1,"Electrolytic capacitor 470 uF, 25 V, low ESR",,,Open,At the VDD pin of U3
 C12 C17 C18 C20 C21,5,"Ceramic capacitor 1 nF, C0G, 50 V, 5 mm pitch","disc, 5 mm",,Any,,
 C13 C16,2,"Capacitor 6.8 pF, porcelain or high-Q C0G, 500 V",1210,,Open,"Low-pass behind the PA, 50 W: starting value, tune",
 C14 C15,2,"Capacitor 12 pF, porcelain or high-Q C0G, 500 V",1210,,Open,"Low-pass behind the PA, 50 W: starting value, tune",
-D1,1,"TVS diode 15 V, 600 W, DO-15",DO-15,,P6KE15A,,
+D1,1,"TVS diode 18 V, 600 W, DO-15",DO-15,,P6KE18A,Stays off at 13.8 V plus tolerance; the P6KE15A would conduct from 14.3 V,
 D2,1,"LED 3 mm, red",3 mm,,Any,Error,
 D3,1,"LED 3 mm, green",3 mm,,Any,Sync,
 D4,1,"LED 3 mm, yellow",3 mm,,Any,TX,

@@ -14,10 +14,10 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <rect width="1780" height="1270" fill="#fff"/>
 <rect x="10" y="10" width="1760" height="1250" fill="none" stroke="#1e2227" stroke-width="2"/>
 <rect x="30" y="30" width="1720" height="200" rx="4" fill="#f5f6f2" stroke="#c4c8c2"/>
-<text x="42" y="52" class="h" text-anchor="start">Power supply: 12.5 V, the logic through an isolated DC/DC converter</text>
+<text x="42" y="52" class="h" text-anchor="start">Power supply: 12.5 to 13.8 V, the logic through an isolated DC/DC converter</text>
 <rect class="c ic" x="60" y="85" width="60" height="90" rx="3"/>
 <text x="90" y="77" class="r" text-anchor="middle">J1</text>
-<text x="60" y="198" class="v" text-anchor="start">12.5 V / ≥ 15 A</text>
+<text x="60" y="198" class="v" text-anchor="start">12.5–13.8 V / ≥ 15 A</text>
 <text x="72" y="115" class="b" text-anchor="start">+</text>
 <text x="72" y="155" class="b" text-anchor="start">−</text>
 <polyline class="w" points="120,110 160,110"/>
@@ -35,7 +35,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <path class="c f" d="M261 148h18l-9 -16z"/>
 <path class="c" stroke-width="2.4" d="M261 132h18"/>
 <text x="285" y="138" class="r" text-anchor="start">D1</text>
-<text x="285" y="153" class="v" text-anchor="start">P6KE15A</text>
+<text x="285" y="153" class="v" text-anchor="start">P6KE18A</text>
 <path class="c" d="M270 160v6M259 166h22M263 170h14M267 174h6"/>
 <circle cx="370" cy="110" r="3.6" fill="#1e2227"/>
 <polyline class="w" points="370,110 370,120"/>
@@ -101,7 +101,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <path class="c" d="M1280 160v6M1269 166h22M1273 170h14M1277 174h6"/>
 <polygon points="1340,110 1349,100 1389,100 1389,120 1349,120" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
 <text x="1368.5" y="114.5" class="n" text-anchor="middle">+5V</text>
-<text x="1420" y="102" class="s" text-anchor="start">U5 isolates the logic supply from the 12.5 V feed.</text>
+<text x="1420" y="102" class="s" text-anchor="start">U5 isolates the logic supply from the amplifier&#x27;s feed.</text>
 <text x="1420" y="119" class="s" text-anchor="start">Logic ground and RF ground meet at one point only (NT1),</text>
 <text x="1420" y="136" class="s" text-anchor="start">next to U3: the PA&#x27;s return current stays out of the logic.</text>
 <rect x="30" y="250" width="1160" height="600" rx="4" fill="#f5f6f2" stroke="#c4c8c2"/>

@@ -49,10 +49,10 @@ make_box("Coupler", "U", "Directional coupler: two coupled microstrip lines on t
          [("IN", "IN", P), ("FWD", "FWD", P)], [("OUT", "OUT", P), ("REV", "REV", P)], [("GND", "GND", "power_in")], numbers=False)
 
 # =============================================================== POWER SUPPLY
-box(15, 20, 405, 66, "Power supply: 12.5 V, at least 15 A; the logic through an isolated DC/DC converter")
-part("Connector_Generic:Conn_01x02", "J1", "12.5 V in", 30, 44, {"1": "VIN", "2": "GND"}, r=180, props_at=(40, 34, 40, 36.5))
+box(15, 20, 405, 66, "Power supply: 12.5 to 13.8 V, at least 15 A; the logic through an isolated DC/DC converter")
+part("Connector_Generic:Conn_01x02", "J1", "12.5-13.8 V in", 30, 44, {"1": "VIN", "2": "GND"}, r=180, props_at=(40, 34, 40, 36.5))
 part("Device:Fuse", "F1", "15 A", 52, 44, {"1": "VIN", "2": "+12V5"})
-part("Device:D_Zener", "D1", "P6KE15A", 78, 44, {"1": "+12V5", "2": "GND"}, r=180, footprint="Diode_THT:D_DO-15_P12.70mm_Horizontal", props_at=(82, 37, 82, 39.5))
+part("Device:D_Zener", "D1", "P6KE18A", 78, 44, {"1": "+12V5", "2": "GND"}, r=180, footprint="Diode_THT:D_DO-15_P12.70mm_Horizontal", props_at=(82, 37, 82, 39.5))
 part("Device:C_Polarized", "C1", "1000u 25V", 100, 44, {"1": "+12V5", "2": "GND"})
 flag("+12V5", 122, 40); flag("GND", 134, 40)
 part(L, "L1", "100u 0.5A", 152, 44, {"1": "+12V5", "2": "V12_LOGIC"})
@@ -64,7 +64,7 @@ part("Device:C_Polarized", "C3", "220u 10V", 258, 44, {"1": "+5V", "2": "GND_ISO
 ct("C4", "100n", 272, 44, "+5V", "GND_ISO")
 flag("GND_ISO", 286, 40)
 part("Device:NetTie_2", "NT1", "star point", 306, 46, {"1": "GND_ISO", "2": "GND"}, props_at=(300, 50, 300, 52.5))
-text("U5 isolates the logic supply from the 12.5 V feed.\nIts output ground GND_ISO meets the RF ground at\none point only (NT1, next to U3): the PA's return\n"
+text("U5 isolates the logic supply from the amplifier's feed.\nIts output ground GND_ISO meets the RF ground at\none point only (NT1, next to U3): the PA's return\n"
      "current and the converter's noise stay out of the\nlogic ground. L1, C2: filter in front of U5.", 334, 34, 1.3)
 
 # =============================================================== CONTROL
