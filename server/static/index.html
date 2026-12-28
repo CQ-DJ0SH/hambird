@@ -163,7 +163,7 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #lorase label.check small { font-weight: 400; color: var(--muted); }
 #lorase input:not([type=checkbox]), #lorase select { width: 100%; font: inherit; font-family: var(--mono); font-size: .85rem; text-transform: none; padding: .45rem .6rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--input); color: var(--ink); }
 #lorase .remote { grid-column: 1 / -1; display: grid; grid-template-columns: 12.5rem 1fr; gap: .5rem .7rem; align-items: center; border: 1px solid var(--rule); border-radius: 10px; padding: .8rem .9rem; }
-#lorase .remote > p, #lorase .remote > #lo-key { grid-column: 1 / -1; margin: 0; } #lorase .remote .row { margin: 0; }
+#lorase .remote > p, #lorase .remote > #lo-key { grid-column: 1 / -1; margin: 0; } #lorase .remote .row { margin: 0; flex-wrap: wrap; } #lorase #lo-ownkey { flex: 1 1 100%; min-width: 0; }
 #lorase output { font-family: var(--mono); font-size: .82rem; overflow-wrap: anywhere; user-select: all; } #lorase #lo-key { background: var(--panel-2); border-radius: 8px; padding: .55rem .7rem; color: var(--ink); }
 #lorase form.remote-mode .localonly, #lorase form:not(.remote-mode) .remote { display: none; }
 @media (max-width: 560px) { #lorase .remote { grid-template-columns: 1fr; } }
@@ -455,6 +455,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
         <label>Address for the unit</label><output id="lo-address"></output>
         <label>Key</label><div class="row"><span id="lo-keystate"></span><button type="button" class="plain" id="lo-newkey">Create new key</button></div>
         <output id="lo-key" hidden></output>
+        <label for="lo-ownkey">Enter a key</label><div class="row"><input id="lo-ownkey" type="password" maxlength="64" placeholder="64 hex digits, as the unit has it" autocomplete="off" spellcheck="false"><button type="button" class="plain" id="lo-setkey">Use this key</button></div>
         <label>Firmware</label><div class="row"><span id="lo-fwstate"></span><button type="button" class="plain" id="lo-fwsend">Send firmware to the unit</button></div>
         <label for="lo-pa_level">Power amplifier level (0 to 4095)</label><input id="lo-pa_level" type="number" min="0" max="4095" step="1">
         <label for="lo-swr_limit">Switch off above SWR</label><input id="lo-swr_limit" type="number" min="1.2" max="10" step="0.1">
@@ -591,6 +592,8 @@ const DE = {
   "Send the firmware to the unit? It stops transmitting, fetches the files, and restarts.": "Firmware an die Einheit senden? Sie hört auf zu senden, holt die Dateien und startet neu.",
   "Firmware {0} offered to the unit.": "Firmware {0} der Einheit angeboten.", "No transmitter unit is connected.": "Keine Sendeeinheit verbunden.", "There is no firmware for the unit on this server.": "Auf diesem Server liegt keine Firmware für die Einheit.",
   "No new call for this pair for {0}": "Erneuter Ruf für dieses Paar gesperrt, noch {0}",
+  "Enter a key": "Schlüssel eingeben", "64 hex digits, as the unit has it": "64 Hex-Ziffern, wie in der Einheit", "Use this key": "Diesen Schlüssel verwenden",
+  "The key is 64 hex digits (0-9, a-f).": "Der Schlüssel besteht aus 64 Hex-Ziffern (0-9, a-f).", "Replace the key? A unit with the old key is turned away.": "Schlüssel ersetzen? Eine Einheit mit dem alten Schlüssel wird abgewiesen.", "Key taken.": "Schlüssel übernommen.",
   "Radio module": "Funkmodul", "Radio chip on this machine (SPI)": "Funkchip an diesem Rechner (SPI)", "Transmitter unit over Wi-Fi (remote API)": "Sendeeinheit über WLAN (Remote-API)",
   "A transmitter unit of its own (Pico W with radio chip and power amplifier) keeps the minute and sends the frames itself. It connects to this server, gets settings, calls and the list of stations heard, and reports power, SWR and temperature.": "Eine eigenständige Sendeeinheit (Pico W mit Funkchip und Endstufe) hält den Minutentakt und sendet die Frames selbst. Sie verbindet sich mit diesem Server, bekommt Einstellungen, Rufe und die Gehört-Liste und meldet Leistung, SWR und Temperatur.",
   "Address for the unit": "Adresse für die Einheit", "Key": "Schlüssel", "Create new key": "Neuen Schlüssel erzeugen", "set": "gesetzt", "none yet": "noch keiner",
@@ -1350,6 +1353,16 @@ $("#lo-fwsend").onclick = async () => {
 };
 const loraMode = () => { $("#lora-form").classList.toggle("remote-mode", $("#lo-module").value === "remote"); $("#lo-address").textContent = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/transmitter"; };
 $("#lo-module").onchange = loraMode;
+$("#lo-setkey").onclick = async () => {
+  const note = $("#lorase-note"), key = $("#lo-ownkey").value.trim().toLowerCase(); note.className = "";
+  if (!/^[0-9a-f]{64}$/.test(key)) { note.className = "bad"; note.textContent = t("The key is 64 hex digits (0-9, a-f)."); return; }
+  if (state.lora.key_set && !confirm(t("Replace the key? A unit with the old key is turned away."))) return;
+  try {
+    const r = await fetch("/api/lora/key", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key})});
+    note.className = r.ok ? "" : "bad"; note.textContent = r.ok ? t("Key taken.") : tf("Failed ({0})", r.status);
+    if (r.ok) { $("#lo-ownkey").value = ""; $("#lo-key").hidden = true; }
+  } catch (err) { note.className = "bad"; note.textContent = t("Server cannot be reached"); }
+};
 $("#lo-newkey").onclick = async () => {
   const note = $("#lorase-note"), out = $("#lo-key"); note.className = "";
   if (state && state.lora.key_set && !confirm(t("Create a new key? A unit with the old key can no longer connect."))) return;

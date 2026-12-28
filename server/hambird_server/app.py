@@ -758,18 +758,26 @@ async def set_lora(req: dict) -> dict:
     return lora.snapshot()
 
 
+class UnitKey(BaseModel):
+    key: str = ""
+
+
 @app.post("/api/lora/key")
-async def new_unit_key() -> dict:
-    """Makes a new key for the transmitter unit and returns it, this once: it is entered into the unit and is
-    not shown again. A unit connected with the old key is disconnected."""
-    key = secrets.token_hex(32)
+async def new_unit_key(req: UnitKey | None = None) -> dict:
+    """Sets the key shared with the transmitter unit. Without a key in the request a new one is made and
+    returned, this once: it is entered into the unit and is not shown again. With one (64 hex digits, as a unit
+    already has it) that key is taken, and not returned. A unit connected with the old key is disconnected."""
+    given = (req.key if req else "").strip().lower()
+    if given and not remote.KEY_RE.match(given):
+        raise HTTPException(422, "the key is 64 hex digits")
+    key = given or secrets.token_hex(32)
     path = DATA / "transmitter.key"
     path.write_text(key + "\n")
     path.chmod(0o600)
     unit_send(None)
-    log.info("transmitter unit: new key")
+    log.info("transmitter unit: %s", "key entered" if given else "new key")
     publish_local()
-    return {"key": key}
+    return {"ok": True} if given else {"key": key}
 
 
 @app.post("/api/lora/firmware")
