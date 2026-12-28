@@ -34,6 +34,9 @@ Differences from the drawn schematics in the parent folder:
 
 ## Transmitter unit with the Pico W
 
+The drawing of it shown on hambird.de comes from `../schematic_transmitter_pico.py`
+([German](../hambird-sendeeinheit-schaltplan.svg), [English](../hambird-transmitter-unit-schematic.svg)).
+
 A second way to build the transmitter: a unit of its own that the HamBird server controls over Wi-Fi
 ([how they talk](../../docs/transmitter-api.md)). A Raspberry Pi Pico W or Pico 2 W drives the SX1268 module, sets
 the PA's gate voltage through a D/A converter (TX enable and power in one), measures forward and reflected power
