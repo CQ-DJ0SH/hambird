@@ -1,7 +1,7 @@
 /* The transmitter unit: keeps the minute, sends beacon, calls and broadcast in its time slot, watches SWR,
  * temperature and airtime, and talks to the HamBird server (docs/transmitter-api.md). Mirrors
  * transmitter/hambird/unit.py. No threads: hb_unit_step() is called for ever and does what is due. It stays
- * in a slot from 400 ms before it until its last frame is out. */
+ * in a slot from 400 ms before it until its last frame is out. The server calls the unit, not the other way. */
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -12,7 +12,7 @@
 #define SETTLE_MS 10              /* the gate voltage settles before the frame */
 #define STATUS_MS 10000
 #define SILENT_MS 45000           /* nothing from the server for this long: connect anew */
-#define RETRY_MS 10000
+#define PROOF_MS 10000            /* a caller that has not shown the key by then is turned away */
 #define SWR_MIN_W 0.5f            /* below this forward power the bridge says nothing about the antenna */
 #define QUEUE_MAX 20
 #define OUT_MAX 8
@@ -23,7 +23,7 @@
 #define ANNOUNCE_CALL 1
 #define ANNOUNCE_BROADCAST 2
 
-enum { L_IDLE, L_CONNECTING, L_HANDSHAKE, L_CHALLENGE, L_OPEN };
+enum { L_WAITING, L_HANDSHAKE, L_CHALLENGE, L_OPEN };      /* the unit is called: it waits for the server */
 enum { O_NONE, O_WAIT, O_ASK, O_PIECE, O_RESTART };
 
 static struct {
@@ -45,6 +45,7 @@ static struct {
     bool blink;
     /* the link */
     int link, rx_n;
+    bool proven, listening;       /* the caller has sent something sealed with our key */
     int64_t link_since, link_heard, status_at;
     hb_seal seal;
     uint8_t rx[RX_MAX];
@@ -446,21 +447,18 @@ static void slot_step(void) {
     u.pause_until = hal_mono_ms() + 50;
 }
 
-/* ---- the link */
+/* ---- the link: the server calls, the unit answers */
 static void drop(void) {
     hal_tcp_close();
-    u.linked = false;
-    u.link = L_IDLE;
-    u.link_since = hal_mono_ms();
+    u.linked = u.proven = false;
+    u.link = L_WAITING;
     u.rx_n = u.out_n = 0;
     if (u.ota && u.ota != O_RESTART) u.ota = O_NONE;       /* the server is gone: nothing is changed */
 }
 
 static bool send_text(const char *text, int n) {
     static uint8_t frame[OUT_LEN + 600];
-    uint8_t mask[4];
-    hal_random(mask, 4);
-    int len = hb_ws_frame(frame, sizeof frame, 1, (const uint8_t *)text, n, mask);
+    int len = hb_ws_frame(frame, sizeof frame, 1, (const uint8_t *)text, n);
     return len > 0 && hal_tcp_write(frame, len);
 }
 
@@ -475,57 +473,58 @@ static bool send_sealed(const char *body) {
 
 static void link_step(void) {
     static char body[3072];
+    static char mine[33];
     int64_t mono = hal_mono_ms();
     int n, opcode, len;
-    const uint8_t *payload;
-    if (u.link != L_IDLE && hal_tcp_state() == 0) return drop();
-    switch (u.link) {
-    case L_IDLE:
-        if (mono - u.link_since < RETRY_MS || !hal_net_up()) return;
+    uint8_t *payload;
+    if (!u.listening) {
+        u.listening = hal_net_up() && hal_tcp_listen(u.conf.port);
+        return;
+    }
+    if (hal_tcp_state() == 0) {
+        if (u.link != L_WAITING) drop();
+        return;
+    }
+    if (u.link == L_WAITING) {                             /* somebody called */
+        u.link = L_HANDSHAKE;
         u.link_since = mono;
-        if (hal_tcp_open(u.conf.host, u.conf.port)) u.link = L_CONNECTING;
-        return;
-    case L_CONNECTING:
-        if (hal_tcp_state() == 2) {
-            uint8_t nonce[16];
-            hal_random(nonce, sizeof nonce);
-            n = hb_ws_request(body, sizeof body, u.conf.host, u.conf.port, u.conf.path, nonce);
-            if (n < 0 || !hal_tcp_write((const uint8_t *)body, n)) return drop();
-            u.link = L_HANDSHAKE;
-            u.link_since = mono;
-        } else if (mono - u.link_since > 15000)
-            drop();
-        return;
-    default:
-        break;
+        u.rx_n = 0;
     }
     n = hal_tcp_read(u.rx + u.rx_n, RX_MAX - u.rx_n);
     if (n > 0) u.rx_n += n;
     if (u.link == L_HANDSHAKE) {
         for (int i = 0; i + 3 < u.rx_n; i++)
             if (!memcmp(u.rx + i, "\r\n\r\n", 4)) {
-                if (u.rx_n < 12 || memcmp(u.rx + 9, "101", 3)) return drop();
+                uint8_t random[16];
+                n = hb_ws_accept((const char *)u.rx, i + 4, body, sizeof body);
+                if (n < 0 || !hal_tcp_write((const uint8_t *)body, n)) return drop();
                 memmove(u.rx, u.rx + i + 4, (size_t)(u.rx_n -= i + 4));
+                hal_random(random, sizeof random);         /* our half of what seals this conversation */
+                hb_hex(random, sizeof random, mine);
+                n = snprintf(body, sizeof body, "{\"t\":\"challenge\",\"nonce\":\"%s\"}", mine);
+                if (!send_text(body, n)) return drop();
                 u.link = L_CHALLENGE;
                 break;
             }
-        if (u.link == L_HANDSHAKE && (mono - u.link_since > 10000 || u.rx_n == RX_MAX)) drop();
-        if (u.link != L_CHALLENGE) return;
+        if (u.link != L_CHALLENGE) {
+            if (mono - u.link_since > PROOF_MS || u.rx_n == RX_MAX) drop();
+            return;
+        }
     }
-    while (u.link != L_IDLE && (n = hb_ws_parse(u.rx, u.rx_n, &opcode, &payload, &len)) != 0) {
+    while (u.link != L_WAITING && (n = hb_ws_parse(u.rx, u.rx_n, &opcode, &payload, &len)) != 0) {
         if (n < 0 || opcode == 8) return drop();
         if (opcode == 9) {                                 /* ping */
             static uint8_t pong[140];
-            uint8_t mask[4] = {1, 2, 3, 4};
-            int m = hb_ws_frame(pong, sizeof pong, 10, payload, len > 125 ? 125 : len, mask);
+            int m = hb_ws_frame(pong, sizeof pong, 10, payload, len > 125 ? 125 : len);
             if (m > 0) hal_tcp_write(pong, m);
         } else if (opcode == 1 && u.link == L_CHALLENGE) {
             hb_span x, msg = {(const char *)payload, len};
-            char t[16], hello[320], board[48], cause[48];
+            char t[16], theirs[72], hello[320], board[48], cause[48];
             if (!hb_js_get(msg, "t", &x) || hb_js_str(x, t, sizeof t) < 0 || strcmp(t, "challenge") || !hb_js_get(msg, "nonce", &x) ||
-                hb_js_str(x, u.seal.nonce, sizeof u.seal.nonce) < 8)
+                hb_js_str(x, theirs, sizeof theirs) < 16)
                 return drop();
             memcpy(u.seal.key, u.conf.key, 32);
+            snprintf(u.seal.nonce, sizeof u.seal.nonce, "%s%s", mine, theirs);
             u.seal.sent = u.seal.seen = 0;
             hb_js_escape(hal_board(), board, sizeof board);
             hb_js_escape(hal_reset_cause(), cause, sizeof cause);
@@ -533,20 +532,20 @@ static void link_step(void) {
                      "\"image\":\"%s\"}", u.conf.id, board, cause, hal_ota_name());
             if (!send_sealed(hello)) return drop();
             u.link = L_OPEN;
-            u.linked = u.status_due = true;
             u.out_n = 0;
             u.link_heard = mono;
         } else if (opcode == 1) {
             int got = hb_seal_read(&u.seal, (const char *)payload, len, body, sizeof body);
             if (got < 0) return drop();                    /* not sealed with our key, or an old message again */
+            if (!u.proven) u.proven = u.linked = u.status_due = true;      /* only now is the caller the server */
             u.last_contact = u.link_heard = mono;
             hb_unit_handle(body, got);
         }
         memmove(u.rx, u.rx + n, (size_t)(u.rx_n -= n));
     }
     if (u.rx_n == RX_MAX) return drop();
-    if (u.link == L_CHALLENGE && mono - u.link_since > 10000) return drop();
-    if (u.link != L_OPEN) return;
+    if (!u.proven && mono - u.link_since > PROOF_MS) return drop();
+    if (u.link != L_OPEN || !u.proven) return;
     if (mono - u.link_heard > SILENT_MS) return drop();
     if (u.status_due || mono - u.status_at >= STATUS_MS) {
         u.status_due = false;
@@ -643,7 +642,6 @@ void hb_unit_init(const hb_conf *conf) {
     u.fault = "";
     u.radio_dirty = u.status_due = true;
     u.last_contact = u.started = hal_mono_ms();
-    u.link_since = u.started - RETRY_MS;
     int n = hal_settings_load(text, sizeof text);
     if (n > 0) hb_settings_read(&u.s, (hb_span){text, n});
     hal_pa(0);

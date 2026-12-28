@@ -185,28 +185,6 @@ class Unit(unittest.TestCase):
         self.assertEqual(radio.status["state"], "waiting")
 
     def test_firmware_for_the_unit(self):
-        import base64
-        import hashlib
-        import tempfile
-        from pathlib import Path
-        from hambird_server import remote
-        folder = Path(tempfile.mkdtemp())
-        self.assertIsNone(remote.firmware(folder))
-        (folder / "hambird").mkdir()
-        (folder / "hambird" / "unit.py").write_text('VERSION = "1.2.3"\n' + "x = 1\n" * 400)
-        (folder / "hambird" / "sim.py").write_text("not for a unit")
-        (folder / "hambird" / "notes.txt").write_text("neither")
-        (folder / "config.py").write_text("KEY = 'secret'")
-        found = remote.firmware(folder)
-        data = (folder / "hambird" / "unit.py").read_bytes()
-        self.assertEqual(found, {"version": "1.2.3", "files": [{"path": "hambird/unit.py", "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}]})
-        piece = remote.firmware_chunk(folder, {"path": "hambird/unit.py", "offset": 1024})
-        self.assertEqual(base64.b64decode(piece["data"]), data[1024:2048])
-        for bad in ({"path": "config.py", "offset": 0}, {"path": "hambird/../config.py", "offset": 0}, {"path": "hambird/sim.py", "offset": 0},
-                    {"path": "hambird/unit.py", "offset": -1}, {"path": "hambird/missing.py", "offset": 0}, {"path": 3}):
-            self.assertIsNone(remote.firmware_chunk(folder, bad))
-
-    def test_firmware_in_c_for_the_unit(self):
         import hashlib
         import tempfile
         from pathlib import Path
@@ -219,7 +197,7 @@ class Unit(unittest.TestCase):
         found = remote.firmware(folder, "hambird-unit-pico_w.bin")
         self.assertEqual(found, {"version": "0.3.0", "files": [
             {"path": "bin/hambird-unit-pico_w.bin", "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}]})
-        for image in ("no-version.bin", "missing.bin", "../secret.bin", "x.txt"):
+        for image in ("no-version.bin", "missing.bin", "../secret.bin", "x.txt", ""):
             self.assertIsNone(remote.firmware(folder, image))
         self.assertEqual(remote.hello({"id": "a", "image": "hambird-unit-pico_w.bin"})["image"], "hambird-unit-pico_w.bin")
         self.assertEqual(remote.hello({"id": "a", "image": "../../etc/passwd"})["image"], "")

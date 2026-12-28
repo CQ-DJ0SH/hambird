@@ -15,7 +15,7 @@ enum { PIN_ADC_FWD = 26, PIN_ADC_REV, PIN_ADC_TEMP };
  *   0x140000  the firmware before the last update: the way back
  *   0x1E0000  what an update left to do or to confirm
  *   0x1E1000  the settings the server sent last
- *   0x1E2000  this unit's own settings: Wi-Fi, server, key. An update never touches them. */
+ *   0x1E2000  this unit's own settings: Wi-Fi, key, port. An update never touches them. */
 #define APP_MAX 0x0A0000u
 #define STAGING_OFF 0x0A0000u
 #define PREVIOUS_OFF 0x140000u
@@ -24,10 +24,12 @@ enum { PIN_ADC_FWD = 26, PIN_ADC_REV, PIN_ADC_TEMP };
 #define CONFIG_OFF 0x1E2000u
 #define SECTOR 4096u
 
-#define CONFIG_MAGIC 0x48424346u
+#define CONFIG_MAGIC 0x48424347u
+#define UNIT_PORT 8461
 typedef struct {
     uint32_t magic;
-    char ssid[33], password[65], server[128], ntp[64], id[24];
+    char ssid[33], password[65], ntp[64], id[24];
+    uint16_t port;                     /* where the unit waits for the server's call; 0: 8461 */
     uint8_t key[32];
     bool key_set;
     float cal_fwd_db, cal_rev_db;
@@ -37,4 +39,5 @@ extern unit_config config;
 void board_init(void);                 /* pins, the amplifier off, an update's unfinished business */
 void board_net_start(void);            /* Wi-Fi with the settings in `config` */
 void config_save(void);
+const char *board_address(void);       /* the unit's IP address, for the console */
 #endif

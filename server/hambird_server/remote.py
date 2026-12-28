@@ -24,9 +24,7 @@ BODY_MAX = 4096
 CONFIG = ("enabled", "frequency", "sf", "bw", "cr", "preamble", "net_id", "sender", "slot", "beacon", "call_repeats",
           "broadcast_min", "duty_limit", "pa_level", "swr_limit", "temp_limit", "lost_contact_s")
 STATES = ("off", "starting", "ready", "fault", "updating")
-FIRMWARE_RE = re.compile(r"^hambird/[a-z0-9_]+\.py$")       # what of the firmware goes to a unit over the link
-FIRMWARE_SKIP = ("hambird/sim.py",)
-IMAGE_RE = re.compile(r"^[a-z0-9_-]{1,40}\.bin$")            # a unit with the firmware in C names the one file it takes
+IMAGE_RE = re.compile(r"^[a-z0-9_-]{1,40}\.bin$")            # a unit names the one file it takes as its firmware
 IMAGE_MAX = 1 << 20
 VERSION_MARK = re.compile(rb"HBUNIT-VERSION=([0-9A-Za-z.+-]{1,24})\x00")
 _images: dict = {}                                            # (path, mtime, size) -> what firmware() found
@@ -126,51 +124,31 @@ def frame(msg: dict) -> tuple[float, str, bytes, dict] | None:
 
 
 def firmware(folder, image: str = "") -> dict | None:
-    """The firmware in `folder` as a unit is told of it: its version and every file with size and SHA-256.
-    None if there is none.
-
-    A unit with the MicroPython firmware gets the files of the folder hambird (version: VERSION in
-    hambird/unit.py); main.py with the way back to the old firmware, and config.py with the Wi-Fi password and
-    the key, stay as they are on the unit. A unit with the firmware in C names its `image`, one file in the
-    folder bin, whose version is written inside it."""
-    if image:
-        if not IMAGE_RE.match(image):
-            return None
-        try:
-            p = folder / "bin" / image
-            st = p.stat()
-            key = (str(p), st.st_mtime_ns, st.st_size)
-            if key not in _images:
-                data = p.read_bytes()
-                version = VERSION_MARK.search(data)
-                _images.clear()
-                _images[key] = {"version": version.group(1).decode(), "files": [
-                    {"path": "bin/" + image, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}]} \
-                    if version and 0 < len(data) <= IMAGE_MAX else None
-            return _images[key]
-        except OSError:
-            return None
+    """The firmware in `folder` as a unit is told of it: its version, and the file with size and SHA-256.
+    None if there is none. A unit names its `image` in hello, one file in the folder bin; the version is
+    written inside the file. The unit's own settings (Wi-Fi, key) are not part of it."""
+    if not IMAGE_RE.match(image):
+        return None
     try:
-        files = sorted(p for p in (folder / "hambird").iterdir() if p.is_file())
-        version = re.search(r'^VERSION = "([0-9A-Za-z.+-]{1,24})"', (folder / "hambird" / "unit.py").read_text(), re.M)
+        p = folder / "bin" / image
+        st = p.stat()
+        key = (str(p), st.st_mtime_ns, st.st_size)
+        if key not in _images:
+            data = p.read_bytes()
+            version = VERSION_MARK.search(data)
+            _images.clear()
+            _images[key] = {"version": version.group(1).decode(), "files": [
+                {"path": "bin/" + image, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}]} \
+                if version and 0 < len(data) <= IMAGE_MAX else None
+        return _images[key]
     except OSError:
         return None
-    out = []
-    for p in files:
-        path = "hambird/" + p.name
-        if FIRMWARE_RE.match(path) and path not in FIRMWARE_SKIP:
-            data = p.read_bytes()
-            if data:
-                out.append({"path": path, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()})
-    return {"version": version.group(1), "files": out} if version and out else None
 
 
 def firmware_chunk(folder, msg: dict) -> dict | None:
     """The piece of a firmware file a unit asks for with ota_get; None if it asks for anything else."""
     path, offset = msg.get("path"), msg.get("offset")
-    if not isinstance(path, str) or path in FIRMWARE_SKIP:
-        return None
-    if not FIRMWARE_RE.match(path) and not (path.startswith("bin/") and IMAGE_RE.match(path[4:])):
+    if not isinstance(path, str) or not path.startswith("bin/") or not IMAGE_RE.match(path[4:]):
         return None
     if isinstance(offset, bool) or not isinstance(offset, int) or not 0 <= offset < 1 << 20:
         return None

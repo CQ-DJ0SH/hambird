@@ -12,6 +12,7 @@ add_executable(hambird-unit-pico_w
     core/sha256.c core/json.c core/protocol.c core/link.c core/sx126x.c core/unit.c
     pico/hal_pico.c pico/main.c)
 target_include_directories(hambird-unit-pico_w PRIVATE pico)
+target_compile_definitions(hambird-unit-pico_w PRIVATE CYW43_HOST_NAME="hambird-unit")
 target_compile_options(hambird-unit-pico_w PRIVATE -Wall -Wextra -Wno-missing-field-initializers -Wno-unused-parameter)
 target_link_libraries(hambird-unit-pico_w pico_stdlib pico_cyw43_arch_lwip_threadsafe_background pico_rand pico_unique_id
     hardware_adc hardware_flash hardware_spi hardware_watchdog)

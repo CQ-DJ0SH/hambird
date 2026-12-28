@@ -273,10 +273,114 @@ def unit_key() -> bytes | None:
 
 
 lora.forward = unit_send
-# The unit's firmware this server can hand out: next to the server where it is installed, in the repository otherwise
+UNIT_PORT = 8461
+unit_state = {"error": "", "wake": None}      # why there is no connection to the unit, and what ends the wait for the next try
+
+
+def unit_url() -> str | None:
+    """Where the unit is to be found, as the dashboard names it; None if it is not to be connected."""
+    address = lora.settings.get("unit_address", "")
+    if lora.settings["module"] != "remote" or not address:
+        return None
+    host, _, port = address.partition(":")
+    return f"ws://{host}:{port or UNIT_PORT}/"
+
+
+def unit_retry() -> None:
+    """Settings or key changed: the connection to the unit is made anew, at once."""
+    def now() -> None:
+        unit_send(None)
+        if unit_state["wake"]:
+            unit_state["wake"].set()
+    loop = loop_ref.get("loop")
+    if loop and not loop.is_closed():
+        loop.call_soon_threadsafe(now)
+
+
+async def unit_session(ws, key: bytes) -> None:
+    """One connection to the unit (docs/transmitter-api.md). Each side names a random value first; everything
+    after that is sealed with the key and both values, so neither side can be played an old conversation."""
+    theirs = json.loads(await asyncio.wait_for(ws.recv(), timeout=10))
+    if not isinstance(theirs, dict) or theirs.get("t") != "challenge" or not re.fullmatch(r"[0-9a-f]{16,64}", str(theirs.get("nonce"))):
+        raise ValueError("no challenge")
+    mine = secrets.token_hex(16)
+    await ws.send(json.dumps({"t": "challenge", "nonce": mine}))
+    link = remote.Link(key, theirs["nonce"] + mine)
+    hello = link.read(await asyncio.wait_for(ws.recv(), timeout=10))
+    if hello["t"] != "hello":
+        raise ValueError("no hello")
+    q: asyncio.Queue = asyncio.Queue(maxsize=32)
+    unit_link["queue"] = q
+    unit_state["error"] = ""
+    lora.unit_hello(hello)
+    log.info("transmitter unit connected: %s, %s, firmware %s", lora.unit["id"], lora.unit["board"], lora.unit["firmware"])
+    publish_local()
+
+    async def outgoing() -> None:
+        while True:
+            msg = await q.get()
+            if msg is None:
+                await ws.close()
+                return
+            await ws.send(link.write(msg))
+
+    task = asyncio.create_task(outgoing())
+    try:
+        while True:
+            msg = link.read(await asyncio.wait_for(ws.recv(), timeout=45))
+            if msg["t"] == "status":
+                lora.unit_status(msg)
+                unit_send({"t": "ack"})               # the unit takes silence for a lost server
+            elif msg["t"] == "frame":
+                lora.unit_frame(msg)
+            elif msg["t"] == "ota":
+                lora.unit_ota(msg)
+                log.info("transmitter unit: firmware update %s %s", lora.unit["ota"]["state"], lora.unit["ota"]["detail"])
+            elif msg["t"] == "ota_get":
+                piece = remote.firmware_chunk(UNIT_FIRMWARE, msg)
+                if piece:
+                    unit_send(piece)
+                continue
+            publish_local()
+    finally:
+        task.cancel()
+        unit_link["queue"] = None
+        lora.unit_gone()
+        publish_local()
+
+
+async def unit_client() -> None:
+    """Keeps the connection to the transmitter unit: the server calls the unit at the address set in the
+    dashboard, and tries again every ten seconds while it does not answer."""
+    unit_state["wake"] = asyncio.Event()
+    while True:
+        unit_state["wake"].clear()
+        url, key = unit_url(), unit_key()
+        if url and key:
+            try:
+                async with websockets.connect(url, open_timeout=8, ping_interval=None, max_size=8192) as ws:
+                    await unit_session(ws, key)
+                error = "connection closed"
+            except ValueError as e:                    # not the unit, or not our key
+                error = str(e) or "not accepted"
+            except (asyncio.TimeoutError, TimeoutError):
+                error = "no answer"
+            except (OSError, websockets.WebSocketException) as e:
+                error = "not reachable" if isinstance(e, OSError) else "connection closed"
+            if unit_state["error"] != error:
+                log.info("transmitter unit at %s: %s", url, error)
+            unit_state["error"] = error
+            publish_local()
+        else:
+            unit_state["error"] = ""
+        try:
+            await asyncio.wait_for(unit_state["wake"].wait(), timeout=10 if url and key else 3600)
+        except asyncio.TimeoutError:
+            pass
+# The unit's firmware this server can hand out: next to the server where it is installed, else as built in the repository
 _HERE = Path(__file__).resolve().parent.parent
 UNIT_FIRMWARE = Path(os.environ.get("HAMBIRD_UNIT_FIRMWARE") or
-                     (_HERE / "unit-firmware" if (_HERE / "unit-firmware").is_dir() else _HERE.parent / "transmitter"))
+                     (_HERE / "unit-firmware" if (_HERE / "unit-firmware").is_dir() else _HERE.parent / "transmitter" / "build"))
 
 
 def unit_firmware() -> dict:
@@ -289,8 +393,7 @@ def apply_lora(values: dict) -> None:
     """Starts the transmitter with these settings; the sender ID in the frames shown is the one it uses."""
     lora.configure(values)
     state.sender = lora.settings["sender"]
-    if lora.settings["module"] != "remote":
-        unit_send(None)
+    unit_retry()
 
 
 # ---- Persistence --------------------------------------------------------------------------
@@ -413,7 +516,7 @@ def snapshot() -> dict:
             "connection": {"tmv71_ws": conn["tmv71_ws"], "hub_ws": conn["hub_ws"], "hub_key_set": bool(conn["hub_key"]),
                            "source": conn["source"], "audio_device": conn["audio_device"],
                            "set_frequency": conn["frequency"], "audio_ready": audio_ready(), "region": conn["region"]},
-            "register": register_status(), "version": __version__, "lora": {**lora.snapshot(), "key_set": unit_key() is not None, "firmware": unit_firmware()}}
+            "register": register_status(), "version": __version__, "lora": {**lora.snapshot(), "key_set": unit_key() is not None, "firmware": unit_firmware(), "unit_error": unit_state["error"]}}
 
 
 def take(r: Recognition) -> None:
@@ -560,8 +663,9 @@ async def lifespan(_: FastAPI):
     load()
     start_links()
     radio_task = asyncio.create_task(watch_radio())
+    unit_task = asyncio.create_task(unit_client())
     yield
-    for task in [radio_task, *links.values()]:
+    for task in [radio_task, unit_task, *links.values()]:
         task.cancel()
     channel.save(time.time())
     await asyncio.to_thread(lora.shutdown)
@@ -774,7 +878,7 @@ async def new_unit_key(req: UnitKey | None = None) -> dict:
     path = DATA / "transmitter.key"
     path.write_text(key + "\n")
     path.chmod(0o600)
-    unit_send(None)
+    unit_retry()
     log.info("transmitter unit: %s", "key entered" if given else "new key")
     publish_local()
     return {"ok": True} if given else {"key": key}
@@ -792,76 +896,6 @@ async def send_unit_firmware() -> dict:
     unit_send({"t": "ota", **found})
     log.info("transmitter unit: firmware %s offered, %d files", found["version"], len(found["files"]))
     return {"ok": True, "version": found["version"]}
-
-
-@app.websocket("/ws/transmitter")
-async def ws_transmitter(ws: WebSocket) -> None:
-    """The transmitter unit's connection (docs/transmitter-api.md): one unit at a time, the newest wins."""
-    await ws.accept()
-    key = unit_key()
-    if lora.settings["module"] != "remote" or key is None:
-        await ws.close(4403)
-        return
-    link = remote.Link(key, secrets.token_hex(16))
-    try:
-        await ws.send_json({"t": "challenge", "nonce": link.nonce})
-        hello = link.read(await asyncio.wait_for(ws.receive_text(), timeout=10))
-        if hello["t"] != "hello":
-            raise ValueError("no hello")
-    except (ValueError, KeyError, asyncio.TimeoutError, WebSocketDisconnect, RuntimeError) as e:
-        log.warning("transmitter unit turned away: %s", e or type(e).__name__)
-        try:
-            await ws.close(4401)
-        except RuntimeError:
-            pass
-        return
-    old = unit_link["queue"]
-    if old is not None and not old.full():            # a unit connected before gives way
-        old.put_nowait(None)
-    q: asyncio.Queue = asyncio.Queue(maxsize=32)
-    unit_link["queue"] = q
-    lora.unit_hello(hello)
-    log.info("transmitter unit connected: %s, %s, firmware %s", lora.unit["id"], lora.unit["board"], lora.unit["firmware"])
-    publish_local()
-
-    async def outgoing() -> None:
-        while True:
-            msg = await q.get()
-            if msg is None:
-                await ws.close(4000)
-                return
-            await ws.send_text(link.write(msg))
-
-    task = asyncio.create_task(outgoing())
-    try:
-        while True:
-            msg = link.read(await asyncio.wait_for(ws.receive_text(), timeout=45))
-            if msg["t"] == "status":
-                lora.unit_status(msg)
-                unit_send({"t": "ack"})               # the unit takes silence for a lost server
-            elif msg["t"] == "frame":
-                lora.unit_frame(msg)
-            elif msg["t"] == "ota":
-                lora.unit_ota(msg)
-                log.info("transmitter unit: firmware update %s %s", lora.unit["ota"]["state"], lora.unit["ota"]["detail"])
-            elif msg["t"] == "ota_get":
-                piece = remote.firmware_chunk(UNIT_FIRMWARE, msg)
-                if piece:
-                    unit_send(piece)
-                continue
-            publish_local()
-    except (ValueError, asyncio.TimeoutError, WebSocketDisconnect, RuntimeError) as e:
-        log.info("transmitter unit gone: %s", e or type(e).__name__)
-    finally:
-        task.cancel()
-        if unit_link["queue"] is q:
-            unit_link["queue"] = None
-            lora.unit_gone()
-            publish_local()
-        try:
-            await ws.close()
-        except RuntimeError:
-            pass
 
 
 class LoraCall(BaseModel):

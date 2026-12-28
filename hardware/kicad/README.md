@@ -34,6 +34,9 @@ Differences from the drawn schematics in the parent folder:
 
 ## Transmitter unit with the Pico W
 
+A block diagram of the unit is drawn by `hardware/blockdiagram_transmitter_pico.py`
+([German](../hambird-sendeeinheit-blockschaltbild.svg), [English](../hambird-transmitter-unit-block-diagram.svg)).
+
 The drawing of it shown on hambird.de comes from `../schematic_transmitter_pico.py`
 ([German](../hambird-sendeeinheit-schaltplan.svg), [English](../hambird-transmitter-unit-schematic.svg)).
 

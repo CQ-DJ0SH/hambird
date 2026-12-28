@@ -1,66 +1,77 @@
-# HamBird transmitter unit: firmware for the Raspberry Pi Pico W
+# HamBird transmitter unit: firmware
 
-Firmware in MicroPython for the transmitter unit drawn in
-[hardware/kicad/hambird-transmitter-pico](../hardware/kicad/hambird-transmitter-pico/hambird-transmitter-pico.pdf):
-a Pico W or Pico 2 W with an SX1268 module, a power amplifier whose gate voltage comes from a D/A converter, and
-an SWR bridge. The HamBird server controls it over Wi-Fi; how the two talk is in
-[docs/transmitter-api.md](../docs/transmitter-api.md).
+The firmware of the transmitter unit drawn in
+[hardware/kicad/hambird-transmitter-pico](../hardware/kicad/hambird-transmitter-pico): one program in C for the
+Raspberry Pi Pico W. The HamBird server calls the unit over Wi-Fi
+([docs/transmitter-api.md](../docs/transmitter-api.md)) and tells it what to send; the unit keeps the minute
+and its time slot itself, builds beacon, calls and broadcast, keys the power amplifier for each frame, and
+watches SWR, heat sink temperature, airtime and the contact to the server. Four LEDs show error, clock, frame
+and beacon.
 
-**State: written and tried against the server with a simulated board. It has not run on a Pico and has never
-keyed a transmitter.** The hardware is a draft that has not been built either. Expect to debug both.
+State: the core is tested on a desk and has run against the HamBird server there, without hardware. The
+firmware for the Pico W builds, but it has not run on a board yet: pins, radio bus, Wi-Fi, the clock and the
+update in the flash are untried.
 
-## What it does
+## Layout
 
-- Keeps the minute by itself: the clock is set over Wi-Fi from a time server (SNTP) at the start and every hour,
-  and runs on the Pico's crystal in between. Without a set clock it does not transmit.
-- Sends the beacon in its time slot every minute, then the calls that wait and, when due, the broadcast.
-- Keys the amplifier for each frame only: inhibit released, D/A converter to the level set, 10 ms, frame, off.
-- Reads forward and reflected power during every frame and the heat sink's temperature, and reports them.
-- Stops by itself: SWR above the limit (first half the level, then off), heat sink too hot, airtime limit
-  reached, no contact to the server for five minutes, radio chip silent, clock not set.
-- Four LEDs: error, sync, TX, beacon. A watchdog restarts a firmware that hangs.
-- Keeps the server's settings in its flash and goes on with them after a restart.
-
-- Takes a new firmware over Wi-Fi when the dashboard sends it: the files of the folder `hambird` are fetched
-  over the sealed link, checked by SHA-256 and put in place; a firmware that does not reach the server again
-  is replaced by the one before it at the fourth start.
-
-Not in this version: listening between frames. MicroPython itself is renewed over USB.
-
-The same unit in C, without MicroPython, is in [c/](c/): one program, built with the Pico SDK.
-
-## Files
-
-| File | |
+| Folder | What |
 |---|---|
-| `main.py`, `bootcheck.py` | Start, and the way back from a firmware that does not work. Never replaced over Wi-Fi. |
-| `hambird/start.py` | Reads `config.py` and runs the unit. |
-| `config.example.py` | Wi-Fi, server address, key. Copy to `config.py`. |
-| `hambird/unit.py` | The logic: slots, frames, guards, the talk with the server. No hardware in it. |
-| `hambird/board.py` | The hardware: pins, radio bus, D/A converter, detectors, NTC, LEDs, Wi-Fi, time. |
-| `hambird/sx126x.py` | The radio chip. |
-| `hambird/link.py` | WebSocket client and the sealed envelope (HMAC-SHA256). |
-| `hambird/protocol.py` | The frames of the air protocol. |
-| `hambird/sim.py`, `tools/simulate.py` | A board that is not there, to run the unit on a desk. |
+| `core/` | Everything that does not touch hardware: frames of the air protocol, the minute's plan, the guards for SWR, temperature, airtime and lost contact, the sealed link with its WebSocket framing, the SX1268 driver, SHA-256, a JSON reader. Reaches the board only through the `hal_` functions in `core/hb.h`. |
+| `pico/` | The board: pins, SPI, D/A converter, A/D inputs, LEDs, watchdog, Wi-Fi, time by SNTP, one TCP connection, settings and firmware update in the flash, a console over USB. |
+| `host/` | A board that is not there, with the real clock and network: the unit on a desk. |
+| `tests/` | Tests of the core. `vectors.py` takes the values to compare with from the server's own code. |
 
-## Installing
+No threads and no operating system: `hb_unit_step()` is called for ever and does what is due. It stays in a
+slot from 400 ms before it until its last frame is out; the network runs on in the background meanwhile.
+The time comes from a time server (SNTP) at the start and every hour; without a clock that is set nothing is sent.
 
-1. Put MicroPython for the Pico W (or Pico 2 W) on the board.
-2. In the dashboard: Settings, tab "CSS transmitter", radio module "Transmitter unit over Wi-Fi", "Create new
-   key". The key is shown once.
-3. Copy `config.example.py` to `config.py` and fill in Wi-Fi, the server's address as the dashboard shows it,
-   and the key. `config.py` holds a password and the key: it stays on the unit and out of any repository.
-4. Copy `main.py`, `bootcheck.py`, `config.py` and the folder `hambird` (without `sim.py`) to the board, for example with
-   `mpremote cp -r`.
-5. Leave the power amplifier level at 0 in the dashboard until the unit is on a dummy load and the detectors
-   are calibrated (`CAL_FWD_DB`, `CAL_REV_DB`: the attenuation from the socket to each detector).
+## Building
 
-## On a desk, without hardware
+Tests and the unit for a desk need a C compiler and Python 3:
 
-    python3 -m unittest discover -s tests
-    python3 tools/simulate.py ws://127.0.0.1:8460/ws/transmitter <key> [swr] [temperature]
+    make test
+    make host
+    build/hambird-unit-host 8461 <key> [SWR] [temperature]
 
-The second command runs the same `unit.py` against a HamBird server with made-up power and temperature;
-nothing is transmitted.
+The last line runs the unit without hardware; in the dashboard its address is then `127.0.0.1`. An SWR or a
+temperature above the limit shows the guards at work.
 
-Licence: MIT, as for the receiver's firmware.
+The firmware for the Pico W needs the Pico SDK (tried with 2.3.1) and arm-none-eabi-gcc:
+
+    export PICO_SDK_PATH=~/pico-sdk
+    cmake -S . -B build/pico -DCMAKE_BUILD_TYPE=Release
+    cmake --build build/pico
+
+This gives `build/pico/hambird-unit-pico_w.uf2`, which goes onto the board over USB the first time (hold
+BOOTSEL while plugging in, copy the file to the drive that appears), and `hambird-unit-pico_w.bin`, which the
+server sends to a unit: put it into `/opt/hambird-server/unit-firmware/bin/` (the server's installer does that
+if the file is built). The Pico 2 W is not supported yet: its flash and its start differ.
+
+## Setting up a unit
+
+The unit's own settings are typed once over USB, in a serial terminal, and kept in the flash:
+
+    ssid MyNetwork
+    password ...
+    key <the 64 hex digits the dashboard showed>
+    save
+
+`show` lists them, without password and key, and the address the unit got in the network: that address, or the
+name `hambird-unit`, is entered in the dashboard. `port` (8461 unless set), `ntp`, `id` and
+`cal <forward dB> <reflected dB>` are optional. Everything else comes from the dashboard over the link.
+
+## Firmware update
+
+The dashboard's button "Send firmware to the unit" makes the server offer the `.bin`. The unit stops
+transmitting, fetches the file piece by piece over the sealed link into a part of the flash of its own and
+compares its SHA-256 there. Only then it copies the running firmware aside, writes the new one over it from a
+routine in RAM, and restarts. The new firmware is on trial until the server has answered it; it restarts when
+that has not happened after three minutes, and at the fourth start the firmware before comes back.
+
+Two limits. There is no separate boot loader: a firmware that fails before its first lines run cannot bring
+the old one back. And if the power fails during the few seconds in which the flash is rewritten, the unit
+needs a firmware over USB; that way always works, because the Pico's USB boot loader is in ROM.
+
+The flash, from its start: the firmware (at most 640 KB; it has about 380 KB), the firmware fetched, the
+firmware before, then one sector each for the update's state, the settings the server sent, and the unit's own
+settings. See `pico/board.h`.

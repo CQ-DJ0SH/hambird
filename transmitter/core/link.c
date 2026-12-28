@@ -38,48 +38,65 @@ int hb_seal_read(hb_seal *s, const char *text, int n, char *body, int max) {
     return len;
 }
 
-int hb_ws_request(char *out, int max, const char *host, int port, const char *path, const uint8_t nonce[16]) {
+int hb_ws_accept(const char *request, int n, char *out, int max) {
     static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    char key[25];
-    for (int i = 0, o = 0; i < 16; i += 3) {
-        uint32_t v = (uint32_t)nonce[i] << 16 | (i + 1 < 16 ? (uint32_t)nonce[i + 1] << 8 : 0) | (i + 2 < 16 ? nonce[i + 2] : 0);
-        key[o++] = b64[v >> 18];
-        key[o++] = b64[(v >> 12) & 63];
-        key[o++] = i + 1 < 16 ? b64[(v >> 6) & 63] : '=';
-        key[o++] = i + 2 < 16 ? b64[v & 63] : '=';
+    static const char name[] = "sec-websocket-key:";
+    char joined[128], reply[32];
+    uint8_t sum[21] = {0};
+    int k = 0, o = 0;
+    if (n < 4 || memcmp(request, "GET ", 4)) return -1;
+    for (int i = 0; i + (int)sizeof name - 1 < n && !k; i++) {
+        int j = 0;
+        while (j < (int)sizeof name - 1 && (request[i + j] | 0x20) == name[j]) j++;      /* header names in any case */
+        if (j < (int)sizeof name - 1 || (i && request[i - 1] != '\n')) continue;
+        for (i += j; i < n && request[i] == ' '; i++) {
+        }
+        while (i < n && request[i] > ' ' && k < 64) joined[k++] = request[i++];
     }
-    key[24] = 0;
-    int n = snprintf(out, (size_t)max, "GET %s HTTP/1.1\r\nHost: %s:%d\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
-                     "Sec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n\r\n", path, host, port, key);
-    return n < max ? n : -1;
+    if (k < 16) return -1;
+    strcpy(joined + k, "258EAFA5-E914-47DA-95CA-C5AB0DC85B11");
+    hb_sha1((const uint8_t *)joined, strlen(joined), sum);
+    for (int i = 0; i < 21; i += 3) {
+        uint32_t v = (uint32_t)sum[i] << 16 | (uint32_t)sum[i + 1] << 8 | sum[i + 2];
+        reply[o++] = b64[v >> 18];
+        reply[o++] = b64[(v >> 12) & 63];
+        reply[o++] = b64[(v >> 6) & 63];
+        reply[o++] = i == 18 ? '=' : b64[v & 63];
+    }
+    reply[o] = 0;
+    o = snprintf(out, (size_t)max, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                 "Sec-WebSocket-Accept: %s\r\n\r\n", reply);
+    return o < max ? o : -1;
 }
 
-int hb_ws_frame(uint8_t *out, int max, int opcode, const uint8_t *data, int n, const uint8_t mask[4]) {
+int hb_ws_frame(uint8_t *out, int max, int opcode, const uint8_t *data, int n) {
     int head = n < 126 ? 2 : 4;
-    if (n > 65535 || head + 4 + n > max) return -1;
+    if (n > 65535 || head + n > max) return -1;
     out[0] = (uint8_t)(0x80 | opcode);
     if (n < 126)
-        out[1] = (uint8_t)(0x80 | n);
+        out[1] = (uint8_t)n;
     else {
-        out[1] = 0x80 | 126;
+        out[1] = 126;
         out[2] = (uint8_t)(n >> 8);
         out[3] = (uint8_t)n;
     }
-    memcpy(out + head, mask, 4);
-    for (int i = 0; i < n; i++) out[head + 4 + i] = data[i] ^ mask[i & 3];
-    return head + 4 + n;
+    memcpy(out + head, data, (size_t)n);
+    return head + n;
 }
 
-int hb_ws_parse(const uint8_t *buf, int n, int *opcode, const uint8_t **payload, int *len) {
+int hb_ws_parse(uint8_t *buf, int n, int *opcode, uint8_t **payload, int *len) {
     if (n < 2) return 0;
-    int head = 2, size = buf[1] & 0x7F;
-    if (!(buf[0] & 0x80) || buf[1] & 0x80 || size == 127) return -1;      /* no fragments, no mask from a server, no huge frames */
+    int head = 2, size = buf[1] & 0x7F, masked = buf[1] & 0x80;
+    if (!(buf[0] & 0x80) || size == 127) return -1;        /* no fragments, no huge frames */
     if (size == 126) {
         if (n < 4) return 0;
         size = buf[2] << 8 | buf[3];
         head = 4;
     }
+    if (masked) head += 4;
     if (n < head + size) return 0;
+    if (masked)                                            /* what a caller sends is masked; a complete frame is looked at once */
+        for (int i = 0; i < size; i++) buf[head + i] ^= buf[head - 4 + (i & 3)];
     *opcode = buf[0] & 15;
     *payload = buf + head;
     *len = size;

@@ -38,7 +38,7 @@ int hal_settings_load(char *out, int max) { return snprintf(out, (size_t)max, "%
 void hal_settings_save(const char *text) { snprintf(saved, sizeof saved, "%s", text); }
 void hal_net_poll(void) {}
 bool hal_net_up(void) { return false; }
-bool hal_tcp_open(const char *h, int p) { (void)h; (void)p; return false; }
+bool hal_tcp_listen(int p) { (void)p; return true; }
 int hal_tcp_state(void) { return 0; }
 int hal_tcp_read(uint8_t *o, int m) { (void)o; (void)m; return 0; }
 bool hal_tcp_write(const uint8_t *d, int n) { (void)d; (void)n; return false; }
@@ -81,7 +81,7 @@ static bool said(const char *part) {                       /* takes all that wai
     return found;
 }
 static void fresh(const char *config) {
-    static const hb_conf conf = {.host = "server", .port = 8460, .path = "/ws/transmitter", .id = "t1"};
+    static const hb_conf conf = {.port = 8461, .id = "t1"};
     saved[0] = 0;
     memset(&fake_radio, 0, sizeof fake_radio);
     clock_set = true;
@@ -146,13 +146,24 @@ static void test_envelope(void) {
     CHECK(hb_seal_read(&other, bent, (int)strlen(bent), body, sizeof body) < 0);               /* changed on the way */
     CHECK(hb_seal_write(&s, "{\"t\":\"x\"}", out, sizeof out) > 0 && strstr(out, "{\"n\":1,\"body\":\"{\\\"t\\\":\\\"x\\\"}\",\"mac\":\""));
     /* the WebSocket framing: what is built is read back, a frame in two parts waits */
-    uint8_t frame[400], mask[4] = {0, 0, 0, 0}, server[300] = {0x81, 126, 0, 200};
-    const uint8_t *payload;
+    uint8_t frame[400], caller[300] = {0x81, 126, 0, 200}, masked[] = {0x81, 0x85, 1, 2, 3, 4, 'h' ^ 1, 'e' ^ 2, 'l' ^ 3, 'l' ^ 4, 'o' ^ 1};
+    uint8_t *payload, sum[20];
+    char hex[41];
     int opcode, len;
-    CHECK(hb_ws_frame(frame, sizeof frame, 1, (const uint8_t *)"hello", 5, mask) == 11 && frame[0] == 0x81 && frame[1] == 0x85);
-    CHECK(hb_ws_parse(server, 100, &opcode, &payload, &len) == 0 && hb_ws_parse(server, 204, &opcode, &payload, &len) == 204 && len == 200);
-    server[1] = 0x80 | 5;
-    CHECK(hb_ws_parse(server, 20, &opcode, &payload, &len) < 0);                               /* masked from a server */
+    CHECK(hb_ws_frame(frame, sizeof frame, 1, (const uint8_t *)"hello", 5) == 7 && frame[0] == 0x81 && frame[1] == 5 && !memcmp(frame + 2, "hello", 5));
+    CHECK(hb_ws_parse(caller, 100, &opcode, &payload, &len) == 0 && hb_ws_parse(caller, 204, &opcode, &payload, &len) == 204 && len == 200);
+    CHECK(hb_ws_parse(masked, 8, &opcode, &payload, &len) == 0 && hb_ws_parse(masked, 11, &opcode, &payload, &len) == 11 && len == 5 &&
+          !memcmp(payload, "hello", 5));                                                       /* what a caller sends is masked */
+    caller[0] = 0x01;
+    CHECK(hb_ws_parse(caller, 204, &opcode, &payload, &len) < 0);                              /* a fragment */
+    hb_sha1((const uint8_t *)"abc", 3, sum);
+    hb_hex(sum, 20, hex);
+    CHECK(!strcmp(hex, "a9993e364706816aba3e25717850c26c9cd0d89d"));
+    /* the handshake of RFC 6455, section 1.3 */
+    const char *ask = "GET /chat HTTP/1.1\r\nHost: unit\r\nUpgrade: websocket\r\nsec-websocket-KEY: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n";
+    char reply[200];
+    CHECK(hb_ws_accept(ask, (int)strlen(ask), reply, sizeof reply) > 0 && strstr(reply, "Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\r\n"));
+    CHECK(hb_ws_accept("POST / HTTP/1.1\r\n\r\n", 19, reply, sizeof reply) < 0 && hb_ws_accept("GET / HTTP/1.1\r\n\r\n", 18, reply, sizeof reply) < 0);
     uint8_t raw[8];
     CHECK(hb_base64_decode("SGFtQmlyZA==", 12, raw, sizeof raw) == 7 && !memcmp(raw, "HamBird", 7) && hb_base64_decode("a!", 2, raw, 8) < 0);
 }

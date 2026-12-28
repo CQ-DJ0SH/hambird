@@ -10,6 +10,7 @@ remote.py): then no thread runs here, and status and frames are what the unit re
 from __future__ import annotations
 
 import logging
+import re
 import os
 import threading
 import time
@@ -26,8 +27,10 @@ DEFAULTS = {"enabled": False, "transmit": True, "listen": False, "frequency": 86
             "preamble": 8, "net_id": 0x2B, "power": 14, "sender": 1, "slot": 0, "beacon": True, "call_repeats": 3,
             "broadcast_min": 10, "duty_limit": 10.0, **DEFAULT_PINS,
             # the transmitter unit: where the sending is done, the D/A converter's value for the PA, and its limits
-            "module": "local", "pa_level": 0, "swr_limit": 2.5, "temp_limit": 70, "lost_contact_s": 300}
+            "module": "local", "pa_level": 0, "swr_limit": 2.5, "temp_limit": 70, "lost_contact_s": 300,
+            "unit_address": ""}       # where the server finds the unit: IP address or name, with :port if not 8461
 MODULES = ("local", "remote")
+ADDRESS_RE = re.compile(r"^(?:[A-Za-z0-9](?:[A-Za-z0-9.-]{0,62}[A-Za-z0-9])?(?::[0-9]{1,5})?)?$")
 PROTOCOL_FREQUENCY = 434900000
 GAP_S = 0.03                      # pause between two frames of a slot
 LEAD_S = 0.4                      # this long before the slot the receiver is closed and the frames are built
@@ -71,6 +74,9 @@ def check(s: dict) -> dict:
     number("lost_contact_s", 60, 3600)
     if out["module"] not in MODULES:
         raise ValueError("module: local or remote")
+    if not isinstance(out["unit_address"], str) or not ADDRESS_RE.match(out["unit_address"].strip()):
+        raise ValueError("unit_address: an IP address or a name, with :port if it is not 8461")
+    out["unit_address"] = out["unit_address"].strip()
     for key in ("cs", "reset", "busy", "txen", "rxen"):
         number(key, -1, 53)
     if out["bw"] not in BANDWIDTHS:

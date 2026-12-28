@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 560" width="1560" height="560" role="img" aria-label="HamBird transmitter unit: block diagram">
+<style>
+text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e2227;font-size:15px}
+.b{font-weight:700;font-size:16px} .m{fill:#6b747d;font-size:14px} .h{font-weight:700;font-size:17px;fill:#16396f}
+.w{fill:none;stroke:#1e2227;stroke-width:1.8} .rf{fill:none;stroke:#b3620a;stroke-width:3.2} .l{fill:none;stroke:#16396f;stroke-width:2;stroke-dasharray:8 6}
+.o{fill:#b3620a;font-weight:600;font-size:14px} .u{fill:#16396f;font-size:14px}
+</style>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1e2227"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3620a"/></marker>
+<marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16396f"/></marker>
+</defs>
+<rect width="1560" height="560" fill="#fff"/>
+<rect x="30" y="80" width="190" height="100" rx="6" fill="#d6dfee" stroke="#16396f" stroke-width="1.6"/>
+<text x="125.0" y="116.0" text-anchor="middle" class="b">HamBird server</text>
+<text x="125.0" y="135.0" text-anchor="middle" class="m">Dashboard</text>
+<text x="125.0" y="154.0" text-anchor="middle" class="m">Raspberry Pi at the repeater</text>
+<polyline class="l" points="222,130 468,130" marker-start="url(#k)" marker-end="url(#k)"/>
+<text x="345" y="118" class="u" text-anchor="middle">Wi-Fi · WebSocket, sealed</text>
+<text x="30" y="206" class="u" text-anchor="start">The server calls the unit.</text>
+<text x="30" y="226" class="u" text-anchor="start">→ settings, calls, heard list, firmware</text>
+<text x="30" y="246" class="u" text-anchor="start">← status, power, SWR, temperature</text>
+<rect x="470" y="60" width="220" height="140" rx="6" fill="#d6dfee" stroke="#16396f" stroke-width="1.6"/>
+<text x="580.0" y="97.0" text-anchor="middle" class="b">Raspberry Pi Pico W</text>
+<text x="580.0" y="116.0" text-anchor="middle" class="m">minute timing · time by SNTP</text>
+<text x="580.0" y="135.0" text-anchor="middle" class="m">builds beacon, call, broadcast</text>
+<text x="580.0" y="154.0" text-anchor="middle" class="m">guards: SWR, temperature,</text>
+<text x="580.0" y="173.0" text-anchor="middle" class="m">airtime, contact</text>
+<polyline class="w" points="690,130 758,130" marker-end="url(#a)"/>
+<text x="724" y="122" class="m" text-anchor="middle">SPI</text>
+<rect x="760" y="90" width="130" height="80" rx="6" fill="#fbe6cf" stroke="#b3620a" stroke-width="1.6"/>
+<text x="825.0" y="116.0" text-anchor="middle" class="b">SX1268 module</text>
+<text x="825.0" y="135.0" text-anchor="middle" class="m">CSS 434.900 MHz</text>
+<text x="825.0" y="154.0" text-anchor="middle" class="m">+20 dBm</text>
+<polyline class="rf" points="890,130 928,130" marker-end="url(#r)"/>
+<rect x="930" y="105" width="60" height="50" rx="6" fill="#fbe6cf" stroke="#b3620a" stroke-width="1.6"/>
+<text x="960.0" y="135.0" text-anchor="middle" class="b">−3 dB</text>
+<polyline class="rf" points="990,130 1028,130" marker-end="url(#r)"/>
+<rect x="1030" y="85" width="140" height="90" rx="6" fill="#fbe6cf" stroke="#b3620a" stroke-width="1.6"/>
+<text x="1100.0" y="116.0" text-anchor="middle" class="b">Power amplifier</text>
+<text x="1100.0" y="135.0" text-anchor="middle" class="m">RA30H4047M1</text>
+<text x="1100.0" y="154.0" text-anchor="middle" class="m">30 W</text>
+<polyline class="rf" points="1170,130 1198,130" marker-end="url(#r)"/>
+<rect x="1200" y="100" width="100" height="60" rx="6" fill="#fbe6cf" stroke="#b3620a" stroke-width="1.6"/>
+<text x="1250.0" y="125.5" text-anchor="middle" class="b">Low-pass</text>
+<text x="1250.0" y="144.5" text-anchor="middle" class="m">7 elements</text>
+<polyline class="rf" points="1300,130 1328,130" marker-end="url(#r)"/>
+<rect x="1330" y="95" width="120" height="70" rx="6" fill="#fbe6cf" stroke="#b3620a" stroke-width="1.6"/>
+<text x="1390.0" y="125.5" text-anchor="middle" class="b">Directional</text>
+<text x="1390.0" y="144.5" text-anchor="middle" class="m">coupler 20 dB</text>
+<polyline class="rf" points="1450,130 1500,130 1500,62"/>
+<path class="rf" d="M1484 40L1500 62L1516 40M1500 40V62" stroke-linejoin="round"/>
+<text x="1476" y="48" class="m" text-anchor="end">Cavity band-pass and antenna</text>
+<rect x="700" y="250" width="230" height="80" rx="6" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
+<text x="815.0" y="276.0" text-anchor="middle" class="b">D/A converter + amplifier</text>
+<text x="815.0" y="295.0" text-anchor="middle" class="m">gate voltage: level and</text>
+<text x="815.0" y="314.0" text-anchor="middle" class="m">keying per frame</text>
+<polyline class="w" points="650,200 650,290 698,290" marker-end="url(#a)"/>
+<text x="674" y="282" class="m" text-anchor="middle">SPI</text>
+<polyline class="w" points="930,290 1065,290 1065,177" marker-end="url(#a)"/>
+<text x="1080" y="240" class="m" text-anchor="start">VGG</text>
+<rect x="1130" y="250" width="300" height="80" rx="6" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
+<text x="1280.0" y="276.0" text-anchor="middle" class="b">Measurement</text>
+<text x="1280.0" y="295.0" text-anchor="middle" class="m">2 × AD8307: forward, reflected</text>
+<text x="1280.0" y="314.0" text-anchor="middle" class="m">NTC on the heat sink</text>
+<polyline class="w" points="1390,165 1390,248" marker-end="url(#a)"/>
+<text x="1400" y="212" class="m" text-anchor="start">forward / reflected</text>
+<polyline class="w" points="1140,175 1140,248" marker-end="url(#a)"/>
+<text x="1150" y="240" class="m" text-anchor="start">temperature</text>
+<polyline class="w" points="1280,330 1280,372 590,372 590,202" marker-end="url(#a)"/>
+<text x="935" y="364" class="m" text-anchor="middle">A/D: forward, reflected, temperature</text>
+<rect x="380" y="250" width="200" height="70" rx="6" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
+<text x="480.0" y="280.5" text-anchor="middle" class="b">4 LEDs</text>
+<text x="480.0" y="299.5" text-anchor="middle" class="m">Error · Sync · TX · Beacon</text>
+<polyline class="w" points="520,200 520,248" marker-end="url(#a)"/>
+<rect x="30" y="410" width="1500" height="92" rx="4" fill="#f5f6f2" stroke="#c4c8c2"/>
+<text x="46" y="434" class="h" text-anchor="start">Supply</text>
+<rect x="190" y="428" width="170" height="56" rx="6" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
+<text x="275.0" y="451.5" text-anchor="middle" class="b">12.5 V</text>
+<text x="275.0" y="470.5" text-anchor="middle" class="m">power supply, 10 A</text>
+<text x="372" y="461" class="m" text-anchor="start">→ power amplifier</text>
+<polyline class="w" points="360,446 598,446" marker-end="url(#a)"/>
+<rect x="600" y="428" width="230" height="56" rx="6" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
+<text x="715.0" y="451.5" text-anchor="middle" class="b">DC/DC converter</text>
+<text x="715.0" y="470.5" text-anchor="middle" class="m">isolated, 5 V</text>
+<text x="842" y="461" class="m" text-anchor="start">→ Pico W, LEDs</text>
+<polyline class="w" points="830,446 1018,446" marker-end="url(#a)"/>
+<rect x="1020" y="428" width="150" height="56" rx="6" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
+<text x="1095.0" y="451.5" text-anchor="middle" class="b">Linear regulator</text>
+<text x="1095.0" y="470.5" text-anchor="middle" class="m">3.3 V</text>
+<text x="1182" y="461" class="m" text-anchor="start">→ radio module, D/A converter, detectors</text>
+<text x="30" y="538" class="m" text-anchor="start">Draft, not built. The Pico keeps the timing itself: if the server fails it goes on sending until the time set, then switches off.</text>
+</svg>

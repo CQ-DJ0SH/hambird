@@ -139,13 +139,15 @@ and the last 60 frames sent and received with their bytes. A test call can be pu
 
 Instead of the radio chip on this machine, a unit of its own can do the sending: a Raspberry Pi Pico W with radio
 chip, power amplifier and SWR bridge ([hardware](../hardware/kicad/README.md), [firmware](../transmitter/README.md)).
-Under Settings, tab "CSS transmitter", choose the radio module "Transmitter unit over Wi-Fi (remote API)" and
-create a key; the unit is given the address shown there and the key. It then connects to `/ws/transmitter`,
-gets settings, calls and the list of stations heard, keeps the minute itself, and reports every frame with
-forward power and SWR, and its temperature. The dashboard shows it in the same section. The power amplifier
-level, the SWR and temperature limits and the time after which a unit without contact stops are set in the same
-tab, and so is the button that sends the unit a new firmware (the installer puts it into
-`/opt/hambird-server/unit-firmware`; for a unit with the firmware in C the file built from `transmitter/c` goes into its folder `bin`). The key is kept in `HAMBIRD_DATA/transmitter.key` and is shown only once, when it is made. A key the unit already has can be typed in there instead. What goes over
+Under Settings, tab "CSS transmitter", choose the radio module "Transmitter unit over Wi-Fi (remote API)", enter
+the unit's address (IP address or name, port 8461 unless another is named) and create a key, or type in the one
+the unit has. The server then calls the unit and tries again every ten seconds while it does not answer. It
+sends settings, calls and the list of stations heard; the unit keeps the minute itself and reports every frame
+with forward power and SWR, and its temperature. The dashboard shows it in the same section. The power
+amplifier level, the SWR and temperature limits and the time after which a unit without contact stops are set
+in the same tab, and so is the button that sends the unit a new firmware (the file built from `transmitter`,
+in `/opt/hambird-server/unit-firmware/bin`). The key is kept in `HAMBIRD_DATA/transmitter.key` and is shown
+only once, when it is made. What goes over
 the link: [docs/transmitter-api.md](../docs/transmitter-api.md). Tried with the firmware on a simulated board
 only; no unit has been built yet.
 

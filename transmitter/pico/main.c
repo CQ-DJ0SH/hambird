@@ -1,4 +1,4 @@
-/* HamBird transmitter unit on the Raspberry Pi Pico W. The unit's own settings (Wi-Fi, server, key) are typed
+/* HamBird transmitter unit on the Raspberry Pi Pico W. The unit's own settings (Wi-Fi and key) are typed
  * once over USB (a serial terminal, any speed) and kept in the flash; a firmware update leaves them alone.
  * Type `help` there. */
 #include <stdio.h>
@@ -12,13 +12,14 @@
 
 static bool running;
 
-static bool complete(void) { return config.ssid[0] && config.key_set && !strncmp(config.server, "ws://", 5); }
+static bool complete(void) { return config.ssid[0] && config.key_set; }
 
 static void show(void) {
-    printf("HamBird transmitter unit %s, %s\n  ssid      %s\n  password  %s\n  server    %s\n  key       %s\n  ntp       %s\n  id        %s\n"
-           "  cal       %.1f %.1f dB (coupler and attenuator, forward and reflected)\n  state     %s %s\n",
+    printf("HamBird transmitter unit %s, %s\n  ssid      %s\n  password  %s\n  address   %s, port %d: enter this in the dashboard\n  key       %s\n"
+           "  ntp       %s\n  id        %s\n  cal       %.1f %.1f dB (coupler and attenuator, forward and reflected)\n  state     %s %s\n",
            HB_VERSION, hal_reset_cause(), config.ssid[0] ? config.ssid : "(not set)", config.password[0] ? "(set)" : "(not set)",
-           config.server[0] ? config.server : "(not set)", config.key_set ? "(set)" : "(not set)", config.ntp, config.id[0] ? config.id : "(from the board)",
+           running ? board_address() : "(no Wi-Fi)", config.port ? config.port : UNIT_PORT, config.key_set ? "(set)" : "(not set)", config.ntp,
+           config.id[0] ? config.id : "(from the board)",
            (double)config.cal_fwd_db, (double)config.cal_rev_db, running ? hb_unit_state() : "waiting for its settings", running ? hb_unit_fault() : "");
 }
 
@@ -28,9 +29,9 @@ static void command(char *line) {
     else value = "";
 #define TEXT(name, field) if (!strcmp(line, name)) { if (strlen(value) < sizeof config.field) { strcpy(config.field, value); puts("ok, not saved yet"); } else puts("too long"); return; }
     TEXT("ssid", ssid) TEXT("password", password) TEXT("ntp", ntp) TEXT("id", id)
-    if (!strcmp(line, "server")) {
-        if (strncmp(value, "ws://", 5) || strlen(value) >= sizeof config.server) puts("expected: server ws://192.168.1.10:8460/ws/transmitter");
-        else strcpy(config.server, value), puts("ok, not saved yet");
+    if (!strcmp(line, "port")) {
+        if (atoi(value) < 1 || atoi(value) > 65535) puts("expected: port 8461");
+        else config.port = (uint16_t)atoi(value), puts("ok, not saved yet");
     } else if (!strcmp(line, "key")) {
         config.key_set = strlen(value) == 64 && hb_unhex(value, 64, config.key) == 32;
         puts(config.key_set ? "ok, not saved yet" : "expected: key and the 64 hex digits the dashboard showed");
@@ -49,7 +50,7 @@ static void command(char *line) {
     else if (!strcmp(line, "show"))
         show();
     else
-        puts("commands: show | ssid <name> | password <text> | server ws://host:8460/ws/transmitter | key <64 hex digits> |\n"
+        puts("commands: show | ssid <name> | password <text> | key <64 hex digits> | port <number, 8461 if not set> |\n"
              "          ntp <host> | id <name> | cal <forward dB> <reflected dB> | save (and restart) | restart");
 }
 
@@ -70,17 +71,13 @@ static void console(void) {
 }
 
 int main(void) {
-    static char host[128], path[128] = "/", id[32];
-    static hb_conf conf = {.host = host, .port = 80, .path = path, .id = id};
+    static char id[32];
+    static hb_conf conf = {.id = id};
     board_init();                                          /* first: the amplifier off, and the way back from a bad update */
     stdio_init_all();
     watchdog_enable(8000, true);
     if (complete()) {
-        const char *url = config.server + 5, *slash = strchr(url, '/');
-        char *colon;
-        if (slash) snprintf(path, sizeof path, "%s", slash);
-        snprintf(host, sizeof host, "%.*s", (int)(slash ? slash - url : (int)strlen(url)), url);
-        if ((colon = strchr(host, ':'))) conf.port = atoi(colon + 1), *colon = 0;
+        conf.port = config.port ? config.port : UNIT_PORT;
         if (config.id[0]) snprintf(id, sizeof id, "%s", config.id);
         else {
             char serial[2 * PICO_UNIQUE_BOARD_ID_SIZE_BYTES + 1];

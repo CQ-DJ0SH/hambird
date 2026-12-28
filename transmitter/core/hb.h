@@ -10,7 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define HB_VERSION "0.3.0"
+#define HB_VERSION "0.4.0"
 #define HB_VERSION_MARK "HBUNIT-VERSION=" HB_VERSION      /* found in the binary by the server */
 
 /* ---- sha256.c */
@@ -19,6 +19,7 @@ void hb_sha256_init(hb_sha256 *c);
 void hb_sha256_update(hb_sha256 *c, const uint8_t *data, size_t n);
 void hb_sha256_final(hb_sha256 *c, uint8_t out[32]);
 void hb_hmac_sha256(const uint8_t *key, size_t key_n, const uint8_t *data, size_t n, uint8_t out[32]);
+void hb_sha1(const uint8_t *data, size_t n, uint8_t out[20]);
 void hb_hex(const uint8_t *data, int n, char *out);                       /* out: 2n + 1 bytes */
 int hb_unhex(const char *text, int n, uint8_t *out);                      /* bytes written, -1 if not hex */
 int hb_base64_decode(const char *text, int n, uint8_t *out, int max);     /* bytes written, -1 if not base64 */
@@ -45,14 +46,16 @@ int hb_build_broadcast(uint8_t *out, int sender, int slot, const char calls[][HB
 int hb_airtime_ms(int bytes, int sf, int bw, int cr, int preamble);
 
 /* ---- link.c: the sealed envelope and the WebSocket framing */
-typedef struct { uint8_t key[32]; char nonce[40]; long long sent, seen; } hb_seal;
+typedef struct { uint8_t key[32]; char nonce[136]; long long sent, seen; } hb_seal;
 int hb_seal_write(hb_seal *s, const char *body, char *out, int max);      /* length, -1: no room */
 int hb_seal_read(hb_seal *s, const char *text, int n, char *body, int max);    /* length of body, -1: not accepted */
-int hb_ws_request(char *out, int max, const char *host, int port, const char *path, const uint8_t nonce[16]);
-int hb_ws_frame(uint8_t *out, int max, int opcode, const uint8_t *data, int n, const uint8_t mask[4]);
+/* The unit is the side that is called. Answers the request in `request` (n bytes, up to the empty line):
+ * the reply to send, or -1 if it is not a WebSocket request. */
+int hb_ws_accept(const char *request, int n, char *out, int max);
+int hb_ws_frame(uint8_t *out, int max, int opcode, const uint8_t *data, int n);
 /* Looks at the bytes received so far. Returns the bytes this frame takes (0: not complete yet, -1: not accepted)
- * and where its payload is. */
-int hb_ws_parse(const uint8_t *buf, int n, int *opcode, const uint8_t **payload, int *len);
+ * and where its payload is; the payload is unmasked in place. */
+int hb_ws_parse(uint8_t *buf, int n, int *opcode, uint8_t **payload, int *len);
 
 /* ---- sx126x.c: the radio chip, through hal_spi */
 bool hb_radio_begin(long frequency, int sf, int bw, int cr, int preamble, int net_id, int power);
@@ -69,7 +72,7 @@ typedef struct {
     int sf, bw, cr, preamble, net_id, sender, slot, call_repeats, broadcast_min, drive_dbm, pa_level, temp_limit, lost_contact_s;
     double duty_limit, swr_limit;
 } hb_settings;
-typedef struct { const char *host; int port; const char *path; uint8_t key[32]; const char *id; } hb_conf;
+typedef struct { int port; uint8_t key[32]; const char *id; } hb_conf;      /* port: where the unit waits for the server */
 typedef struct { char target[HB_CALL_CHARS + 1], source[HB_CALL_CHARS + 1]; int left; } hb_call;
 typedef struct { char kind; uint8_t data[HB_FRAME_MAX]; int n; } hb_frame;      /* kind: 'b', 'c' or 'r' (broadcast) */
 
@@ -112,14 +115,14 @@ int hal_wifi_dbm(void);                                                   /* 0: 
 /* settings kept over a restart: one text */
 int hal_settings_load(char *out, int max);
 void hal_settings_save(const char *text);
-/* the network: Wi-Fi, time, and one TCP connection to the server */
+/* the network: Wi-Fi, time, and the one TCP connection the server makes to the unit */
 void hal_net_poll(void);
 bool hal_net_up(void);
-bool hal_tcp_open(const char *host, int port);
-int hal_tcp_state(void);                                                  /* 0 closed, 1 connecting, 2 open */
+bool hal_tcp_listen(int port);                                            /* one caller at a time; a second one is turned away */
+int hal_tcp_state(void);                                                  /* 0 nobody, 2 a caller is connected */
 int hal_tcp_read(uint8_t *out, int max);
 bool hal_tcp_write(const uint8_t *data, int n);
-void hal_tcp_close(void);
+void hal_tcp_close(void);                                                 /* ends the call; the unit goes on waiting */
 /* a new firmware: fetched into a place of its own, checked there, then put in place of the running one */
 const char *hal_ota_name(void);                                           /* the file this board takes, e.g. hambird-unit-pico_w.bin */
 int hal_ota_max(void);

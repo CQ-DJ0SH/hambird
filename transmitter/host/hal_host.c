@@ -20,7 +20,7 @@
 static char dir[400] = ".";
 static const char *cause = "power on";
 static float sim_swr = 1.25f, sim_temp = 31.5f;
-static int sock = -1, state;
+static int sock = -1, waiting = -1, state;
 static FILE *staging;
 
 static const char *at(const char *name) {
@@ -111,30 +111,25 @@ void hal_settings_save(const char *text) {
 /* ---- the network */
 void hal_net_poll(void) {}
 bool hal_net_up(void) { return true; }
-bool hal_tcp_open(const char *host, int port) {
-    struct addrinfo hints = {.ai_family = AF_INET, .ai_socktype = SOCK_STREAM}, *found;
-    char service[8];
-    hal_tcp_close();
-    snprintf(service, sizeof service, "%d", port);
-    if (getaddrinfo(host, service, &hints, &found)) return false;
-    sock = socket(AF_INET, SOCK_STREAM, 0);
-    fcntl(sock, F_SETFL, O_NONBLOCK);
-    int r = connect(sock, found->ai_addr, found->ai_addrlen);
-    freeaddrinfo(found);
-    if (r && errno != EINPROGRESS) return hal_tcp_close(), false;
-    state = 1;
+bool hal_tcp_listen(int port) {
+    struct sockaddr_in a = {.sin_family = AF_INET, .sin_port = htons((uint16_t)port), .sin_addr = {htonl(INADDR_ANY)}};
+    int yes = 1;
+    waiting = socket(AF_INET, SOCK_STREAM, 0);
+    setsockopt(waiting, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof yes);
+    fcntl(waiting, F_SETFL, O_NONBLOCK);
+    if (bind(waiting, (struct sockaddr *)&a, sizeof a) || listen(waiting, 2)) {
+        perror("listen");
+        exit(1);
+    }
     return true;
 }
 int hal_tcp_state(void) {
-    if (state == 1) {
-        struct pollfd p = {sock, POLLOUT, 0};
-        int err = 0;
-        socklen_t n = sizeof err;
-        if (poll(&p, 1, 0) > 0) {
-            getsockopt(sock, SOL_SOCKET, SO_ERROR, &err, &n);
-            if (err || p.revents & (POLLERR | POLLHUP)) hal_tcp_close();
-            else state = 2;
-        }
+    int caller = waiting >= 0 ? accept(waiting, NULL, NULL) : -1;
+    if (caller >= 0 && state == 2) close(caller);          /* one caller at a time */
+    else if (caller >= 0) {
+        fcntl(caller, F_SETFL, O_NONBLOCK);
+        sock = caller;
+        state = 2;
     }
     return state;
 }

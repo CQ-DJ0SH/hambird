@@ -66,18 +66,13 @@ fi
 
 say "Server in /opt/hambird-server"
 install -d /opt/hambird-server
-rm -rf /opt/hambird-server/hambird_server /opt/hambird-server/static /opt/hambird-server/unit-firmware/hambird
+rm -rf /opt/hambird-server/hambird_server /opt/hambird-server/static /opt/hambird-server/unit-firmware/hambird    # the last: of a firmware no longer kept
 cp -R "$SRC/hambird_server" "$SRC/static" /opt/hambird-server/
-# the firmware of a transmitter unit, which the dashboard can send to it
-if [ -d "$SRC/../transmitter/hambird" ]; then
-    install -d /opt/hambird-server/unit-firmware
-    cp -R "$SRC/../transmitter/hambird" /opt/hambird-server/unit-firmware/
-    rm -rf /opt/hambird-server/unit-firmware/hambird/__pycache__ /opt/hambird-server/unit-firmware/hambird/sim.py
-fi
-# the firmware in C is built first (transmitter/c/README.md); a file put into unit-firmware/bin by hand stays
-if ls "$SRC"/../transmitter/c/build/pico/*.bin >/dev/null 2>&1; then
+# the firmware of a transmitter unit, which the dashboard can send to it: built first (transmitter/README.md);
+# a file put into unit-firmware/bin by hand stays
+if ls "$SRC"/../transmitter/build/pico/*.bin >/dev/null 2>&1; then
     install -d /opt/hambird-server/unit-firmware/bin
-    cp "$SRC"/../transmitter/c/build/pico/*.bin /opt/hambird-server/unit-firmware/bin/
+    cp "$SRC"/../transmitter/build/pico/*.bin /opt/hambird-server/unit-firmware/bin/
 fi
 cp "$SRC/requirements.txt" "$SRC/requirements-audio.txt" /opt/hambird-server/
 find /opt/hambird-server/hambird_server -name __pycache__ -prune -exec rm -rf {} +

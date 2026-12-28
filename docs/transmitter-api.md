@@ -1,6 +1,6 @@
 # Transmitter unit: the link to the HamBird server
 
-Version 0.3. How the transmitter unit with the Raspberry Pi Pico W
+Version 0.4. How the transmitter unit with the Raspberry Pi Pico W
 ([schematic](../hardware/kicad/hambird-transmitter-pico/hambird-transmitter-pico.pdf),
 [firmware](../transmitter/README.md)) and the HamBird server with its dashboard work together over Wi-Fi.
 Server and firmware implement what is written here and have been tried against each other with a simulated
@@ -18,20 +18,25 @@ board; the hardware is not built. The firmware update has been tried the same wa
 
 ## Connection
 
-The unit opens a WebSocket to the server, `ws://<server>:8460/ws/transmitter`, and keeps it open; after a loss it
-tries again every 10 seconds. The unit itself has no open port. Messages are JSON objects with a field `t`.
+The server calls the unit: it opens a WebSocket to `ws://<unit>:8461/` and keeps it open; while the unit does
+not answer it tries again every 10 seconds. The unit's address (IP address or name, with `:port` if it is not
+8461) is entered in the dashboard. The unit announces itself in the network as `hambird-unit`, and its console
+over USB shows the address it got. It takes one caller at a time. Messages are JSON objects with a field `t`.
 
-**Key:** server and unit share a key of 32 random bytes; the dashboard makes it and shows it once, and it is
-entered into the unit. The server opens with `{"t": "challenge", "nonce": "<hex>"}` in the clear. Every message
-after that, the unit's `hello` first, travels in an envelope:
+**Key:** server and unit share a key of 32 random bytes; the dashboard makes it and shows it once, or takes one
+typed in, and it is entered into the unit. Each side opens with `{"t": "challenge", "nonce": "<hex>"}` in the
+clear, the unit first; the nonce of the conversation is the unit's followed by the server's. Every message after
+that, the unit's `hello` first, travels in an envelope:
 
     {"n": 7, "body": "{\"t\":\"status\", ...}", "mac": "<hex>"}
 
 `body` is the message as JSON text, `n` a counter of the sender that only grows, and
 `mac` = HMAC-SHA256(key, "<direction>:<nonce>:<n>:<body>") with direction `u` for the unit and `s` for the
-server. An envelope with a wrong `mac` or an old `n` ends the connection. This keeps somebody else in the
-network from keying the transmitter, and a recorded message from being played again or back; it does not hide
-what is said, and it does not have to. One unit is connected at a time; a new one replaces the old.
+server. An envelope with a wrong `mac` or an old `n` ends the connection. A caller is the server for the unit
+only from its first sealed message on, and one that has not sent it within 10 seconds is turned away. This
+keeps somebody else in the network from keying the transmitter, and, because both sides add a random value, a
+recorded conversation from being played to either of them again; it does not hide what is said, and it does
+not have to.
 
 ## Server to unit
 
@@ -41,7 +46,7 @@ what is said, and it does not have to. One unit is connected at a time; a new on
 | `call` | `target`, `source`, `repeats` | A call to send in the next slots. |
 | `heard` | `calls` (up to 16) | The stations heard last, for the broadcast frame. |
 | `stop` | | Stop transmitting at once and stay off until the next `config` with `enabled`. |
-| `ack` | | Answer to every `status`. A unit that hears nothing for 45 seconds connects anew. |
+| `ack` | | Answer to every `status`. A unit that hears nothing for 45 seconds ends the call and waits for the next. |
 | `ota` | `version`, `files` (each `path`, `size`, `sha256`) | A firmware to fetch, see below. |
 | `ota_data` | `path`, `offset`, `data` | A piece of a firmware file the unit asked for. |
 
@@ -89,38 +94,29 @@ same section; power, SWR and temperature are added for the unit.
 
 ## Firmware over Wi-Fi
 
-The firmware is MicroPython, so an update replaces files: those of the folder `hambird`. `main.py` and
-`bootcheck.py`, which hold the way back, and `config.py` with the Wi-Fi password and the key are never sent
-and never replaced. MicroPython itself is renewed over USB only.
+The firmware is one program, so one file is replaced. The unit's own settings (Wi-Fi, key, port) are in a part
+of the flash that an update does not touch.
 
-1. The dashboard's button "Send firmware to the unit" makes the server send `ota` with the version and, for
-   every file, path, size and SHA-256. The server offers the firmware installed next to it
-   (`/opt/hambird-server/unit-firmware`, or `HAMBIRD_UNIT_FIRMWARE`).
-2. The unit stops transmitting (`state: "updating"`) and asks for every file that differs from its own, piece
-   by piece: `{"t": "ota_get", "path", "offset"}` is answered with `{"t": "ota_data", "path", "offset", "data"}`,
-   up to 1024 bytes in base64. Like every message these travel sealed, so nobody else can feed the unit code.
-3. Each file is written next to the old one and its SHA-256 compared. One wrong checksum and nothing is changed.
-4. Only when all files are there does the unit note the update in `ota.json`, move the old files aside, put
-   the new ones in place and restart.
-5. The new firmware is on trial: when the server has answered its first `status`, it removes the old files
-   and reports `done`. If it does not get that far, by a fault at the start or because it cannot reach the
-   server, `main.py` puts the old files back at the fourth start.
+1. The unit names the file it takes in `hello` as `image`. The server looks for it in the folder `bin` of its
+   unit firmware (`/opt/hambird-server/unit-firmware/bin/hambird-unit-pico_w.bin`, or under
+   `HAMBIRD_UNIT_FIRMWARE`); the version is written inside the file.
+2. The dashboard's button "Send firmware to the unit" makes the server send `ota` with the version and, as the
+   one entry of `files`, the path `bin/<image>`, the size and the SHA-256.
+3. The unit stops transmitting (`state: "updating"`) and asks for the file piece by piece:
+   `{"t": "ota_get", "path", "offset"}` is answered with `{"t": "ota_data", "path", "offset", "data"}`, up to
+   1024 bytes in base64. Like every message these travel sealed, so nobody else can feed the unit code.
+4. The file goes into a part of the flash of its own, and its SHA-256 is compared there. A wrong checksum and
+   nothing is changed. A firmware the unit already runs is not fetched.
+5. Then the unit keeps the running firmware as the way back, writes the new one over it and restarts.
+6. The new firmware is on trial: when the server has answered its first `status`, it reports `done`. A firmware
+   on trial that has no answer three minutes after its start restarts, and at the fourth start the firmware
+   before comes back.
 
 The unit reports its progress with `ota` messages: `fetching`, `checked`, `restarting`, `done`, `failed`.
-
-A firmware on trial that has no answer from the server three minutes after its start restarts, so that a
-server it cannot reach is counted as well.
-
-A unit with the firmware in C (`transmitter/c`) is one program, so one file is replaced: the unit names it in
-`hello` as `image`, the server looks for it in the folder `bin` of its unit firmware
-(`/opt/hambird-server/unit-firmware/bin/hambird-unit-pico_w.bin`) and offers it as the one entry of `files`,
-with the path `bin/<image>`. The unit fetches it into a part of the flash of its own, compares the SHA-256
-there, keeps the running firmware as the way back, writes the new one over it and restarts. Trial,
-confirmation and the way back at the fourth start are the same. The unit's own settings (Wi-Fi, server, key)
-are in a part of the flash that an update does not touch.
+Limits of this way are named in the [firmware's README](../transmitter/README.md).
 
 ## Open points
 
 - Calibration of the detectors (dBm at the coupler to watts at the socket) and where it is kept.
-- Whether the server should also be able to reach the unit when the unit cannot reach the server.
+- Finding the unit by itself, without its address in the dashboard.
 - Listening between frames (RXEN is wired) is not part of this draft.

@@ -451,8 +451,8 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
       <p>An SX1262 or SX1268 on this machine's SPI bus transmits beacon, calls and broadcast by the HamBird protocol: chirp spread spectrum (CSS), the modulation the chip calls “LoRa”. It is not a LoRa network protocol such as LoRaWAN or MeshCore. Saving sets up the radio chip again at once. Frequency, power and airtime must match your licence and the band: exactly what is written here is transmitted.</p>
       <label for="lo-module">Radio module</label><select id="lo-module"><option value="local">Radio chip on this machine (SPI)</option><option value="remote">Transmitter unit over Wi-Fi (remote API)</option></select>
       <div class="remote" id="lo-remote">
-        <p>A transmitter unit of its own (Pico W with radio chip and power amplifier) keeps the minute and sends the frames itself. It connects to this server, gets settings, calls and the list of stations heard, and reports power, SWR and temperature.</p>
-        <label>Address for the unit</label><output id="lo-address"></output>
+        <p>A transmitter unit of its own (Pico W with radio chip and power amplifier) keeps the minute and sends the frames itself. This server connects to it at the address below, sends it settings, calls and the list of stations heard, and gets power, SWR and temperature back.</p>
+        <label for="lo-unit_address">Address of the unit</label><input id="lo-unit_address" maxlength="70" placeholder="192.168.1.50 or hambird-unit, :port if not 8461" autocomplete="off" spellcheck="false">
         <label>Key</label><div class="row"><span id="lo-keystate"></span><button type="button" class="plain" id="lo-newkey">Create new key</button></div>
         <output id="lo-key" hidden></output>
         <label for="lo-ownkey">Enter a key</label><div class="row"><input id="lo-ownkey" type="password" maxlength="64" placeholder="64 hex digits, as the unit has it" autocomplete="off" spellcheck="false"><button type="button" class="plain" id="lo-setkey">Use this key</button></div>
@@ -595,8 +595,11 @@ const DE = {
   "Enter a key": "Schlüssel eingeben", "64 hex digits, as the unit has it": "64 Hex-Ziffern, wie in der Einheit", "Use this key": "Diesen Schlüssel verwenden",
   "The key is 64 hex digits (0-9, a-f).": "Der Schlüssel besteht aus 64 Hex-Ziffern (0-9, a-f).", "Replace the key? A unit with the old key is turned away.": "Schlüssel ersetzen? Eine Einheit mit dem alten Schlüssel wird abgewiesen.", "Key taken.": "Schlüssel übernommen.",
   "Radio module": "Funkmodul", "Radio chip on this machine (SPI)": "Funkchip an diesem Rechner (SPI)", "Transmitter unit over Wi-Fi (remote API)": "Sendeeinheit über WLAN (Remote-API)",
-  "A transmitter unit of its own (Pico W with radio chip and power amplifier) keeps the minute and sends the frames itself. It connects to this server, gets settings, calls and the list of stations heard, and reports power, SWR and temperature.": "Eine eigenständige Sendeeinheit (Pico W mit Funkchip und Endstufe) hält den Minutentakt und sendet die Frames selbst. Sie verbindet sich mit diesem Server, bekommt Einstellungen, Rufe und die Gehört-Liste und meldet Leistung, SWR und Temperatur.",
-  "Address for the unit": "Adresse für die Einheit", "Key": "Schlüssel", "Create new key": "Neuen Schlüssel erzeugen", "set": "gesetzt", "none yet": "noch keiner",
+  "A transmitter unit of its own (Pico W with radio chip and power amplifier) keeps the minute and sends the frames itself. This server connects to it at the address below, sends it settings, calls and the list of stations heard, and gets power, SWR and temperature back.": "Eine eigenständige Sendeeinheit (Pico W mit Funkchip und Endstufe) hält den Minutentakt und sendet die Frames selbst. Dieser Server verbindet sich unter der Adresse unten mit ihr, schickt Einstellungen, Rufe und die Gehört-Liste und bekommt Leistung, SWR und Temperatur zurück.",
+  "Address of the unit": "Adresse der Einheit", "192.168.1.50 or hambird-unit, :port if not 8461": "192.168.1.50 oder hambird-unit, :Port falls nicht 8461",
+  "No address for the transmitter unit yet: enter it under Settings, tab “CSS transmitter”.": "Noch keine Adresse für die Sendeeinheit: unter Einstellungen, Reiter „CSS-Sender“, eintragen.",
+  "No connection to the transmitter unit at {0}: {1}. Nothing is transmitted; the server tries again every ten seconds.": "Keine Verbindung zur Sendeeinheit unter {0}: {1}. Es wird nichts gesendet; der Server versucht es alle zehn Sekunden erneut.",
+  "not reachable": "nicht erreichbar", "no answer": "keine Antwort", "the key does not fit": "der Schlüssel passt nicht", "connection closed": "Verbindung beendet", "this is not a transmitter unit": "das ist keine Sendeeinheit", "Key": "Schlüssel", "Create new key": "Neuen Schlüssel erzeugen", "set": "gesetzt", "none yet": "noch keiner",
   "Power amplifier level (0 to 4095)": "Endstufen-Pegel (0 bis 4095)", "Switch off above SWR": "Abschalten über SWR", "Pause above heat sink temperature (°C)": "Pause über Kühlkörpertemperatur (°C)",
   "Stop without contact to the server after (s)": "Ohne Kontakt zum Server aufhören nach (s)",
   "Create a new key? A unit with the old key can no longer connect.": "Neuen Schlüssel erzeugen? Eine Einheit mit dem alten Schlüssel kann sich dann nicht mehr verbinden.",
@@ -1282,7 +1285,8 @@ function loraPanel(l, now) {
   if (on && l.state === "error" && !remote) notes.push(tf("Radio chip does not respond: {0}. Retrying every 15 seconds.", l.error));
   if (on && l.state === "error" && remote) notes.push(tf("The transmitter unit reports a fault and does not transmit: {0}.", t(UNIT_FAULT[l.error]) || l.error || "?"));
   if (on && remote && !l.key_set) notes.push(t("No key for the transmitter unit yet: create one under Settings, tab “CSS transmitter”, and enter it into the unit."));
-  else if (on && remote && !u) notes.push(t("No transmitter unit is connected. Nothing is transmitted."));
+  else if (on && remote && !c.unit_address) notes.push(t("No address for the transmitter unit yet: enter it under Settings, tab “CSS transmitter”."));
+  else if (on && remote && !u) notes.push(tf("No connection to the transmitter unit at {0}: {1}. Nothing is transmitted; the server tries again every ten seconds.", c.unit_address, t(UNIT_LINK[l.unit_error] || l.unit_error || "not reachable")));
   if (on && remote && u && u.reported && c.pa_level === 0) notes.push(t("The power amplifier level is 0: the unit sends with its radio chip only."));
   if (on && c.frequency !== l.protocol_frequency) notes.push(tf("Test operation on {0}: the HamBird frequency is {1}, receivers there do not hear this transmitter.", mhzText(c.frequency), mhzText(l.protocol_frequency)));
   if (on && l.clock_synced === false) notes.push(t("The system clock follows no time server: the beacon then carries an inaccurate time."));
@@ -1341,6 +1345,7 @@ function loraPanel(l, now) {
 }
 const LO_CHECKS = ["enabled", "transmit", "beacon", "listen", "dio2_rf"], LO_NUMBERS = ["power", "sf", "bw", "cr", "preamble", "sender", "slot", "spi_bus", "spi_device", "cs", "reset", "busy", "txen", "rxen", "tcxo", "pa_level", "swr_limit", "temp_limit", "lost_contact_s"];
 const UNIT_FAULT = {swr: "SWR above the limit", temperature: "heat sink too hot", radio: "radio chip does not respond", clock: "clock not set", contact: "contact to the server was lost"};
+const UNIT_LINK = {"not reachable": "not reachable", "no answer": "no answer", "wrong mac": "the key does not fit", "connection closed": "connection closed", "no challenge": "this is not a transmitter unit"};
 const OTA_STATE = {fetching: "fetching the files", checked: "files checked", restarting: "restarting", done: "update done", failed: "update failed"};
 $("#lo-fwsend").onclick = async () => {
   const note = $("#lorase-note"); note.className = "";
@@ -1351,7 +1356,7 @@ $("#lo-fwsend").onclick = async () => {
     note.textContent = r.ok ? tf("Firmware {0} offered to the unit.", d.version) : r.status === 409 ? t("No transmitter unit is connected.") : r.status === 404 ? t("There is no firmware for the unit on this server.") : tf("Failed ({0})", r.status);
   } catch (err) { note.className = "bad"; note.textContent = t("Server cannot be reached"); }
 };
-const loraMode = () => { $("#lora-form").classList.toggle("remote-mode", $("#lo-module").value === "remote"); $("#lo-address").textContent = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/transmitter"; };
+const loraMode = () => { $("#lora-form").classList.toggle("remote-mode", $("#lo-module").value === "remote"); };
 $("#lo-module").onchange = loraMode;
 $("#lo-setkey").onclick = async () => {
   const note = $("#lorase-note"), key = $("#lo-ownkey").value.trim().toLowerCase(); note.className = "";
@@ -1375,7 +1380,7 @@ $("#lo-newkey").onclick = async () => {
 function loraFill(c) {
   for (const k of LO_CHECKS) $("#lo-" + k).checked = c[k];
   for (const k of LO_NUMBERS) $("#lo-" + k).value = c[k];
-  $("#lo-module").value = c.module; loraMode();
+  $("#lo-module").value = c.module; $("#lo-unit_address").value = c.unit_address; loraMode();
   $("#lo-frequency").value = (c.frequency / 1e6).toFixed(4).replace(/0$/, ""); $("#lo-net").value = c.net_id.toString(16).toUpperCase().padStart(2, "0");
   $("#lo-repeats").value = c.call_repeats; $("#lo-broadcast").value = c.broadcast_min; $("#lo-duty").value = c.duty_limit; $("#lo-gpio_chip").value = c.gpio_chip;
 }
@@ -1389,7 +1394,7 @@ $("#lora-form").onsubmit = async e => {
   e.preventDefault();
   const note = $("#lorase-note"); note.className = ""; note.textContent = t("Saving …");
   const body = {frequency: Math.round(parseFloat($("#lo-frequency").value.replace(",", ".")) * 1e6), net_id: /^[0-9a-f]{1,2}$/i.test($("#lo-net").value.trim()) ? parseInt($("#lo-net").value, 16) : -1,
-    call_repeats: +$("#lo-repeats").value, broadcast_min: +$("#lo-broadcast").value, duty_limit: +$("#lo-duty").value, gpio_chip: $("#lo-gpio_chip").value.trim(), module: $("#lo-module").value};
+    call_repeats: +$("#lo-repeats").value, broadcast_min: +$("#lo-broadcast").value, duty_limit: +$("#lo-duty").value, gpio_chip: $("#lo-gpio_chip").value.trim(), module: $("#lo-module").value, unit_address: $("#lo-unit_address").value.trim()};
   for (const k of LO_CHECKS) body[k] = $("#lo-" + k).checked;
   for (const k of LO_NUMBERS) body[k] = +$("#lo-" + k).value;
   if (!Number.isFinite(body.frequency)) body.frequency = 0;

@@ -297,12 +297,12 @@ void board_init(void) {
     }
 }
 
-/* ---- the network: Wi-Fi, the time by SNTP, one TCP connection */
+/* ---- the network: Wi-Fi, the time by SNTP, and the one TCP connection the server makes to the unit */
 static bool wifi_ready;
 static int64_t wifi_tried, synced_at = -1, asked_at;
 static struct udp_pcb *ntp;
 static struct tcp_pcb *pcb;
-static int tcp_state, tcp_port;
+static int tcp_state;
 static uint8_t ring[8192];
 static volatile uint32_t ring_in, ring_out;
 
@@ -311,6 +311,10 @@ void board_net_start(void) {
     cyw43_arch_enable_sta_mode();
     wifi_ready = true;
     wifi_tried = -60000;
+}
+
+const char *board_address(void) {
+    return hal_net_up() ? ip4addr_ntoa(netif_ip4_addr(netif_default)) : "(no Wi-Fi)";
 }
 
 bool hal_net_up(void) { return wifi_ready && cyw43_tcpip_link_status(&cyw43_state, CYW43_ITF_STA) == CYW43_LINK_UP; }
@@ -376,7 +380,7 @@ static void tcp_gone(void) {
 }
 static err_t on_data(void *arg, struct tcp_pcb *t, struct pbuf *p, err_t err) {
     (void)arg, (void)err;
-    if (!p) {                                              /* the server closed */
+    if (!p) {                                              /* the caller hung up */
         tcp_arg(t, NULL), tcp_recv(t, NULL), tcp_err(t, NULL);
         tcp_close(t);
         tcp_gone();
@@ -390,36 +394,32 @@ static err_t on_data(void *arg, struct tcp_pcb *t, struct pbuf *p, err_t err) {
     return ERR_OK;
 }
 static void on_error(void *arg, err_t err) { (void)arg, (void)err; tcp_gone(); }
-static err_t on_connected(void *arg, struct tcp_pcb *t, err_t err) {
-    (void)arg, (void)t;
-    if (err == ERR_OK) tcp_state = 2;
-    return ERR_OK;
-}
-static void tcp_start(const char *name, const ip_addr_t *address, void *arg) {
-    (void)name, (void)arg;
-    if (tcp_state != 1 || pcb) return;
-    if (!address || !(pcb = tcp_new())) return tcp_gone();
+static err_t on_call(void *arg, struct tcp_pcb *caller, err_t err) {
+    (void)arg;
+    if (err != ERR_OK || !caller) return ERR_VAL;
+    if (pcb) {                                             /* one caller at a time */
+        tcp_abort(caller);
+        return ERR_ABRT;
+    }
+    pcb = caller;
+    ring_in = ring_out = 0;
     tcp_recv(pcb, on_data);
     tcp_err(pcb, on_error);
     tcp_nagle_disable(pcb);
-    if (tcp_connect(pcb, address, (u16_t)tcp_port, on_connected) != ERR_OK) {
-        tcp_abort(pcb);
-        tcp_gone();
-    }
+    tcp_state = 2;
+    return ERR_OK;
 }
 
-bool hal_tcp_open(const char *host, int port) {
-    ip_addr_t address;
-    hal_tcp_close();
-    tcp_port = port;
-    tcp_state = 1;
-    ring_in = ring_out = 0;
+bool hal_tcp_listen(int port) {
+    bool ok = false;
     cyw43_arch_lwip_begin();
-    err_t r = dns_gethostbyname(host, &address, tcp_start, NULL);
-    if (r == ERR_OK) tcp_start(NULL, &address, NULL);
-    else if (r != ERR_INPROGRESS) tcp_gone();
+    struct tcp_pcb *waiting = tcp_new_ip_type(IPADDR_TYPE_ANY);
+    if (waiting && tcp_bind(waiting, IP_ANY_TYPE, (u16_t)port) == ERR_OK && (waiting = tcp_listen_with_backlog(waiting, 1))) {
+        tcp_accept(waiting, on_call);
+        ok = true;
+    }
     cyw43_arch_lwip_end();
-    return tcp_state != 0;
+    return ok;
 }
 int hal_tcp_state(void) { return tcp_state; }
 int hal_tcp_read(uint8_t *out, int max) {
