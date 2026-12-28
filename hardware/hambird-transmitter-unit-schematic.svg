@@ -317,7 +317,26 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="660" y="332" class="s" text-anchor="middle">SPI0</text>
 <polyline class="w" points="880,280 950,280"/>
 <polygon points="950,280 959,270 1008,270 1008,290 959,290" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
-<text x="983.0" y="284.5" class="n" text-anchor="middle">+3V3</text>
+<text x="983.0" y="284.5" class="n" text-anchor="middle">3V3A</text>
+<rect class="c ic" x="1000" y="420" width="90" height="60" rx="3"/>
+<polyline class="w" points="970,440 1000,440"/>
+<text x="1007" y="444.5" class="p" text-anchor="start"></text>
+<text x="995" y="435" class="q" text-anchor="end"></text>
+<polyline class="w" points="1090,440 1120,440"/>
+<text x="1083" y="444.5" class="p" text-anchor="end"> </text>
+<text x="1095" y="435" class="q" text-anchor="start"></text>
+<polyline class="w" points="1045,480 1045,510"/>
+<text x="1045" y="472" class="p" text-anchor="middle">  </text>
+<text x="1050" y="494" class="q" text-anchor="start"></text>
+<text x="1045" y="446" class="b" text-anchor="middle">U10</text>
+<text x="1045" y="463" class="v" text-anchor="middle">LF33CV</text>
+<polygon points="970,440 961,430 921,430 921,450 961,450" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
+<text x="941.5" y="444.5" class="n" text-anchor="middle">+5V</text>
+<polygon points="1120,440 1129,430 1178,430 1178,450 1129,450" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
+<text x="1153.0" y="444.5" class="n" text-anchor="middle">3V3A</text>
+<path class="c" d="M1045 510v6M1034 516h22M1038 520h14M1042 524h6"/>
+<text x="1065" y="380" class="q" text-anchor="middle">Linear regulator 3.3 V for radio module,</text>
+<text x="1065" y="395" class="q" text-anchor="middle">D/A converter and detectors</text>
 <path class="c" d="M840 720v6M829 726h22M833 730h14M837 734h6"/>
 <polyline class="rf" points="950,340 1010,340"/>
 <polygon points="1010,340 1019,330 1086,330 1086,350 1019,350" fill="#fbe6cf" stroke="#b3620a" stroke-width="1.4"/>
@@ -387,8 +406,8 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <path class="c" d="M1390 440v6M1379 446h22M1383 450h14M1387 454h6"/>
 <polyline class="w" points="1480,325 1500,325"/>
 <polygon points="1500,325 1509,315 1558,315 1558,335 1509,335" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
-<text x="1533.0" y="329.5" class="n" text-anchor="middle">+3V3</text>
-<text x="1345" y="290" class="s" text-anchor="start">D/A converter 12 bit · VREF = +3V3</text>
+<text x="1533.0" y="329.5" class="n" text-anchor="middle">3V3A</text>
+<text x="1345" y="290" class="s" text-anchor="start">D/A converter 12 bit · VREF = 3V3A</text>
 <rect class="c ic" x="1560" y="350" width="130" height="90" rx="3"/>
 <polyline class="w" points="1530,375 1560,375"/>
 <text x="1567" y="379.5" class="p" text-anchor="start">+</text>
@@ -491,7 +510,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <polyline class="w" points="1434,786 1440,786"/>
 <polygon points="1650,786 1659,776 1699,776 1699,796 1659,796" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
 <text x="1678.5" y="790.5" class="n" text-anchor="middle">REV</text>
-<text x="1225" y="838" class="q" text-anchor="start">each branch: 56 Ω ∥ · 470 Ω · 51 Ω ∥ (−20 dB), 1 kΩ / 100 nF to the A/D input</text>
+<text x="1225" y="838" class="q" text-anchor="start">each branch: 56 Ω ∥ · 470 Ω · 51 Ω ∥ (−20 dB), 1 kΩ / 100 nF to the A/D input · U8, U9 on 3V3A</text>
 <rect x="30" y="870" width="1720" height="230" rx="4" fill="#f5f6f2" stroke="#c4c8c2"/>
 <text x="42" y="892" class="h" text-anchor="start">RF path 434.900 MHz</text>
 <polygon points="140,980 131,970 64,970 64,990 131,990" fill="#fbe6cf" stroke="#b3620a" stroke-width="1.4"/>
@@ -647,17 +666,18 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="1730" y="1024" class="r" text-anchor="end">ANT1</text>
 <text x="1730" y="1039" class="v" text-anchor="end">Omni antenna</text>
 <text x="42" y="1128" class="h" text-anchor="start">Notes</text>
-<text x="42" y="1148" class="v" xml:space="preserve">1. Draft for discussion, not built. Component values are starting points; the RF section has not been measured: tune the low-pass, calibrate the detectors.</text>
-<text x="42" y="1164" class="v" xml:space="preserve">2. The Pico keeps the minute itself (time by SNTP) and sends beacon, calls and broadcast. The HamBird server sets it up over Wi-Fi.</text>
-<text x="42" y="1180" class="v" xml:space="preserve">3. Sequence per frame: PA_INHIBIT low → D/A converter to the level → 10 ms → SX1268 transmits → D/A converter to 0 → PA_INHIBIT released.</text>
-<text x="42" y="1196" class="v" xml:space="preserve">4. VGG = 1.56 × DAC: 0 V off, about 5 V full power. D6 limits it to 5.6 V (absolute max. 6 V). Level plan: +20 dBm − 3 dB = 50 mW at the PA input.</text>
-<text x="42" y="1212" class="v" xml:space="preserve">5. During every frame the Pico measures forward and reflected power: SWR too high means half the level first, then off. TH1 pauses the transmitter on a hot heat sink.</text>
-<text x="42" y="1228" class="v" xml:space="preserve">6. Through-hole parts except U2 (1.27 mm pitch, on an adapter) and C13–C16 (porcelain chips, 500 V). U3 on a heat sink: ≈ 75 W DC input.</text>
+<text x="42" y="1146" class="v" xml:space="preserve">1. Draft for discussion, not built. Component values are starting points; the RF section has not been measured: tune the low-pass, calibrate the detectors.</text>
+<text x="42" y="1161" class="v" xml:space="preserve">2. The Pico keeps the minute itself (time by SNTP) and sends beacon, calls and broadcast. The HamBird server sets it up over Wi-Fi.</text>
+<text x="42" y="1176" class="v" xml:space="preserve">3. Sequence per frame: PA_INHIBIT low → D/A converter to the level → 10 ms → SX1268 transmits → D/A converter to 0 → PA_INHIBIT released.</text>
+<text x="42" y="1191" class="v" xml:space="preserve">4. VGG = 1.56 × DAC: 0 V off, about 5 V full power. D6 limits it to 5.6 V (absolute max. 6 V). Level plan: +20 dBm − 3 dB = 50 mW at the PA input.</text>
+<text x="42" y="1206" class="v" xml:space="preserve">5. During every frame the Pico measures forward and reflected power: SWR too high means half the level first, then off. TH1 pauses the transmitter on a hot heat sink.</text>
+<text x="42" y="1221" class="v" xml:space="preserve">6. U10 makes 3V3A from +5 V with a linear regulator: the radio module&#x27;s 140 mA and the measurement do not load the Pico&#x27;s switching regulator (+3V3 for Pico and LEDs only).</text>
+<text x="42" y="1236" class="v" xml:space="preserve">7. Through-hole parts except U2 (1.27 mm pitch, on an adapter) and C13–C16 (porcelain chips, 500 V). U3 on a heat sink: ≈ 75 W DC input.</text>
 <rect x="1330" y="1120" width="420" height="120" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
 <path d="M1330 1182h420M1330 1211h420M1580 1182v58" stroke="#1e2227" stroke-width="1.2" fill="none"/>
 <text x="1344" y="1152" class="t1" text-anchor="start">HamBird transmitter unit</text>
 <text x="1344" y="1172" class="q" text-anchor="start">Schematic · Pico W, SX1268, RA30H4047M1 · controlled over Wi-Fi</text>
-<text x="1344" y="1201" class="t2" text-anchor="start">Version 0.1 · as of 12/2026</text>
+<text x="1344" y="1201" class="t2" text-anchor="start">Version 0.2 · as of 12/2026</text>
 <text x="1594" y="1201" class="t2" text-anchor="start">Sheet 1/1</text>
 <text x="1344" y="1230" class="t2" text-anchor="start">DJ0SH · hambird.de</text>
 <text x="1594" y="1230" class="t2" text-anchor="start">434.900 MHz · SF9</text>

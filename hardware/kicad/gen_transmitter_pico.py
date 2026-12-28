@@ -41,6 +41,8 @@ make_box("LM358", "U", "Dual operational amplifier, DIP-8 (LM358P)",
 make_box("AD8307", "U", "Logarithmic detector DC to 500 MHz, 92 dB, DIP-8 (AD8307ANZ)",
          [("8", "INP", I), ("1", "INM", I), ("6", "ENB", I), ("7", "VPS", "power_in")],
          [("4", "OUT", O), ("5", "INT", P), ("3", "OFS", P), ("2", "COM", "power_in")], half=7.62)
+make_box("LF33CV", "U", "Linear regulator 3.3 V, 0.5 A, low drop, TO-220 (LF33CV)",
+         [("1", "VIN", "power_in")], [("3", "VOUT", "power_out")], [("2", "GND", "power_in")], half=7.62)
 make_box("RA30H4047M1", "U", "Mitsubishi RF power module 400-470 MHz, 30 W, 12.5 V",
          [("1", "Pin", I), ("2", "VGG", I), ("3", "VDD", "power_in")], [("4", "Pout", O)], [("5", "GND", "power_in")])
 make_box("Coupler", "U", "Bidirectional coupler 50 Ohm, 20 dB, 400-470 MHz, 50 W: microstrip on the board or a ready-made part",
@@ -83,22 +85,22 @@ for i, (ref, net, colour) in enumerate((("D2", "LED_ERR", "red"), ("D3", "LED_SY
     part("Device:LED", ref, colour, x + 12, 92, {"2": f"{net}_A", "1": "GND_ISO"}, r=90,
          footprint="LED_THT:LED_D3.0mm", props_at=(x + 16, 90, x + 16, 92.5))
 text("Error (red), Sync (green: the clock follows a time server), TX (yellow: a frame\ngoes out), Beacon (blue: flashes with every beacon).", 150, 110, 1.3)
-part(L, "L2", "ferrite bead", 152, 130, {"1": "+3V3", "2": "V3_RF"})
-part("Device:C_Polarized", "C5", "47u 10V", 170, 130, {"1": "V3_RF", "2": "GND_ISO"})
-ct("C6", "100n", 186, 130, "V3_RF", "GND_ISO")
-flag("V3_RF", 200, 126)
+part("hambird:LF33CV", "U10", "LF33CV", 148, 128, {"1": "+5V", "3": "3V3A", "2": "GND_ISO"}, stub=5.08, props_at=(140, 118, 140, 120.5))
+part("Device:C_Polarized", "C5", "10u 16V", 178, 130, {"1": "3V3A", "2": "GND_ISO"})
+ct("C6", "100n", 192, 130, "3V3A", "GND_ISO")
+text("U10 feeds the radio module, the D/A converter\nand the detectors (3V3A); the Pico's own regulator\n(+3V3) feeds only the Pico and the LEDs.", 130, 148, 1.3)
 part("hambird:SX1268_Module", "U2", "E22-400M22S", 232, 146,
      {"MOSI": "SPI_MOSI", "MISO": "SPI_MISO", "SCK": "SPI_SCK", "NSS": "LORA_NSS", "NRST": "LORA_NRST", "BUSY": "LORA_BUSY",
-      "DIO1": "LORA_DIO1", "TXEN": "LORA_TXEN", "RXEN": "LORA_RXEN", "VCC": "V3_RF", "GND": "GND", "ANT": "RF_DRV"},
+      "DIO1": "LORA_DIO1", "TXEN": "LORA_TXEN", "RXEN": "LORA_RXEN", "VCC": "3V3A", "GND": "GND", "ANT": "RF_DRV"},
      stub=5.08, props_at=(220, 129, 220, 131.5))
 text("U2 is the one part with fine pitch (1.27 mm, castellated):\nsoldered by hand to an adapter board with pin strips.", 130, 170, 1.3)
 
 # =============================================================== GATE VOLTAGE
 box(267, 71, 405, 178, "TX enable and power: D/A converter, amplifier x1.56, inhibit")
 part("hambird:MCP4921", "U6", "MCP4921-E/P", 298, 92,
-     {"1": "+3V3", "2": "DAC_CS", "3": "DAC_SCK", "4": "DAC_SDI", "8": "DAC_OUT", "6": "+3V3", "5": "GND_ISO", "7": "GND_ISO"},
+     {"1": "3V3A", "2": "DAC_CS", "3": "DAC_SCK", "4": "DAC_SDI", "8": "DAC_OUT", "6": "3V3A", "5": "GND_ISO", "7": "GND_ISO"},
      stub=5.08, stubs={"5": 12.7}, props_at=(290, 81, 290, 83.5))
-ct("C7", "100n", 350, 92, "+3V3", "GND_ISO")
+ct("C7", "100n", 350, 92, "3V3A", "GND_ISO")
 part("hambird:LM358", "U7", "LM358P", 298, 124,
      {"3": "DAC_OUT", "2": "VGG_FB", "5": "GND_ISO", "6": "OPB", "1": "VGG_AMP", "7": "OPB", "8": "+12V5", "4": "GND"},
      stub=5.08, props_at=(290, 113, 290, 115.5))
@@ -144,7 +146,7 @@ for i, (side, ref) in enumerate((("FWD", "U8"), ("REV", "U9"))):
     rt(f"R{14 + i * 4}", "51R", 288, y, f"DET_{side}", "GND")
     ct(f"C{n}", "1n", 300, y, f"DET_{side}", f"{side}_INP")
     ct(f"C{n + 1}", "1n", 312, y, f"{side}_INM", "GND")
-    part("hambird:AD8307", ref, "AD8307ANZ", 344, y, {"8": f"{side}_INP", "1": f"{side}_INM", "6": "+3V3", "7": "+3V3", "4": f"{side}_DET", "2": "GND"},
+    part("hambird:AD8307", ref, "AD8307ANZ", 344, y, {"8": f"{side}_INP", "1": f"{side}_INM", "6": "3V3A", "7": "3V3A", "4": f"{side}_DET", "2": "GND"},
          stub=5.08, stubs={"7": 12.7}, props_at=(336, y - 9, 336, y - 6.5))
     rt(f"R{15 + i * 4}", "1k", 378, y, f"{side}_DET", f"ADC_{side}")
     ct(f"C{n + 2}", "100n", 392, y, f"ADC_{side}", "GND_ISO")
@@ -157,6 +159,7 @@ text(
     "3) Detectors: 30 W = +44.8 dBm, coupler -20 dB, pad -20 dB: about +5 dBm at U8 (maximum +17 dBm). 25 mV/dB into the Pico's 12-bit ADC.\n"
     "4) U3 on a heat sink: 30 W RF means about 75 W DC input. Flange = ground. RA30H4047M1 input: 50 mW nominal; set the SX1268 to about +20 dBm.\n"
     "5) Wi-Fi in a metal case: the Pico sits behind a plastic window in the case wall, away from U3, or a board with an antenna socket takes its place (see README).\n"
-    "6) U2, U4 and U5 are modules: no pin numbers. PWR_FLAG symbols and NT1 are not parts to buy.", 18, 260, 1.15)
+    "6) Supply: U10 makes 3V3A from +5 V for U2, U6, U8 and U9, so the radio module's 140 mA and the measurement do not load the Pico's switching regulator.   "
+    "7) U2, U4 and U5 are modules: no pin numbers. PWR_FLAG symbols and NT1 are not parts to buy.", 18, 260, 1.15)
 
-finish("HamBird transmitter unit with Pico W", "0.1", "CSS paging transmitter 434.900 MHz, Pico W, SX1268, RA30H4047M1, controlled over Wi-Fi")
+finish("HamBird transmitter unit with Pico W", "0.2", "CSS paging transmitter 434.900 MHz, Pico W, SX1268, RA30H4047M1, controlled over Wi-Fi")
