@@ -1,4 +1,4 @@
-/* The transmitter unit on a Raspberry Pi Pico W (RP2040, Pico SDK 1.5): what core/hb.h asks of a board. */
+/* The transmitter unit on a Raspberry Pi Pico 2 W (RP2350, Pico SDK 2.3): what core/hb.h asks of a board. */
 #include <math.h>
 #include <string.h>
 #include "pico/stdlib.h"
@@ -125,7 +125,7 @@ static void sha_flash(uint32_t offset, int size, uint8_t out[32]) {
     hb_sha256_final(&c, out);
 }
 
-const char *hal_ota_name(void) { return "hambird-unit-pico_w.bin"; }
+const char *hal_ota_name(void) { return "hambird-unit-pico2_w.bin"; }
 int hal_ota_max(void) { return APP_MAX; }
 bool hal_ota_same(int size, const uint8_t sha[32]) {
     uint8_t have[32];
@@ -188,7 +188,7 @@ void hal_feed(void) { watchdog_update(); }
 void hal_random(uint8_t *out, int n) {
     for (int i = 0; i < n; i++) out[i] = (uint8_t)get_rand_32();
 }
-const char *hal_board(void) { return "Raspberry Pi Pico W (C)"; }
+const char *hal_board(void) { return "Raspberry Pi Pico 2 W"; }
 const char *hal_reset_cause(void) { return cause; }
 void hal_restart(void) {
     hal_pa(0);

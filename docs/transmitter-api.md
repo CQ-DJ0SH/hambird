@@ -1,6 +1,6 @@
 # Transmitter unit: the link to the HamBird server
 
-Version 0.4. How the transmitter unit with the Raspberry Pi Pico W
+Version 0.4. How the transmitter unit with the Raspberry Pi Pico 2 W
 ([schematic](../hardware/kicad/hambird-transmitter-pico/hambird-transmitter-pico.pdf),
 [firmware](../transmitter/README.md)) and the HamBird server with its dashboard work together over Wi-Fi.
 Server and firmware implement what is written here and have been tried against each other with a simulated
@@ -98,7 +98,7 @@ The firmware is one program, so one file is replaced. The unit's own settings (W
 of the flash that an update does not touch.
 
 1. The unit names the file it takes in `hello` as `image`. The server looks for it in the folder `bin` of its
-   unit firmware (`/opt/hambird-server/unit-firmware/bin/hambird-unit-pico_w.bin`, or under
+   unit firmware (`/opt/hambird-server/unit-firmware/bin/hambird-unit-pico2_w.bin`, or under
    `HAMBIRD_UNIT_FIRMWARE`); the version is written inside the file.
 2. The dashboard's button "Send firmware to the unit" makes the server send `ota` with the version and, as the
    one entry of `files`, the path `bin/<image>`, the size and the SHA-256.

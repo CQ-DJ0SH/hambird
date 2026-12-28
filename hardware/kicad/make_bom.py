@@ -100,7 +100,7 @@ TRANSMITTER_EXTRA = [
     ("-", "1", "Shielded housing", "", "", "Open", "", ""),
 ]
 
-# ---- Transmitter unit with the Pico W: through-hole wherever there is a choice ---------------
+# ---- Transmitter unit with the Pico 2 W: through-hole wherever there is a choice ---------------
 TRANSMITTER_PICO = {
     "1000u 25V": ("Electrolytic capacitor 1000 uF, 25 V, low ESR", "", "Open", "Supply input"),
     "100u 25V": ("Electrolytic capacitor 100 uF, 25 V", "", "Open", "Input of the DC/DC converter"),
@@ -137,7 +137,7 @@ TRANSMITTER_PICO = {
     "1k": ("Resistor 1 k, 1 %", "", "Any", ""),
     "Reset": ("Push button", "", "Any", ""),
     "10k NTC": ("NTC 10 k, B 3950, with lug", "", "Open", "On the heat sink of U3"),
-    "Pico W / Pico 2 W": ("Microcontroller board with Wi-Fi, on socket strips", "Raspberry Pi", "Pico W", "The firmware is for the Pico W"),
+    "Pico 2 W": ("Microcontroller board with Wi-Fi, on socket strips", "Raspberry Pi", "Pico 2 W", "The firmware is for this board"),
     "E22-400M22S": ("SX1268 module, 410 to 493 MHz, +22 dBm, with TCXO", "Ebyte", "E22-400M22S", "1.27 mm pitch: on an adapter board"),
     "RA30H4047M1": ("RF power module 400 to 470 MHz, 30 W, 12.5 V", "Mitsubishi", "RA30H4047M1", "Rated output at 50 mW drive; needs a heat sink"),
     "coupler 20 dB": ("Directional coupler 20 dB, 70 cm, 30 W", "", "Open", "A module, or two coupled lines on the board"),

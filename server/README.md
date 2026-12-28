@@ -137,7 +137,7 @@ and the last 60 frames sent and received with their bytes. A test call can be pu
 
 ### A transmitter unit of its own
 
-Instead of the radio chip on this machine, a unit of its own can do the sending: a Raspberry Pi Pico W with radio
+Instead of the radio chip on this machine, a unit of its own can do the sending: a Raspberry Pi Pico 2 W with radio
 chip, power amplifier and SWR bridge ([hardware](../hardware/kicad/README.md), [firmware](../transmitter/README.md)).
 Under Settings, tab "CSS transmitter", choose the radio module "Transmitter unit over Wi-Fi (remote API)", enter
 the unit's address (IP address or name, port 8461 unless another is named) and create a key, or type in the one

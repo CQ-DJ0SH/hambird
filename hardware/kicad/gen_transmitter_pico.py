@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates hambird-transmitter-pico/hambird-transmitter-pico.kicad_sch.   Usage:  python3 gen_transmitter_pico.py
 
-The transmitter as a unit of its own: a Raspberry Pi Pico W (or Pico 2 W) with the SX1268 module, the PA module
+The transmitter as a unit of its own: a Raspberry Pi Pico 2 W with the SX1268 module, the PA module
 with its gate voltage from a D/A converter, a low-pass, a directional coupler with two detectors for forward and
 reflected power, and four LEDs. The HamBird server controls it over Wi-Fi (see docs/transmitter-api.md).
 Through-hole parts wherever the frequency allows it."""
@@ -21,7 +21,7 @@ def ct(ref, value, x, y, a, b="GND", fp=FP_CT, **kw):
 make_box("DCDC_Isolated", "U", "Isolated DC/DC converter 9-18 V to 5 V, 3 W, DIP-24, e.g. Traco TEN 3-1211N",
          [("+VIN", "+Vin", "power_in"), ("-VIN", "-Vin", "power_in")], [("+VOUT", "+Vout", "power_out"), ("-VOUT", "-Vout", "power_in")],
          half=10.16, numbers=False)
-make_box("Pico_W", "U", "Raspberry Pi Pico W or Pico 2 W on two 20-pin socket strips, only the pins used",
+make_box("Pico_W", "U", "Raspberry Pi Pico 2 W on two 20-pin socket strips, only the pins used",
          [("39", "VSYS", "power_in"), ("36", "3V3 OUT", "power_out"), ("38", "GND", "power_in"), ("33", "AGND", "power_in"), ("30", "RUN", I),
           ("4", "GP2", O), ("5", "GP3", O), ("6", "GP4", O), ("7", "GP5", O),
           ("31", "GP26 ADC0", I), ("32", "GP27 ADC1", I), ("34", "GP28 ADC2", I)],
@@ -68,8 +68,8 @@ text("U5 isolates the logic supply from the 12.5 V feed.\nIts output ground GND_
      "current and the converter's noise stay out of the\nlogic ground. L1, C2: filter in front of U5.", 334, 34, 1.3)
 
 # =============================================================== CONTROL
-box(15, 71, 262, 178, "Control: Raspberry Pi Pico W, SX1268 module, LEDs, temperature")
-part("hambird:Pico_W", "U1", "Pico W / Pico 2 W", 76, 124,
+box(15, 71, 262, 178, "Control: Raspberry Pi Pico 2 W, SX1268 module, LEDs, temperature")
+part("hambird:Pico_W", "U1", "Pico 2 W", 76, 124,
      {"39": "+5V", "36": "+3V3", "38": "GND_ISO", "33": "GND_ISO", "30": "RUN",
       "4": "LED_ERR", "5": "LED_SYNC", "6": "LED_TX", "7": "LED_BCN", "31": "ADC_FWD", "32": "ADC_REV", "34": "ADC_TEMP",
       "25": "SPI_MOSI", "21": "SPI_MISO", "24": "SPI_SCK", "22": "LORA_NSS", "26": "LORA_NRST", "27": "LORA_BUSY", "29": "LORA_DIO1",
@@ -162,4 +162,4 @@ text(
     "6) Supply: U10 makes 3V3A from +5 V for U2, U6, U8 and U9, so the radio module's 140 mA and the measurement do not load the Pico's switching regulator.   "
     "7) U2, U4 and U5 are modules: no pin numbers. PWR_FLAG symbols and NT1 are not parts to buy.", 18, 260, 1.15)
 
-finish("HamBird transmitter unit with Pico W", "0.9", "CSS paging transmitter 434.900 MHz, Pico W, SX1268, RA30H4047M1, controlled over Wi-Fi")
+finish("HamBird transmitter unit with Pico 2 W", "0.9", "CSS paging transmitter 434.900 MHz, Pico 2 W, SX1268, RA30H4047M1, controlled over Wi-Fi")

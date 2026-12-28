@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the schematic of the HamBird transmitter unit with the Pico W as SVG (German and English), in the
+"""Generates the schematic of the HamBird transmitter unit with the Pico 2 W as SVG (German and English), in the
 look of schematic_transmitter.py. The KiCad project in kicad/hambird-transmitter-pico is the reference; this
 drawing shows the same circuit for reading on the site.
 
@@ -13,16 +13,16 @@ from schematic_transmitter import BLUE, INK, MUTED, ORANGE, H, Svg, W
 T = {
     "de": dict(
         file="hambird-sendeeinheit-schaltplan.svg", comma=",",
-        title="HamBird-Sendeeinheit", sub="Schaltplan · Pico W, SX1268, RA30H4047M1 · über WLAN gesteuert",
+        title="HamBird-Sendeeinheit", sub="Schaltplan · Pico 2 W, SX1268, RA30H4047M1 · über WLAN gesteuert",
         rev="Version 0.9 · Stand 12/2026", sheet="Blatt 1/1",
         s_pwr="Stromversorgung: 12,5 V, Logik über galvanisch getrennten DC/DC-Wandler",
-        s_ctl="Steuerung: Raspberry Pi Pico W, SX1268-Modul, LEDs, Temperatur",
+        s_ctl="Steuerung: Raspberry Pi Pico 2 W, SX1268-Modul, LEDs, Temperatur",
         s_gate="Sendefreigabe und Leistung: D/A-Wandler, Verstärker ×1,56, Sperre",
         s_swr="SWR-Messung: zwei logarithmische Detektoren",
         s_rf="HF-Pfad 434,900 MHz", pad="3-dB-Dämpfungsglied", lpf="Tiefpass mit 7 Elementen, fg ≈ 480 MHz",
         ext="extern am Standort", cav=("Cavity-", "Bandpass", "70 cm"), ant="Rundstrahler", coax="Koax 50 Ω", nsock="N-Buchse",
         pwr_in="12,5 V / ≥ 10 A", dcdc="DC/DC isoliert", iso=("U5 trennt die Logikversorgung von der 12,5-V-Zuleitung.", "Logik- und HF-Masse treffen sich nur in einem Punkt (NT1)", "neben U3: Der Rückstrom der Endstufe bleibt aus der Logik."),
-        pico=("Raspberry Pi Pico W", "oder Pico 2 W, gesockelt", "WLAN · Zeit per SNTP"), mod=("SX1268-Modul", "E22-400M22S", "TCXO, +22 dBm"),
+        pico=("Raspberry Pi Pico 2 W", "gesockelt", "WLAN · Zeit per SNTP"), mod=("SX1268-Modul", "E22-400M22S", "TCXO, +22 dBm"),
         leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", heat="am Kühlkörper von U3",
         reg=("Linearregler 3,3 V für Funkmodul,", "D/A-Wandler und Detektoren"),
         dac="D/A-Wandler 12 Bit", opamp="½ LM358", vref="VREF = 3V3A", vplus="V+ = +12V5",
@@ -43,16 +43,16 @@ T = {
     ),
     "en": dict(
         file="hambird-transmitter-unit-schematic.svg", comma=".",
-        title="HamBird transmitter unit", sub="Schematic · Pico W, SX1268, RA30H4047M1 · controlled over Wi-Fi",
+        title="HamBird transmitter unit", sub="Schematic · Pico 2 W, SX1268, RA30H4047M1 · controlled over Wi-Fi",
         rev="Version 0.9 · as of 12/2026", sheet="Sheet 1/1",
         s_pwr="Power supply: 12.5 V, the logic through an isolated DC/DC converter",
-        s_ctl="Control: Raspberry Pi Pico W, SX1268 module, LEDs, temperature",
+        s_ctl="Control: Raspberry Pi Pico 2 W, SX1268 module, LEDs, temperature",
         s_gate="TX enable and power: D/A converter, amplifier ×1.56, inhibit",
         s_swr="SWR bridge: two logarithmic detectors",
         s_rf="RF path 434.900 MHz", pad="3 dB attenuator", lpf="Low-pass with 7 elements, fc ≈ 480 MHz",
         ext="external, on site", cav=("Cavity", "band-pass", "70 cm"), ant="Omni antenna", coax="Coax 50 Ω", nsock="N socket",
         pwr_in="12.5 V / ≥ 10 A", dcdc="DC/DC isolated", iso=("U5 isolates the logic supply from the 12.5 V feed.", "Logic ground and RF ground meet at one point only (NT1),", "next to U3: the PA's return current stays out of the logic."),
-        pico=("Raspberry Pi Pico W", "or Pico 2 W, on sockets", "Wi-Fi · time by SNTP"), mod=("SX1268 module", "E22-400M22S", "TCXO, +22 dBm"),
+        pico=("Raspberry Pi Pico 2 W", "on sockets", "Wi-Fi · time by SNTP"), mod=("SX1268 module", "E22-400M22S", "TCXO, +22 dBm"),
         leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", heat="on the heat sink of U3",
         reg=("Linear regulator 3.3 V for radio module,", "D/A converter and detectors"),
         dac="D/A converter 12 bit", opamp="½ LM358", vref="VREF = 3V3A", vplus="V+ = +12V5",

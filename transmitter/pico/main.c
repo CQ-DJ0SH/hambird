@@ -1,4 +1,4 @@
-/* HamBird transmitter unit on the Raspberry Pi Pico W. The unit's own settings (Wi-Fi and key) are typed
+/* HamBird transmitter unit on the Raspberry Pi Pico 2 W. The unit's own settings (Wi-Fi and key) are typed
  * once over USB (a serial terminal, any speed) and kept in the flash; a firmware update leaves them alone.
  * Type `help` there. */
 #include <stdio.h>

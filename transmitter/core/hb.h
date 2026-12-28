@@ -2,7 +2,7 @@
  *
  * The core (this folder) keeps the minute, builds and sends the frames, watches SWR, temperature and airtime,
  * and talks to the HamBird server (docs/transmitter-api.md). It touches hardware only through the hal_
- * functions below, which a port implements: pico/ for the Raspberry Pi Pico W, host/ for a desk.
+ * functions below, which a port implements: pico/ for the Raspberry Pi Pico 2 W, host/ for a desk.
  * Times are milliseconds: since 1970 where they name a moment, else since the start. */
 #ifndef HB_H
 #define HB_H
@@ -124,7 +124,7 @@ int hal_tcp_read(uint8_t *out, int max);
 bool hal_tcp_write(const uint8_t *data, int n);
 void hal_tcp_close(void);                                                 /* ends the call; the unit goes on waiting */
 /* a new firmware: fetched into a place of its own, checked there, then put in place of the running one */
-const char *hal_ota_name(void);                                           /* the file this board takes, e.g. hambird-unit-pico_w.bin */
+const char *hal_ota_name(void);                                           /* the file this board takes, e.g. hambird-unit-pico2_w.bin */
 int hal_ota_max(void);
 bool hal_ota_same(int size, const uint8_t sha[32]);                       /* the running firmware is this one */
 bool hal_ota_begin(int size);

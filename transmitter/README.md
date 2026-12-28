@@ -2,14 +2,14 @@
 
 The firmware of the transmitter unit drawn in
 [hardware/kicad/hambird-transmitter-pico](../hardware/kicad/hambird-transmitter-pico): one program in C for the
-Raspberry Pi Pico W. The HamBird server calls the unit over Wi-Fi
+Raspberry Pi Pico 2 W. The HamBird server calls the unit over Wi-Fi
 ([docs/transmitter-api.md](../docs/transmitter-api.md)) and tells it what to send; the unit keeps the minute
 and its time slot itself, builds beacon, calls and broadcast, keys the power amplifier for each frame, and
 watches SWR, heat sink temperature, airtime and the contact to the server. Four LEDs show error, clock, frame
 and beacon.
 
 State: the core is tested on a desk and has run against the HamBird server there, without hardware. The
-firmware for the Pico W builds, but it has not run on a board yet: pins, radio bus, Wi-Fi, the clock and the
+firmware for the Pico 2 W builds, but it has not run on a board yet: pins, radio bus, Wi-Fi, the clock and the
 update in the flash are untried.
 
 ## Layout
@@ -36,16 +36,16 @@ Tests and the unit for a desk need a C compiler and Python 3:
 The last line runs the unit without hardware; in the dashboard its address is then `127.0.0.1`. An SWR or a
 temperature above the limit shows the guards at work.
 
-The firmware for the Pico W needs the Pico SDK (tried with 2.3.1) and arm-none-eabi-gcc:
+The firmware for the Pico 2 W needs the Pico SDK (tried with 2.3.1) and arm-none-eabi-gcc:
 
     export PICO_SDK_PATH=~/pico-sdk
     cmake -S . -B build/pico -DCMAKE_BUILD_TYPE=Release
     cmake --build build/pico
 
-This gives `build/pico/hambird-unit-pico_w.uf2`, which goes onto the board over USB the first time (hold
-BOOTSEL while plugging in, copy the file to the drive that appears), and `hambird-unit-pico_w.bin`, which the
+This gives `build/pico/hambird-unit-pico2_w.uf2`, which goes onto the board over USB the first time (hold
+BOOTSEL while plugging in, copy the file to the drive that appears), and `hambird-unit-pico2_w.bin`, which the
 server sends to a unit: put it into `/opt/hambird-server/unit-firmware/bin/` (the server's installer does that
-if the file is built). The Pico 2 W is not supported yet: its flash and its start differ.
+if the file is built). The firmware is for the Pico 2 W (RP2350) only; it does not run on the first Pico W (RP2040).
 
 ## Setting up a unit
 

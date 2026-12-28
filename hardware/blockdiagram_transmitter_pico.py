@@ -1,4 +1,4 @@
-"""Block diagram of the transmitter unit with the Pico W, in the look of the site's schematics.
+"""Block diagram of the transmitter unit with the Pico 2 W, in the look of the site's schematics.
 Writes hambird-sendeeinheit-blockschaltbild.svg (German) and hambird-transmitter-unit-block-diagram.svg."""
 import sys
 from xml.sax.saxutils import escape
@@ -11,27 +11,27 @@ T = {
         file="hambird-sendeeinheit-blockschaltbild.svg", title="HamBird-Sendeeinheit: Blockschaltbild",
         server=("HamBird-Server", "Dashboard", "Raspberry Pi am Relais"), link="WLAN · WebSocket, versiegelt",
         call="Der Server ruft die Einheit an.", down="→ Einstellungen, Rufe, Gehört-Liste, Firmware", up="← Status, Leistung, SWR, Temperatur",
-        pico=("Raspberry Pi Pico W", "Minutentakt · Zeit per SNTP", "baut Beacon, Ruf, Broadcast", "Wächter: SWR, Temperatur,", "Sendezeit, Kontakt"),
+        pico=("Raspberry Pi Pico 2 W", "Minutentakt · Zeit per SNTP", "baut Beacon, Ruf, Broadcast", "Wächter: SWR, Temperatur,", "Sendezeit, Kontakt"),
         radio=("SX1268-Modul", "CSS 434,900 MHz", "+20 dBm"), pad=("−3 dB",), pa=("Endstufe", "RA30H4047M1", "30 W"),
         lpf=("Tiefpass", "7 Elemente"), coupler=("Richtkoppler", "20 dB"), ant="Cavity-Bandpass und Antenne",
         dac=("D/A-Wandler + Verstärker", "Gate-Spannung: Pegel und", "Tastung je Frame"), gate="VGG",
         meas=("Messung", "2 × AD8307: Vorlauf, Rücklauf", "NTC am Kühlkörper"), adc="A/D: Vorlauf, Rücklauf, Temperatur",
         leds=("4 LEDs", "Error · Sync · TX · Beacon"), spi="SPI", fwd="Vor-/Rücklauf", temp="Temperatur",
         supply="Versorgung", s1=("12,5 V", "Netzteil, 10 A"), s2=("DC/DC-Wandler", "galvanisch getrennt, 5 V"), s3=("Linearregler", "3,3 V"),
-        to1="→ Endstufe", to2="→ Pico W, LEDs", to3="→ Funkmodul, D/A-Wandler, Detektoren",
+        to1="→ Endstufe", to2="→ Pico 2 W, LEDs", to3="→ Funkmodul, D/A-Wandler, Detektoren",
         note="Entwurf, nicht aufgebaut. Der Pico hält den Takt selbst: fällt der Server aus, sendet er bis zur eingestellten Frist weiter und schaltet dann ab."),
     "en": dict(
         file="hambird-transmitter-unit-block-diagram.svg", title="HamBird transmitter unit: block diagram",
         server=("HamBird server", "Dashboard", "Raspberry Pi at the repeater"), link="Wi-Fi · WebSocket, sealed",
         call="The server calls the unit.", down="→ settings, calls, heard list, firmware", up="← status, power, SWR, temperature",
-        pico=("Raspberry Pi Pico W", "minute timing · time by SNTP", "builds beacon, call, broadcast", "guards: SWR, temperature,", "airtime, contact"),
+        pico=("Raspberry Pi Pico 2 W", "minute timing · time by SNTP", "builds beacon, call, broadcast", "guards: SWR, temperature,", "airtime, contact"),
         radio=("SX1268 module", "CSS 434.900 MHz", "+20 dBm"), pad=("−3 dB",), pa=("Power amplifier", "RA30H4047M1", "30 W"),
         lpf=("Low-pass", "7 elements"), coupler=("Directional", "coupler 20 dB"), ant="Cavity band-pass and antenna",
         dac=("D/A converter + amplifier", "gate voltage: level and", "keying per frame"), gate="VGG",
         meas=("Measurement", "2 × AD8307: forward, reflected", "NTC on the heat sink"), adc="A/D: forward, reflected, temperature",
         leds=("4 LEDs", "Error · Sync · TX · Beacon"), spi="SPI", fwd="forward / reflected", temp="temperature",
         supply="Supply", s1=("12.5 V", "power supply, 10 A"), s2=("DC/DC converter", "isolated, 5 V"), s3=("Linear regulator", "3.3 V"),
-        to1="→ power amplifier", to2="→ Pico W, LEDs", to3="→ radio module, D/A converter, detectors",
+        to1="→ power amplifier", to2="→ Pico 2 W, LEDs", to3="→ radio module, D/A converter, detectors",
         note="Draft, not built. The Pico keeps the timing itself: if the server fails it goes on sending until the time set, then switches off."),
 }
 

@@ -4,7 +4,7 @@
 |---|---|---|
 | Receiver (STM32WLE5CC) | [hambird-receiver.pdf](hambird-receiver/hambird-receiver.pdf) | `hambird-receiver/hambird-receiver.kicad_pro` |
 | Transmitter (Raspberry Pi, SX1268, RA60H3847M1) | [hambird-transmitter.pdf](hambird-transmitter/hambird-transmitter.pdf) | `hambird-transmitter/hambird-transmitter.kicad_pro` |
-| Transmitter unit (Pico W, SX1268, RA30H4047M1), draft 0.9 | [hambird-transmitter-pico.pdf](hambird-transmitter-pico/hambird-transmitter-pico.pdf) | `hambird-transmitter-pico/hambird-transmitter-pico.kicad_pro` |
+| Transmitter unit (Pico 2 W, SX1268, RA30H4047M1), draft 0.9 | [hambird-transmitter-pico.pdf](hambird-transmitter-pico/hambird-transmitter-pico.pdf) | `hambird-transmitter-pico/hambird-transmitter-pico.kicad_pro` |
 
 Status: schematics only, **no board layout**, nothing built. Written with KiCad 10; the files use the KiCad 9 format.
 
@@ -32,7 +32,7 @@ Differences from the drawn schematics in the parent folder:
 - Modules (SX1268 module, DC/DC converter, USB audio adapter) have no pin numbers: they depend on the part chosen.
 - Footprints are assigned only where the package is certain.
 
-## Transmitter unit with the Pico W
+## Transmitter unit with the Pico 2 W
 
 A block diagram of the unit is drawn by `hardware/blockdiagram_transmitter_pico.py`
 ([German](../hambird-sendeeinheit-blockschaltbild.svg), [English](../hambird-transmitter-unit-block-diagram.svg)).
@@ -41,7 +41,7 @@ The drawing of it shown on hambird.de comes from `../schematic_transmitter_pico.
 ([German](../hambird-sendeeinheit-schaltplan.svg), [English](../hambird-transmitter-unit-schematic.svg)).
 
 A second way to build the transmitter: a unit of its own that the HamBird server controls over Wi-Fi
-([how they talk](../../docs/transmitter-api.md)). A Raspberry Pi Pico W or Pico 2 W drives the SX1268 module, sets
+([how they talk](../../docs/transmitter-api.md)). A Raspberry Pi Pico 2 W drives the SX1268 module, sets
 the PA's gate voltage through a D/A converter (TX enable and power in one), measures forward and reflected power
 behind the low-pass, and shows its state on four LEDs. No bill of materials yet.
 
@@ -52,9 +52,10 @@ behind the low-pass, and shows its state on four LEDs. No bill of materials yet.
 - **Supply:** the isolated converter feeds the logic only. PA and logic share the RF ground in any case, so the
   two grounds meet at one point (NT1). The unit as a whole is isolated from the station when its 12.5 V come from
   a supply of its own, since Wi-Fi is its only other connection besides the antenna.
-- **Wi-Fi in a metal case:** the Pico W has its antenna on the board and no socket for another one. Either it sits
+- **Wi-Fi in a metal case:** the Pico 2 W has its antenna on the board and no socket for another one. Either it sits
   directly behind a window of plastic in the case wall, on the side away from the PA, in a chamber of its own with
   feed-through capacitors on its lines; or a board with an antenna socket (U.FL to an SMA socket in the wall) takes
   its place, which changes the firmware's target but not the circuit.
-- **Firmware over Wi-Fi:** easier on the Pico 2 W, whose boot ROM holds two firmware slots and falls back to the
-  old one if a new one does not confirm itself.
+- **Firmware over Wi-Fi:** the firmware keeps the one before in the flash and goes back to it if a new one does
+  not confirm itself. The boot ROM of the Pico 2 W could do this by itself with two firmware slots; the firmware
+  does not use that yet.

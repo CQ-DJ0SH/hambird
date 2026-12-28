@@ -21,7 +21,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="30" y="226" class="u" text-anchor="start">→ settings, calls, heard list, firmware</text>
 <text x="30" y="246" class="u" text-anchor="start">← status, power, SWR, temperature</text>
 <rect x="470" y="60" width="220" height="140" rx="6" fill="#d6dfee" stroke="#16396f" stroke-width="1.6"/>
-<text x="580.0" y="97.0" text-anchor="middle" class="b">Raspberry Pi Pico W</text>
+<text x="580.0" y="97.0" text-anchor="middle" class="b">Raspberry Pi Pico 2 W</text>
 <text x="580.0" y="116.0" text-anchor="middle" class="m">minute timing · time by SNTP</text>
 <text x="580.0" y="135.0" text-anchor="middle" class="m">builds beacon, call, broadcast</text>
 <text x="580.0" y="154.0" text-anchor="middle" class="m">guards: SWR, temperature,</text>
@@ -83,7 +83,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <rect x="600" y="428" width="230" height="56" rx="6" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
 <text x="715.0" y="451.5" text-anchor="middle" class="b">DC/DC converter</text>
 <text x="715.0" y="470.5" text-anchor="middle" class="m">isolated, 5 V</text>
-<text x="842" y="461" class="m" text-anchor="start">→ Pico W, LEDs</text>
+<text x="842" y="461" class="m" text-anchor="start">→ Pico 2 W, LEDs</text>
 <polyline class="w" points="830,446 1018,446" marker-end="url(#a)"/>
 <rect x="1020" y="428" width="150" height="56" rx="6" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
 <text x="1095.0" y="451.5" text-anchor="middle" class="b">Linear regulator</text>
