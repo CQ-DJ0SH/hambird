@@ -1,8 +1,10 @@
 # Transmitter unit: the link to the HamBird server
 
-Draft, version 0.1. Nothing of this is built yet: it describes how the transmitter unit with the Raspberry Pi
-Pico W ([schematic](../hardware/kicad/hambird-transmitter-pico/hambird-transmitter-pico.pdf)) and the HamBird
-server with its dashboard are meant to work together over Wi-Fi.
+Version 0.2. How the transmitter unit with the Raspberry Pi Pico W
+([schematic](../hardware/kicad/hambird-transmitter-pico/hambird-transmitter-pico.pdf),
+[firmware](../transmitter/README.md)) and the HamBird server with its dashboard work together over Wi-Fi.
+Server and firmware implement what is written here and have been tried against each other with a simulated
+board; the hardware is not built. The firmware update is described but not implemented on either side.
 
 ## Who does what
 
@@ -11,36 +13,42 @@ server with its dashboard are meant to work together over Wi-Fi.
 - **The unit** decides when: it keeps the minute and its time slot itself, builds the beacon, and puts beacon,
   calls and broadcast on the air. A frame is never triggered over Wi-Fi, because the delay of a wireless
   network is longer than the timing of a frame allows.
-- **Time:** the unit takes it from a time server (NTP), by default from the HamBird server's machine. Without a
-  clock that is set it does not transmit.
+- **Time:** the unit takes it from a time server (SNTP), at the start and every hour; which one is set in the
+  unit. Without a clock that is set it does not transmit. Times in messages are whole milliseconds since 1970.
 
 ## Connection
 
 The unit opens a WebSocket to the server, `ws://<server>:8460/ws/transmitter`, and keeps it open; after a loss it
 tries again every 10 seconds. The unit itself has no open port. Messages are JSON objects with a field `t`.
 
-**Key:** server and unit share a key of 32 random bytes, entered once on both sides. The server opens with
-`{"t": "challenge", "nonce": "<hex>"}`; the unit answers with `{"t": "hello", ...}` that carries
-`"mac": HMAC-SHA256(key, nonce + unit id)`. Every later message of both sides carries a counter `n` that only
-grows and `mac` = HMAC-SHA256 over the session nonce, `n` and the message. A message with a wrong `mac` or an old
-`n` closes the connection. This keeps somebody else in the network from keying the transmitter; it does not hide
-what is said, and it does not have to.
+**Key:** server and unit share a key of 32 random bytes; the dashboard makes it and shows it once, and it is
+entered into the unit. The server opens with `{"t": "challenge", "nonce": "<hex>"}` in the clear. Every message
+after that, the unit's `hello` first, travels in an envelope:
+
+    {"n": 7, "body": "{\"t\":\"status\", ...}", "mac": "<hex>"}
+
+`body` is the message as JSON text, `n` a counter of the sender that only grows, and
+`mac` = HMAC-SHA256(key, "<direction>:<nonce>:<n>:<body>") with direction `u` for the unit and `s` for the
+server. An envelope with a wrong `mac` or an old `n` ends the connection. This keeps somebody else in the
+network from keying the transmitter, and a recorded message from being played again or back; it does not hide
+what is said, and it does not have to. One unit is connected at a time; a new one replaces the old.
 
 ## Server to unit
 
 | `t` | Fields | Meaning |
 |---|---|---|
-| `config` | `enabled`, `frequency` (Hz), `sf`, `bw`, `cr`, `preamble`, `net_id`, `sender`, `slot`, `beacon`, `call_repeats`, `broadcast_min`, `duty_limit` (% per hour), `drive_dbm` (SX1268, -9 to 22), `pa_level` (0 to 4095, the D/A converter), `swr_limit` (e.g. 2.5), `temp_limit` (°C), `lost_contact_s` | All settings at once. Sent after `hello` and after every change. The unit keeps them in flash and uses them after a restart until the server sends new ones. |
+| `config` | `enabled`, `frequency` (Hz), `sf`, `bw`, `cr`, `preamble`, `net_id`, `sender`, `slot`, `beacon`, `call_repeats`, `broadcast_min`, `duty_limit` (% per hour), `drive_dbm` (SX1268, -9 to 22), `pa_level` (0 to 4095, the D/A converter; 0: radio chip only), `swr_limit` (e.g. 2.5), `temp_limit` (°C), `lost_contact_s` | All settings at once. Sent after `hello` and after every change. The unit keeps them in flash and uses them after a restart until the server sends new ones. |
 | `call` | `target`, `source`, `repeats` | A call to send in the next slots. |
 | `heard` | `calls` (up to 16) | The stations heard last, for the broadcast frame. |
 | `stop` | | Stop transmitting at once and stay off until the next `config` with `enabled`. |
+| `ack` | | Answer to every `status`. A unit that hears nothing for 45 seconds connects anew. |
 | `ota` | `version`, `url`, `size`, `sha256` | A firmware to fetch, see below. |
 
 ## Unit to server
 
 | `t` | Fields | Meaning |
 |---|---|---|
-| `hello` | `id`, `board`, `firmware`, `reset` (reason of the last restart), `mac` | First message. |
+| `hello` | `id`, `board`, `firmware`, `reset` (reason of the last restart) | First message. |
 | `status` | `state` (`off`, `starting`, `ready`, `fault`), `fault`, `clock_synced`, `next`, `last_beacon`, `late_ms`, `fwd_w`, `rev_w`, `swr`, `temp_c`, `pa_level`, `queue`, `counts`, `airtime_hour`, `wifi_dbm`, `uptime` | Every 10 seconds and after every change of state. `fwd_w`, `rev_w` and `swr` are those of the last frame. |
 | `frame` | `ts`, `kind`, `hex`, `airtime`, `fwd_w`, `swr` | After every frame sent: what went out and what the bridge measured meanwhile. |
 | `ota` | `state` (`fetching`, `checked`, `restarting`, `failed`), `detail` | Progress of a firmware update. |
@@ -57,12 +65,13 @@ same section; power, SWR and temperature are added for the unit.
 
 ## What the unit does by itself
 
-- **SWR above the limit:** the next frame goes out at half the level. If it is still above, the unit stops
-  (`fault: "swr"`) until the server sends `config` again.
+- **SWR above the limit:** the next frame goes out at half the level, and so do all after it. If it is still
+  above, the unit stops (`fault: "swr"`) until the server sends `config` again. Below 0.5 W forward the bridge
+  is not judged.
 - **Heat sink above the limit:** no frames until it is 10 °C below (`fault: "temperature"`).
 - **Airtime limit reached:** frames are held back, the beacon first in line when there is room again.
 - **Contact to the server lost:** the unit goes on with the beacon for `lost_contact_s` (300 by default), then
-  stops. Calls that wait are dropped after their repeats. An unattended transmitter that nobody can reach must
+  stops (`fault: "contact"`). Calls that wait are dropped after their repeats. An unattended transmitter that nobody can reach must
   not go on for ever.
 - **Radio chip does not answer, or the clock is not set:** no frames (`fault: "radio"`, `"clock"`).
 - **Watchdog:** a firmware that hangs is restarted; the hardware holds the PA off meanwhile (Q1 in the schematic).
@@ -77,6 +86,8 @@ same section; power, SWR and temperature are added for the unit.
 | Beacon (blue) | | once with every beacon |
 
 ## Firmware over Wi-Fi
+
+Not implemented yet. The plan:
 
 Meant for the Pico 2 W, whose boot ROM knows two firmware slots (A/B) and takes a new one on trial.
 

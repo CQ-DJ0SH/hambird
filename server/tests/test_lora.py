@@ -115,3 +115,71 @@ class Transmitter(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Unit(unittest.TestCase):
+    """The transmitter unit over the link (module "remote")."""
+    KEY = bytes(range(32))
+
+    def envelope(self, n, msg, nonce="aa", key=None):
+        import json
+        from hambird_server import remote
+        body = json.dumps(msg)
+        return json.dumps({"n": n, "body": body, "mac": remote.mac(key or self.KEY, "u", nonce, n, body)})
+
+    def test_envelope(self):
+        import json
+        from hambird_server import remote
+        link = remote.Link(self.KEY, "aa")
+        self.assertEqual(link.read(self.envelope(1, {"t": "hello", "id": "u1"}))["id"], "u1")
+        for bad in (self.envelope(1, {"t": "status"}),                      # the counter did not grow
+                    self.envelope(2, {"t": "status"}, nonce="bb"),          # another connection's nonce
+                    self.envelope(2, {"t": "status"}, key=bytes(32)),       # another key
+                    self.envelope(2, ["status"]), "{}", "x"):
+            with self.assertRaises(ValueError):
+                link.read(bad)
+        self.assertEqual(link.read(self.envelope(5, {"t": "status"}))["t"], "status")
+        out = json.loads(link.write({"t": "stop"}))
+        self.assertEqual((out["n"], out["mac"]), (1, remote.mac(self.KEY, "s", "aa", 1, out["body"])))
+        # what the server seals is not accepted as coming from the unit
+        with self.assertRaises(ValueError):
+            remote.Link(self.KEY, "aa").read(json.dumps(out))
+
+    def test_reports_are_checked(self):
+        from hambird_server import remote
+        r = remote.status({"state": "bogus", "swr": "9", "fwd_w": 28.5, "temp_c": 900, "counts": {"beacon": 4, "call": -1},
+                           "queue": [{"target": "DJ0SH", "source": "DO1YM", "left": 2}, 7]})
+        self.assertEqual((r["state"], r["swr"], r["fwd_w"], r["temp_c"]), ("fault", None, 28.5, None))
+        self.assertEqual(r["counts"], {"beacon": 4, "call": 0, "broadcast": 0})
+        self.assertEqual(r["queue"], [{"target": "DJ0SH", "source": "DO1YM", "left": 2}])
+        self.assertIsNone(remote.frame({"ts": 1, "kind": "beacon", "hex": "zz"}))
+
+    def test_remote_module(self):
+        sent = []
+        radio = lora.Lora()
+        radio.forward = sent.append
+        radio.configure({"enabled": True, "module": "remote", "pa_level": 1200, "power": 17})
+        self.assertIsNone(radio.thread)
+        self.assertEqual(radio.status["state"], "waiting")
+        radio.heard = ["DL1ABC"]
+        radio.unit_hello({"t": "hello", "id": "pico-1", "board": "Pico 2 W", "firmware": "0.1"})
+        self.assertEqual(sent[0]["t"], "config")
+        self.assertEqual((sent[0]["pa_level"], sent[0]["drive_dbm"], sent[0]["enabled"]), (1200, 17, True))
+        self.assertEqual(sent[1], {"t": "heard", "calls": ["DL1ABC"]})
+        radio.call("DJ0SH", "DO1YM")
+        self.assertEqual(sent[2], {"t": "call", "target": "DJ0SH", "source": "DO1YM", "repeats": 3})
+        self.assertEqual(radio.queue, [])
+        radio.unit_status({"state": "ready", "fwd_w": 27.0, "rev_w": 0.4, "swr": 1.3, "temp_c": 41, "next": 120000,
+                           "counts": {"beacon": 2}, "clock_synced": True})
+        beacon = protocol.build_beacon(1, 0, 2, 0)
+        radio.unit_frame({"ts": 120000, "kind": "beacon", "hex": beacon.hex(), "fwd_w": 28.0, "swr": 1.2})
+        snap = radio.snapshot()
+        self.assertEqual((snap["state"], snap["unit"]["id"], snap["unit"]["fwd_w"], snap["counts"]["beacon"]), ("ready", "pico-1", 28.0, 2))
+        self.assertEqual((snap["frames"][0]["kind"], snap["frames"][0]["swr"], snap["clock_synced"]), ("beacon", 1.2, True))
+        self.assertEqual((snap["next"], snap["frames"][0]["ts"]), (120.0, 120.0))
+        radio.unit_status({"state": "fault", "fault": "swr"})
+        self.assertEqual((radio.status["state"], radio.status["error"]), ("error", "swr"))
+        radio.unit_gone()
+        self.assertEqual((radio.status["state"], radio.unit), ("waiting", None))
+        radio.configure({"enabled": True, "module": "remote", "transmit": False})
+        self.assertEqual(radio.status["state"], "waiting")

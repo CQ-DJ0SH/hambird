@@ -135,6 +135,19 @@ how exactly it started, airtime of the last hour against the limit that is set, 
 three graphs (the running minute with its 16 slots, airtime per minute by kind of frame, the noise level of half an hour),
 and the last 60 frames sent and received with their bytes. A test call can be put on the air from there.
 
+### A transmitter unit of its own
+
+Instead of the radio chip on this machine, a unit of its own can do the sending: a Raspberry Pi Pico W with radio
+chip, power amplifier and SWR bridge ([hardware](../hardware/kicad/README.md), [firmware](../transmitter/README.md)).
+Under Settings, tab "CSS transmitter", choose the radio module "Transmitter unit over Wi-Fi (remote API)" and
+create a key; the unit is given the address shown there and the key. It then connects to `/ws/transmitter`,
+gets settings, calls and the list of stations heard, keeps the minute itself, and reports every frame with
+forward power and SWR, and its temperature. The dashboard shows it in the same section. The power amplifier
+level, the SWR and temperature limits and the time after which a unit without contact stops are set in the same
+tab. The key is kept in `HAMBIRD_DATA/transmitter.key` and is shown only once, when it is made. What goes over
+the link: [docs/transmitter-api.md](../docs/transmitter-api.md). Tried with the firmware on a simulated board
+only; no unit has been built yet.
+
 Everything is set under Settings, tab "CSS transmitter": on and off, sending, beacon, listening, frequency, power,
 spreading factor, bandwidth, coding rate, preamble, net ID, sender ID, time slot, repeats, broadcast interval,
 the airtime limit, and the pins of the module. The values are kept in `lora.json` in the data directory. It

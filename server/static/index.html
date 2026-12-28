@@ -162,6 +162,11 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #lorase label.check input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
 #lorase label.check small { font-weight: 400; color: var(--muted); }
 #lorase input:not([type=checkbox]), #lorase select { width: 100%; font: inherit; font-family: var(--mono); font-size: .85rem; text-transform: none; padding: .45rem .6rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--input); color: var(--ink); }
+#lorase .remote { grid-column: 1 / -1; display: grid; grid-template-columns: 12.5rem 1fr; gap: .5rem .7rem; align-items: center; border: 1px solid var(--rule); border-radius: 10px; padding: .8rem .9rem; }
+#lorase .remote > p, #lorase .remote > #lo-key { grid-column: 1 / -1; margin: 0; } #lorase .remote .row { margin: 0; }
+#lorase output { font-family: var(--mono); font-size: .82rem; overflow-wrap: anywhere; user-select: all; } #lorase #lo-key { background: var(--panel-2); border-radius: 8px; padding: .55rem .7rem; color: var(--ink); }
+#lorase form.remote-mode .localonly, #lorase form:not(.remote-mode) .remote { display: none; }
+@media (max-width: 560px) { #lorase .remote { grid-template-columns: 1fr; } }
 #lorase details { border-top: 1px solid var(--rule); padding-top: .7rem; margin-top: .4rem; }
 #lorase summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
 #lorase details > div { display: grid; grid-template-columns: 12.5rem 1fr; gap: .5rem .7rem; align-items: center; margin-top: .7rem; }
@@ -443,10 +448,21 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
     <form id="lora-form">
       <h3>CSS transmitter</h3>
       <p>An SX1262 or SX1268 on this machine's SPI bus transmits beacon, calls and broadcast by the HamBird protocol: chirp spread spectrum (CSS), the modulation the chip calls “LoRa”. It is not a LoRa network protocol such as LoRaWAN or MeshCore. Saving sets up the radio chip again at once. Frequency, power and airtime must match your licence and the band: exactly what is written here is transmitted.</p>
+      <label for="lo-module">Radio module</label><select id="lo-module"><option value="local">Radio chip on this machine (SPI)</option><option value="remote">Transmitter unit over Wi-Fi (remote API)</option></select>
+      <div class="remote" id="lo-remote">
+        <p>A transmitter unit of its own (Pico W with radio chip and power amplifier) keeps the minute and sends the frames itself. It connects to this server, gets settings, calls and the list of stations heard, and reports power, SWR and temperature.</p>
+        <label>Address for the unit</label><output id="lo-address"></output>
+        <label>Key</label><div class="row"><span id="lo-keystate"></span><button type="button" class="plain" id="lo-newkey">Create new key</button></div>
+        <output id="lo-key" hidden></output>
+        <label for="lo-pa_level">Power amplifier level (0 to 4095)</label><input id="lo-pa_level" type="number" min="0" max="4095" step="1">
+        <label for="lo-swr_limit">Switch off above SWR</label><input id="lo-swr_limit" type="number" min="1.2" max="10" step="0.1">
+        <label for="lo-temp_limit">Pause above heat sink temperature (°C)</label><input id="lo-temp_limit" type="number" min="30" max="100" step="1">
+        <label for="lo-lost_contact_s">Stop without contact to the server after (s)</label><input id="lo-lost_contact_s" type="number" min="60" max="3600" step="10">
+      </div>
       <label class="check"><input type="checkbox" id="lo-enabled"> <span>Switch on the CSS transmitter</span></label>
       <label class="check"><input type="checkbox" id="lo-transmit"> <span>Transmit <small>(off: listen only)</small></span></label>
       <label class="check"><input type="checkbox" id="lo-beacon"> <span>Beacon every minute <small>(without the beacon no call goes out either: receivers listen only after it)</small></span></label>
-      <label class="check"><input type="checkbox" id="lo-listen"> <span>Listen between the frames <small>(shows other stations' frames and the noise level; not needed for transmitting)</small></span></label>
+      <label class="check localonly"><input type="checkbox" id="lo-listen"> <span>Listen between the frames <small>(shows other stations' frames and the noise level; not needed for transmitting)</small></span></label>
       <h3>Radio</h3>
       <label for="lo-frequency">Frequency (MHz)</label><input id="lo-frequency" inputmode="decimal" maxlength="9" autocomplete="off">
       <label for="lo-power">Power at the chip (dBm)</label><input id="lo-power" type="number" min="-9" max="22" step="1">
@@ -461,7 +477,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
       <label for="lo-repeats">Send a call in this many minutes</label><input id="lo-repeats" type="number" min="1" max="10" step="1">
       <label for="lo-broadcast">Broadcast every … minutes (0: never)</label><input id="lo-broadcast" type="number" min="0" max="1440" step="1">
       <label for="lo-duty">Airtime at most (% per hour)</label><input id="lo-duty" type="number" min="0.1" max="100" step="0.1">
-      <details><summary>Connections of the radio module</summary><div>
+      <details class="localonly"><summary>Connections of the radio module</summary><div>
         <p>BCM numbers of the GPIO lines; −1: not present. Preset for the Waveshare SX1262 LoRa HAT.</p>
         <label for="lo-spi_bus">SPI bus</label><input id="lo-spi_bus" type="number" min="0" max="6" step="1">
         <label for="lo-spi_device">SPI device</label><input id="lo-spi_device" type="number" min="0" max="3" step="1">
@@ -568,6 +584,23 @@ const DE = {
   "Not a valid call sign (A–Z, 0–9, at most 9 characters).": "Kein gültiges Rufzeichen (A–Z, 0–9, höchstens 9 Zeichen).",
   // CSS transmitter: the section on the dashboard
   "CSS transmitter": "CSS-Sender",
+  "Radio module": "Funkmodul", "Radio chip on this machine (SPI)": "Funkchip an diesem Rechner (SPI)", "Transmitter unit over Wi-Fi (remote API)": "Sendeeinheit über WLAN (Remote-API)",
+  "A transmitter unit of its own (Pico W with radio chip and power amplifier) keeps the minute and sends the frames itself. It connects to this server, gets settings, calls and the list of stations heard, and reports power, SWR and temperature.": "Eine eigenständige Sendeeinheit (Pico W mit Funkchip und Endstufe) hält den Minutentakt und sendet die Frames selbst. Sie verbindet sich mit diesem Server, bekommt Einstellungen, Rufe und die Gehört-Liste und meldet Leistung, SWR und Temperatur.",
+  "Address for the unit": "Adresse für die Einheit", "Key": "Schlüssel", "Create new key": "Neuen Schlüssel erzeugen", "set": "gesetzt", "none yet": "noch keiner",
+  "Power amplifier level (0 to 4095)": "Endstufen-Pegel (0 bis 4095)", "Switch off above SWR": "Abschalten über SWR", "Pause above heat sink temperature (°C)": "Pause über Kühlkörpertemperatur (°C)",
+  "Stop without contact to the server after (s)": "Ohne Kontakt zum Server aufhören nach (s)",
+  "Create a new key? A unit with the old key can no longer connect.": "Neuen Schlüssel erzeugen? Eine Einheit mit dem alten Schlüssel kann sich dann nicht mehr verbinden.",
+  "New key created. Enter it into the unit now: it is not shown again.": "Neuer Schlüssel erzeugt. Jetzt in die Einheit eintragen: Er wird nicht noch einmal angezeigt.",
+  "Saved, the transmitter unit gets the settings.": "Gespeichert, die Sendeeinheit bekommt die Einstellungen.",
+  "CSS: no unit": "CSS: keine Einheit", "no unit": "keine Einheit", "waiting for the unit": "wartet auf die Einheit", "ready": "bereit", "not connected": "nicht verbunden",
+  "The transmitter unit reports a fault and does not transmit: {0}.": "Die Sendeeinheit meldet einen Fehler und sendet nicht: {0}.",
+  "No key for the transmitter unit yet: create one under Settings, tab “CSS transmitter”, and enter it into the unit.": "Noch kein Schlüssel für die Sendeeinheit: unter Einstellungen, Reiter „CSS-Sender“, erzeugen und in die Einheit eintragen.",
+  "No transmitter unit is connected. Nothing is transmitted.": "Keine Sendeeinheit verbunden. Es wird nichts gesendet.",
+  "The power amplifier level is 0: the unit sends with its radio chip only.": "Der Endstufen-Pegel ist 0: Die Einheit sendet nur mit ihrem Funkchip.",
+  "Counters and transmitter unit": "Zähler und Sendeeinheit", "Transmitter unit": "Sendeeinheit", "firmware {0}": "Firmware {0}", "amplifier level {0}": "Endstufen-Pegel {0}",
+  "Forward power": "Vorlauf", "Reflected power": "Rücklauf", " (limit {0})": " (Grenze {0})", "Heat sink": "Kühlkörper", "Wi-Fi level": "WLAN-Pegel", "Last report": "Letzte Meldung",
+  "SWR above the limit": "SWR über der Grenze", "heat sink too hot": "Kühlkörper zu heiß", "radio chip does not respond": "Funkchip antwortet nicht", "clock not set": "Uhr nicht gestellt", "contact to the server was lost": "Kontakt zum Server verloren",
+  "Power amplifier level: 0 to 4095.": "Endstufen-Pegel: 0 bis 4095.", "SWR limit: 1.2 to 10.": "SWR-Grenze: 1,2 bis 10.", "Temperature limit: 30 to 100 °C.": "Temperaturgrenze: 30 bis 100 °C.", "Without contact: 60 to 3600 seconds.": "Ohne Kontakt: 60 bis 3600 Sekunden.",
   "Transmits the beacon every minute, followed by the calls and the broadcast, in addition to the app.": "Sendet zu jeder Minute den Beacon, dahinter die Rufe und den Broadcast, zusätzlich zur App.",
   "Between the frames the radio chip listens.": "Zwischen den Frames hört der Funkchip mit.", "Counters": "Zähler",
   "The CSS transmitter is switched off. Switch it on under Settings, tab “CSS transmitter”.":
@@ -1227,29 +1260,39 @@ function loraNoise(l, now) {
 }
 setInterval(() => { if (state && state.lora.settings.enabled) loraMinute(state.lora, Date.now() / 1000 + skew); }, 1000);
 function loraPanel(l, now) {
-  const c = l.settings, on = c.enabled, ready = l.state === "ready";
+  const c = l.settings, on = c.enabled, ready = l.state === "ready", remote = c.module === "remote", u = l.unit, waiting = l.state === "waiting";
   $("#p-lora").hidden = !on;
   pill("#p-lora", !ready ? (l.state === "error" ? "bad" : "warn") : c.transmit && c.beacon ? "ok" : "warn",
-       t(l.state === "error" ? "CSS: error" : !ready ? "CSS starting" : c.transmit && c.beacon ? "CSS on air" : "CSS listening only"));
+       t(l.state === "error" ? "CSS: error" : waiting ? "CSS: no unit" : !ready ? "CSS starting" : c.transmit && c.beacon ? "CSS on air" : "CSS listening only"));
   $("#p-lora").title = l.error || mhzText(c.frequency);
-  $("#lora-state").textContent = !on ? t("off") : l.state === "error" ? t("error") : !ready ? t("starting") : mhzText(c.frequency);
+  $("#lora-state").textContent = !on ? t("off") : l.state === "error" ? t("error") : waiting ? t("no unit") : !ready ? t("starting") : mhzText(c.frequency);
   $("#lora-off").hidden = on; $("#lora-on").hidden = !on;
   const warn = $("#lora-warn"), notes = [];
-  if (on && l.state === "error") notes.push(tf("Radio chip does not respond: {0}. Retrying every 15 seconds.", l.error));
+  if (on && l.state === "error" && !remote) notes.push(tf("Radio chip does not respond: {0}. Retrying every 15 seconds.", l.error));
+  if (on && l.state === "error" && remote) notes.push(tf("The transmitter unit reports a fault and does not transmit: {0}.", t(UNIT_FAULT[l.error]) || l.error || "?"));
+  if (on && remote && !l.key_set) notes.push(t("No key for the transmitter unit yet: create one under Settings, tab “CSS transmitter”, and enter it into the unit."));
+  else if (on && remote && !u) notes.push(t("No transmitter unit is connected. Nothing is transmitted."));
+  if (on && remote && u && u.reported && c.pa_level === 0) notes.push(t("The power amplifier level is 0: the unit sends with its radio chip only."));
   if (on && c.frequency !== l.protocol_frequency) notes.push(tf("Test operation on {0}: the HamBird frequency is {1}, receivers there do not hear this transmitter.", mhzText(c.frequency), mhzText(l.protocol_frequency)));
   if (on && l.clock_synced === false) notes.push(t("The system clock follows no time server: the beacon then carries an inaccurate time."));
   if (on && l.skipped) notes.push(tf("The airtime limit of {0}% per hour is reached; nothing is transmitted.", num(c.duty_limit)));
   warn.hidden = !notes.length; warn.replaceChildren(...notes.map(n => el("div", "", n)));
+  // the form follows the server unless somebody is typing in it
+  const formKey = JSON.stringify(c);
+  if (formKey !== loraKey && !$("#lora-form").contains(document.activeElement)) { loraKey = formKey; loraFill(c); }
+  $("#lo-keystate").textContent = t(l.key_set ? "set" : "none yet");
   if (!on) return;
-  $("#lora").classList.toggle("nolisten", !c.listen); $("#lora-counts-title").textContent = t(c.listen ? "Counters and reception" : "Counters");
+  const listen = c.listen && !remote, w = x => x === null || x === undefined ? "–" : num(x >= 10 ? x.toFixed(0) : x.toFixed(1)) + " W";
+  $("#lora").classList.toggle("nolisten", !listen); $("#lora-counts-title").textContent = t(remote ? "Counters and transmitter unit" : listen ? "Counters and reception" : "Counters");
   const mw = Math.pow(10, c.power / 10), a = l.airtimes, left = l.next - now;
   facts($("#lora-radio"), [
-    [t("Radio chip"), l.chip || "–"], [t("State"), ready ? t(CHIP_MODE[l.mode]) || l.mode || "–" : t(l.state === "error" ? "error" : "starting"), l.state === "error" ? "bad" : ""],
+    remote ? [t("Transmitter unit"), u ? [u.id, u.board, u.firmware && tf("firmware {0}", u.firmware)].filter(Boolean).join(" · ") || "–" : t("not connected"), u ? "" : "bad"] : [t("Radio chip"), l.chip || "–"],
+    [t("State"), ready ? (remote ? t("ready") : t(CHIP_MODE[l.mode]) || l.mode || "–") : t(l.state === "error" ? "error" : waiting ? "waiting for the unit" : "starting"), l.state === "error" ? "bad" : ""],
     [t("Frequency"), mhzText(c.frequency)],
     ["Modulation", "CSS · SF" + c.sf + " · " + num(c.bw / 1000) + " kHz · CR 4/" + c.cr],
     [t("Preamble"), tf("{0} symbols · {1} ms per symbol", c.preamble, num(a.symbol_ms))],
     [t("Network ID"), "0x" + c.net_id.toString(16).toUpperCase().padStart(2, "0") + " (Sync " + l.sync.toUpperCase() + ")"],
-    [t("Power"), tf("{0} dBm ({1} mW at the chip)", c.power, mw >= 10 ? Math.round(mw) : num(mw.toFixed(1)))],
+    [t("Power"), tf("{0} dBm ({1} mW at the chip)", c.power, mw >= 10 ? Math.round(mw) : num(mw.toFixed(1))) + (remote ? " · " + tf("amplifier level {0}", c.pa_level) : "")],
     [t("Transmitter ID · slot"), tf("{0} · {1} (second {2})", c.sender, c.slot, num(l.slot_second))]]);
   facts($("#lora-clock"), [
     [t("Next beacon"), !ready || !c.transmit || !c.beacon ? "–" : "in " + Math.max(0, Math.round(left)) + " s · " + clock(l.next)],
@@ -1262,9 +1305,14 @@ function loraPanel(l, now) {
     ["Broadcast", c.broadcast_min ? tf("every {0} min if somebody was heard", c.broadcast_min) : t("off")]]);
   facts($("#lora-counts"), [
     [t("Beacons sent"), String(l.counts.beacon)], [t("Calls sent"), String(l.counts.call)], [t("Broadcasts sent"), String(l.counts.broadcast)],
-    ...(c.listen ? [[t("Frames received"), String(l.counts.rx)], [t("Received with errors"), String(l.counts.rx_bad)],
+    ...(remote ? [[t("Forward power"), w(u && u.fwd_w)], [t("Reflected power"), w(u && u.rev_w)],
+      ["SWR", u && u.swr ? num(u.swr.toFixed(2)) + tf(" (limit {0})", num(c.swr_limit)) : "–", u && u.swr > c.swr_limit ? "bad" : ""],
+      [t("Heat sink"), u && u.temp_c !== null && u.temp_c !== undefined ? num(u.temp_c.toFixed(0)) + " °C" + tf(" (limit {0})", c.temp_limit) : "–", u && u.temp_c > c.temp_limit ? "bad" : ""],
+      [t("Wi-Fi level"), u && u.wifi_dbm ? num(u.wifi_dbm) + " dBm" : "–"],
+      [t("Last report"), u && u.reported ? tf("{0} ago", ago(Math.max(0, now - u.reported))) : "–"]] : []),
+    ...(listen ? [[t("Frames received"), String(l.counts.rx)], [t("Received with errors"), String(l.counts.rx_bad)],
     [t("Noise level"), l.noise === null ? "–" : num(l.noise) + " dBm"]] : []),
-    [t("Chip errors"), l.device_errors ? "0x" + l.device_errors.toString(16).padStart(4, "0") : t("none"), l.device_errors ? "bad" : ""],
+    ...(remote ? [] : [[t("Chip errors"), l.device_errors ? "0x" + l.device_errors.toString(16).padStart(4, "0") : t("none"), l.device_errors ? "bad" : ""]]),
     [t("In operation since"), l.since ? stamp(l.since) : "–"]]);
   loraMinute(l, now); loraAirtime(l); loraNoise(l, now);
   const key = l.frames.length + "/" + (l.frames[0] ? l.frames[0].ts : 0);
@@ -1274,14 +1322,25 @@ function loraPanel(l, now) {
       const time = el("td", "", clock(f.ts)), kind = t(KIND[f.kind]) || f.kind; time.title = new Date(f.ts * 1000).toLocaleString(LOCALE());
       return row([time, dir, f.sender === undefined ? kind : tf("{0} · transmitter {1}, slot {2}", kind, f.sender, f.slot), what, el("td", "num", f.bytes), el("td", "num", msText(f.airtime)),
                   el("td", "num rxonly", tx ? "" : num(f.rssi) + " dBm · " + num(f.snr) + " dB")]); }); }
-  // the form follows the server unless somebody is typing in it
-  const formKey = JSON.stringify(c);
-  if (formKey !== loraKey && !$("#lora-form").contains(document.activeElement)) { loraKey = formKey; loraFill(c); }
+
 }
-const LO_CHECKS = ["enabled", "transmit", "beacon", "listen", "dio2_rf"], LO_NUMBERS = ["power", "sf", "bw", "cr", "preamble", "sender", "slot", "spi_bus", "spi_device", "cs", "reset", "busy", "txen", "rxen", "tcxo"];
+const LO_CHECKS = ["enabled", "transmit", "beacon", "listen", "dio2_rf"], LO_NUMBERS = ["power", "sf", "bw", "cr", "preamble", "sender", "slot", "spi_bus", "spi_device", "cs", "reset", "busy", "txen", "rxen", "tcxo", "pa_level", "swr_limit", "temp_limit", "lost_contact_s"];
+const UNIT_FAULT = {swr: "SWR above the limit", temperature: "heat sink too hot", radio: "radio chip does not respond", clock: "clock not set", contact: "contact to the server was lost"};
+const loraMode = () => { $("#lora-form").classList.toggle("remote-mode", $("#lo-module").value === "remote"); $("#lo-address").textContent = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/transmitter"; };
+$("#lo-module").onchange = loraMode;
+$("#lo-newkey").onclick = async () => {
+  const note = $("#lorase-note"), out = $("#lo-key"); note.className = "";
+  if (state && state.lora.key_set && !confirm(t("Create a new key? A unit with the old key can no longer connect."))) return;
+  try {
+    const r = await fetch("/api/lora/key", {method: "POST"}), d = await r.json();
+    if (!r.ok) throw new Error();
+    out.hidden = false; out.textContent = d.key; note.textContent = t("New key created. Enter it into the unit now: it is not shown again.");
+  } catch (err) { note.className = "bad"; note.textContent = t("Server cannot be reached"); }
+};
 function loraFill(c) {
   for (const k of LO_CHECKS) $("#lo-" + k).checked = c[k];
   for (const k of LO_NUMBERS) $("#lo-" + k).value = c[k];
+  $("#lo-module").value = c.module; loraMode();
   $("#lo-frequency").value = (c.frequency / 1e6).toFixed(4).replace(/0$/, ""); $("#lo-net").value = c.net_id.toString(16).toUpperCase().padStart(2, "0");
   $("#lo-repeats").value = c.call_repeats; $("#lo-broadcast").value = c.broadcast_min; $("#lo-duty").value = c.duty_limit; $("#lo-gpio_chip").value = c.gpio_chip;
 }
@@ -1290,19 +1349,19 @@ $("#lo-protocol").onclick = () => { $("#lo-sf").value = 9; $("#lo-bw").value = 1
   $("#lorase-note").className = ""; $("#lorase-note").textContent = t("SF9, 125 kHz, 4/5, 8 symbols, network ID 2B filled in. The frequency of the protocol is 434.900 MHz. Not saved yet."); };
 const LORA_ERRORS = {frequency: "Frequency: 150 to 960 MHz.", power: "Power: −9 to 22 dBm.", net_id: "Network ID: two hex digits, 00 to FF.", preamble: "Preamble: 6 to 64 symbols.",
   sender: "Transmitter ID: 0 to 15.", slot: "Time slot: 0 to 15.", call_repeats: "Call repetition: 1 to 10 minutes.", broadcast_min: "Broadcast: 0 to 1440 minutes.",
-  duty_limit: "Airtime: 0.1 to 100%.", gpio_chip: "GPIO chip: /dev/gpiochip and a number."};
+  duty_limit: "Airtime: 0.1 to 100%.", pa_level: "Power amplifier level: 0 to 4095.", swr_limit: "SWR limit: 1.2 to 10.", temp_limit: "Temperature limit: 30 to 100 °C.", lost_contact_s: "Without contact: 60 to 3600 seconds.", gpio_chip: "GPIO chip: /dev/gpiochip and a number."};
 $("#lora-form").onsubmit = async e => {
   e.preventDefault();
   const note = $("#lorase-note"); note.className = ""; note.textContent = t("Saving …");
   const body = {frequency: Math.round(parseFloat($("#lo-frequency").value.replace(",", ".")) * 1e6), net_id: /^[0-9a-f]{1,2}$/i.test($("#lo-net").value.trim()) ? parseInt($("#lo-net").value, 16) : -1,
-    call_repeats: +$("#lo-repeats").value, broadcast_min: +$("#lo-broadcast").value, duty_limit: +$("#lo-duty").value, gpio_chip: $("#lo-gpio_chip").value.trim()};
+    call_repeats: +$("#lo-repeats").value, broadcast_min: +$("#lo-broadcast").value, duty_limit: +$("#lo-duty").value, gpio_chip: $("#lo-gpio_chip").value.trim(), module: $("#lo-module").value};
   for (const k of LO_CHECKS) body[k] = $("#lo-" + k).checked;
   for (const k of LO_NUMBERS) body[k] = +$("#lo-" + k).value;
   if (!Number.isFinite(body.frequency)) body.frequency = 0;
   try {
     const r = await fetch("/api/lora", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
     if (!r.ok) { const d = await r.json().catch(() => ({})), k = String(d.detail || "").split(":")[0]; note.className = "bad"; note.textContent = t(LORA_ERRORS[k]) || tf("Saving failed: {0}", d.detail || r.status); return; }
-    loraKey = ""; document.activeElement.blur(); note.textContent = t(body.enabled ? "Saved, the radio chip is being set up again." : "Saved, the CSS transmitter is off.");
+    loraKey = ""; document.activeElement.blur(); note.textContent = t(!body.enabled ? "Saved, the CSS transmitter is off." : body.module === "remote" ? "Saved, the transmitter unit gets the settings." : "Saved, the radio chip is being set up again.");
   } catch (err) { note.className = "bad"; note.textContent = t("Server cannot be reached"); }
 };
 $("#lora-test").onsubmit = async e => {

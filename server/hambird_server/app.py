@@ -31,6 +31,7 @@ import json
 import re
 import logging
 import os
+import secrets
 import ssl
 import sys
 import time
@@ -50,6 +51,7 @@ from .channel import Channel
 from .history import KEEP_DAYS, KEEP_MAX, RANGES, History
 from .logic import Call, Recognition, State, app_conf, from_message
 from . import lora as lora_radio
+from . import remote
 from .spelling import correct
 from .uplink import Uplink
 
@@ -245,10 +247,40 @@ def lora_changed() -> None:
 lora = lora_radio.Lora(lora_changed, lora_radio.Fake if os.environ.get("HAMBIRD_LORA_FAKE") == "1" else lora_radio.SX1262)
 
 
+# ---- The transmitter unit (module "remote") ------------------------------------------------
+unit_link: dict = {"queue": None}       # what waits to be sent to the unit connected; None: no unit
+
+
+def unit_send(msg: dict | None) -> None:
+    """Hands a message to the unit, from the event loop or from a thread; None closes its connection.
+    Without a unit, or with a queue that is full, it is dropped: the unit gets everything anew when it connects."""
+    def put() -> None:
+        q = unit_link["queue"]
+        if q is not None and not q.full():
+            q.put_nowait(msg)
+    loop = loop_ref.get("loop")
+    if loop and not loop.is_closed():
+        loop.call_soon_threadsafe(put)
+
+
+def unit_key() -> bytes | None:
+    """The key shared with the unit, from HAMBIRD_DATA/transmitter.key; None if there is none."""
+    try:
+        text = (DATA / "transmitter.key").read_text().strip()
+    except OSError:
+        return None
+    return bytes.fromhex(text) if remote.KEY_RE.match(text) else None
+
+
+lora.forward = unit_send
+
+
 def apply_lora(values: dict) -> None:
     """Starts the transmitter with these settings; the sender ID in the frames shown is the one it uses."""
     lora.configure(values)
     state.sender = lora.settings["sender"]
+    if lora.settings["module"] != "remote":
+        unit_send(None)
 
 
 # ---- Persistence --------------------------------------------------------------------------
@@ -339,7 +371,10 @@ def publish() -> None:
                   [{"call": h["call"], "last": h["last"], "conf": app_conf(h["conf"]), "cls": classes.get(h["call"], ""),
                     "name": shown_name(h["call"])} for h in msg["heard"]],
                   {c: shown_name(c) for c in sorted(hub_subscribers)})
-    lora.heard = [h["call"] for h in msg["heard"]]
+    calls = [h["call"] for h in msg["heard"]]
+    if calls != lora.heard and lora.settings["module"] == "remote":
+        unit_send({"t": "heard", "calls": calls[:protocol.LIST_MAX]})
+    lora.heard = calls
     send(msg)
 
 
@@ -368,7 +403,7 @@ def snapshot() -> dict:
             "connection": {"tmv71_ws": conn["tmv71_ws"], "hub_ws": conn["hub_ws"], "hub_key_set": bool(conn["hub_key"]),
                            "source": conn["source"], "audio_device": conn["audio_device"],
                            "set_frequency": conn["frequency"], "audio_ready": audio_ready(), "region": conn["region"]},
-            "register": register_status(), "version": __version__, "lora": lora.snapshot()}
+            "register": register_status(), "version": __version__, "lora": {**lora.snapshot(), "key_set": unit_key() is not None}}
 
 
 def take(r: Recognition) -> None:
@@ -711,6 +746,82 @@ async def set_lora(req: dict) -> dict:
              values["frequency"] / 1e6, values["sf"], values["bw"], values["power"], values["sender"], values["slot"])
     publish()
     return lora.snapshot()
+
+
+@app.post("/api/lora/key")
+async def new_unit_key() -> dict:
+    """Makes a new key for the transmitter unit and returns it, this once: it is entered into the unit and is
+    not shown again. A unit connected with the old key is disconnected."""
+    key = secrets.token_hex(32)
+    path = DATA / "transmitter.key"
+    path.write_text(key + "\n")
+    path.chmod(0o600)
+    unit_send(None)
+    log.info("transmitter unit: new key")
+    publish_local()
+    return {"key": key}
+
+
+@app.websocket("/ws/transmitter")
+async def ws_transmitter(ws: WebSocket) -> None:
+    """The transmitter unit's connection (docs/transmitter-api.md): one unit at a time, the newest wins."""
+    await ws.accept()
+    key = unit_key()
+    if lora.settings["module"] != "remote" or key is None:
+        await ws.close(4403)
+        return
+    link = remote.Link(key, secrets.token_hex(16))
+    try:
+        await ws.send_json({"t": "challenge", "nonce": link.nonce})
+        hello = link.read(await asyncio.wait_for(ws.receive_text(), timeout=10))
+        if hello["t"] != "hello":
+            raise ValueError("no hello")
+    except (ValueError, KeyError, asyncio.TimeoutError, WebSocketDisconnect, RuntimeError) as e:
+        log.warning("transmitter unit turned away: %s", e or type(e).__name__)
+        try:
+            await ws.close(4401)
+        except RuntimeError:
+            pass
+        return
+    old = unit_link["queue"]
+    if old is not None and not old.full():            # a unit connected before gives way
+        old.put_nowait(None)
+    q: asyncio.Queue = asyncio.Queue(maxsize=32)
+    unit_link["queue"] = q
+    lora.unit_hello(hello)
+    log.info("transmitter unit connected: %s, %s, firmware %s", lora.unit["id"], lora.unit["board"], lora.unit["firmware"])
+    publish_local()
+
+    async def outgoing() -> None:
+        while True:
+            msg = await q.get()
+            if msg is None:
+                await ws.close(4000)
+                return
+            await ws.send_text(link.write(msg))
+
+    task = asyncio.create_task(outgoing())
+    try:
+        while True:
+            msg = link.read(await asyncio.wait_for(ws.receive_text(), timeout=45))
+            if msg["t"] == "status":
+                lora.unit_status(msg)
+                unit_send({"t": "ack"})               # the unit takes silence for a lost server
+            elif msg["t"] == "frame":
+                lora.unit_frame(msg)
+            publish_local()
+    except (ValueError, asyncio.TimeoutError, WebSocketDisconnect, RuntimeError) as e:
+        log.info("transmitter unit gone: %s", e or type(e).__name__)
+    finally:
+        task.cancel()
+        if unit_link["queue"] is q:
+            unit_link["queue"] = None
+            lora.unit_gone()
+            publish_local()
+        try:
+            await ws.close()
+        except RuntimeError:
+            pass
 
 
 class LoraCall(BaseModel):

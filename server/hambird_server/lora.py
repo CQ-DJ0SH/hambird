@@ -3,6 +3,9 @@ LoRa frames, in the time slot of this station, and listens in between. The radio
 Pi's SPI bus (sx1262.py). What goes out is planned in plan(), without any I/O, so it can be tested.
 
 Calls go out here in addition to the hub and the apps, not instead of them.
+
+Instead of the chip on this machine a transmitter unit of its own can do the sending (module "remote",
+remote.py): then no thread runs here, and status and frames are what the unit reports.
 """
 from __future__ import annotations
 
@@ -12,7 +15,7 @@ import threading
 import time
 from collections import deque
 
-from . import protocol
+from . import protocol, remote
 from .sx1262 import BANDWIDTHS, DEFAULT_PINS, IRQ_CRC_ERR, IRQ_HEADER_ERR, IRQ_RX_DONE, IRQ_TIMEOUT, IRQ_TX_DONE, SX1262
 
 log = logging.getLogger("hambird.lora")
@@ -21,7 +24,10 @@ log = logging.getLogger("hambird.lora")
 # 434.900 MHz; the value here is the one for tests with an 868 MHz board, inside 869.40 to 869.65 MHz.
 DEFAULTS = {"enabled": False, "transmit": True, "listen": False, "frequency": 869525000, "sf": 9, "bw": 125000, "cr": 5,
             "preamble": 8, "net_id": 0x2B, "power": 14, "sender": 1, "slot": 0, "beacon": True, "call_repeats": 3,
-            "broadcast_min": 10, "duty_limit": 10.0, **DEFAULT_PINS}
+            "broadcast_min": 10, "duty_limit": 10.0, **DEFAULT_PINS,
+            # the transmitter unit: where the sending is done, the D/A converter's value for the PA, and its limits
+            "module": "local", "pa_level": 0, "swr_limit": 2.5, "temp_limit": 70, "lost_contact_s": 300}
+MODULES = ("local", "remote")
 PROTOCOL_FREQUENCY = 434900000
 GAP_S = 0.03                      # pause between two frames of a slot
 LEAD_S = 0.4                      # this long before the slot the receiver is closed and the frames are built
@@ -59,6 +65,12 @@ def check(s: dict) -> dict:
     number("spi_bus", 0, 6)
     number("spi_device", 0, 3)
     number("tcxo", 0, 3.3, float)
+    number("pa_level", 0, 4095)
+    number("swr_limit", 1.2, 10, float)
+    number("temp_limit", 30, 100)
+    number("lost_contact_s", 60, 3600)
+    if out["module"] not in MODULES:
+        raise ValueError("module: local or remote")
     for key in ("cs", "reset", "busy", "txen", "rxen"):
         number(key, -1, 53)
     if out["bw"] not in BANDWIDTHS:
@@ -116,6 +128,8 @@ class Lora:
     def __init__(self, on_change=lambda: None, driver=SX1262) -> None:
         self.settings = dict(DEFAULTS)
         self.on_change, self.driver = on_change, driver
+        self.forward = lambda msg: None                  # hands a message to the transmitter unit, set by the server
+        self.unit: dict | None = None                    # the unit connected and what it reported last
         self.heard: list[str] = []
         self.queue: list[dict] = []
         self.frames: deque = deque(maxlen=LOG_MAX)       # newest first
@@ -138,6 +152,13 @@ class Lora:
         self.settings = check(settings)
         self.status = self._fresh()
         self.noise_log.clear()
+        if self.settings["module"] == "remote":
+            self.status["state"] = "waiting" if self.settings["enabled"] else "off"
+            if self.unit:                                # it stays connected and gets the new settings
+                self.unit = {**self.unit, "reported": 0.0}
+                self.forward(remote.config_message(self.settings))
+            return
+        self.unit = None
         if self.settings["enabled"]:
             self.status["state"] = "starting"
             self.stop = threading.Event()
@@ -152,6 +173,9 @@ class Lora:
 
     def call(self, target: str, source: str, repeats: int | None = None) -> None:
         """A call to send: in the next slot and repeated in the minutes after it."""
+        if self.settings["module"] == "remote":
+            self.forward({"t": "call", "target": target, "source": source, "repeats": repeats or self.settings["call_repeats"]})
+            return
         with self.lock:
             self.queue.append({"target": target, "source": source, "left": repeats or self.settings["call_repeats"]})
             del self.queue[:-20]
@@ -176,13 +200,49 @@ class Lora:
         used = self.airtime_hour(now)
         with self.lock:
             queue = [dict(q) for q in self.queue]
-        return {"settings": s, **self.status, "queue": queue, "frames": list(self.frames),
+        if s["module"] == "remote":
+            queue = (self.unit or {}).get("queue", [])
+        return {"settings": s, **self.status, "unit": self.unit, "queue": queue, "frames": list(self.frames),
                 "airtime_hour": round(used, 2), "minutes": self.minutes(now), "noise_log": [list(n) for n in self.noise_log], "duty": round(used / HOUR * 100, 3),
                 "airtimes": {"beacon": round(airtime(s, 7), 4), "call": round(airtime(s, 14), 4),
                              "broadcast": round(airtime(s, 3 + 6 * protocol.LIST_MAX), 4),
                              "symbol_ms": round((1 << s["sf"]) / s["bw"] * 1000, 3)},
-                "slot_second": s["slot"] * protocol.SLOT_S, "clock_synced": clock_synced(),
+                "slot_second": s["slot"] * protocol.SLOT_S,
+                "clock_synced": (self.unit or {}).get("clock_synced") if s["module"] == "remote" else clock_synced(),
                 "protocol_frequency": PROTOCOL_FREQUENCY, "sync": "%02x%02x" % ((s["net_id"] & 0xF0) | 4, ((s["net_id"] & 15) << 4) | 4)}
+
+    # -- the transmitter unit (module "remote"): called by the server with what came over the link
+    def unit_hello(self, info: dict) -> None:
+        now = time.time()
+        self.unit = {**remote.hello(info), "connected": now, "reported": 0.0}
+        self.status.update(state="starting" if self.settings["enabled"] else "off", error="", chip=self.unit["board"], since=now)
+        self.forward(remote.config_message(self.settings))
+        self.forward({"t": "heard", "calls": self.heard[:protocol.LIST_MAX]})
+
+    def unit_status(self, msg: dict) -> None:
+        if not self.unit:
+            return
+        r = remote.status(msg)
+        self.unit.update(r, reported=time.time())
+        if self.settings["enabled"]:
+            self.status.update(state="error" if r["state"] == "fault" else r["state"], error=r["fault"], next=r["next"],
+                               last_beacon=r["last_beacon"], late_ms=r["late_ms"], counts={**self.status["counts"], **r["counts"]})
+
+    def unit_frame(self, msg: dict) -> None:
+        sent = remote.frame(msg)
+        if not self.unit or not sent:
+            return
+        ts, kind, data, measured = sent
+        self.sent.append((ts, airtime(self.settings, len(data)), kind))
+        self._note("tx", data, ts, **{**protocol.describe(data), "kind": kind}, **measured)
+        for key in ("fwd_w", "swr"):
+            if measured[key] is not None:
+                self.unit[key] = measured[key]
+
+    def unit_gone(self) -> None:
+        self.unit = None
+        if self.settings["module"] == "remote":
+            self.status.update(self._fresh(), state="waiting" if self.settings["enabled"] else "off")
 
     # -- the radio thread
     def _note(self, direction: str, data: bytes, ts: float | None = None, **more) -> None:
