@@ -133,4 +133,13 @@ bool hal_ota_check(int size, const uint8_t sha[32]);
 void hal_ota_apply(int size);                                             /* does not return */
 bool hal_ota_applied(void);                                               /* this start follows an update */
 void hal_ota_clear(void);
+/* ---- the page for the first settings, shown in the unit's own hotspot (setup.c) */
+#define HB_SETUP_REQUEST 2048          /* a request is shorter than this */
+#define HB_SETUP_PAGE 5000
+#define HB_SETUP_RESPONSE (HB_SETUP_PAGE + 200)
+typedef struct { char ssid[33], password[64], key[65]; } hb_setup;
+int hb_setup_complete(const char *req, int n);
+bool hb_setup_answer(const char *req, int n, const char *name, bool key_set, hb_setup *out, char *resp, int max, int *resp_len);
+void hb_setup_password(const uint8_t *serial, int n, char out[11]);
+
 #endif

@@ -329,6 +329,48 @@ static void test_update(void) {
     CHECK(!ota_trial && said("\"state\":\"done\""));
 }
 
+static void test_setup(void) {
+    static char resp[HB_SETUP_RESPONSE];
+    hb_setup got;
+    int n = 0;
+    char pass[11], other[11];
+    const char *get = "GET / HTTP/1.1\r\nHost: 192.168.4.1\r\n\r\n";
+    CHECK(hb_setup_complete(get, (int)strlen(get)) == (int)strlen(get) && hb_setup_complete(get, 10) == 0);
+    CHECK(!hb_setup_answer(get, (int)strlen(get), "HamBird-Unit-A1B2", false, &got, resp, sizeof resp, &n) && n > 500);
+    CHECK(strstr(resp, "HamBird-Unit-A1B2") && strstr(resp, "name=\"k\"") && strstr(resp, "Content-Length: "));
+    CHECK(atoi(strstr(resp, "Content-Length: ") + 16) == n - (int)(strstr(resp, "\r\n\r\n") + 4 - resp));
+
+#define KEY "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+    char post[600];
+#define POST(body) snprintf(post, sizeof post, "POST /save HTTP/1.1\r\nContent-Type: application/x-www-form-urlencoded\r\ncontent-length: %d\r\n\r\n%s", (int)strlen(body), body)
+    POST("s=Mein+Netz%20%26+mehr&p=geheim%2B123&k=" KEY);
+    CHECK(hb_setup_complete(post, (int)strlen(post)) == (int)strlen(post) && hb_setup_complete(post, (int)strlen(post) - 1) == 0);
+    CHECK(hb_setup_answer(post, (int)strlen(post), "u", false, &got, resp, sizeof resp, &n));
+    CHECK(!strcmp(got.ssid, "Mein Netz & mehr") && !strcmp(got.password, "geheim+123") && !strcmp(got.key, KEY));
+    CHECK(strstr(resp, "Mein Netz &amp; mehr") && !strstr(resp, "geheim") && !strstr(resp, KEY));        /* nothing secret comes back */
+
+    POST("s=Netz&p=kurz&k=" KEY);                          /* a password too short */
+    CHECK(!hb_setup_answer(post, (int)strlen(post), "u", false, &got, resp, sizeof resp, &n) && strstr(resp, "class=\"e\"") && strstr(resp, "value=\"Netz\""));
+    POST("s=Netz&p=&k=123");                               /* not a key */
+    CHECK(!hb_setup_answer(post, (int)strlen(post), "u", false, &got, resp, sizeof resp, &n) && strstr(resp, "class=\"e\""));
+    POST("s=Netz&p=&k=");                                  /* no key: only if the unit has one */
+    CHECK(!hb_setup_answer(post, (int)strlen(post), "u", false, &got, resp, sizeof resp, &n));
+    CHECK(hb_setup_answer(post, (int)strlen(post), "u", true, &got, resp, sizeof resp, &n) && !got.key[0] && !got.password[0]);
+    POST("s=&p=&k=" KEY);                                  /* no name */
+    CHECK(!hb_setup_answer(post, (int)strlen(post), "u", true, &got, resp, sizeof resp, &n));
+    POST("s=%3Cscript%3E%22&p=12345678&k=" KEY);           /* what is typed cannot become part of the page */
+    CHECK(hb_setup_answer(post, (int)strlen(post), "u", true, &got, resp, sizeof resp, &n) && !strstr(resp, "<script>") && strstr(resp, "&lt;script&gt;&quot;"));
+
+    static char big[HB_SETUP_REQUEST + 10];
+    memset(big, 'a', sizeof big - 1);
+    CHECK(hb_setup_complete(big, HB_SETUP_REQUEST) == -1);
+    CHECK(hb_setup_complete("POST / HTTP/1.1\r\nContent-Length: 99999\r\n\r\n", 43) == -1);
+
+    hb_setup_password((const uint8_t *)"\x01\x02\x03\x04\x05\x06\x07\x08", 8, pass);
+    hb_setup_password((const uint8_t *)"\x01\x02\x03\x04\x05\x06\x07\x09", 8, other);
+    CHECK(strlen(pass) == 10 && strcmp(pass, other) && !strpbrk(pass, "il01o"));
+}
+
 int main(void) {
     test_vectors();
     test_envelope();
@@ -337,6 +379,7 @@ int main(void) {
     test_slot();
     test_guards();
     test_update();
+    test_setup();
     printf("%d checks, %d failed\n", checks, failed);
     return failed != 0;
 }

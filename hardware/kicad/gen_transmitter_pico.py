@@ -23,7 +23,7 @@ make_box("DCDC_Isolated", "U", "Isolated DC/DC converter 9-18 V to 5 V, 3 W, DIP
          half=10.16, numbers=False)
 make_box("Pico_W", "U", "Raspberry Pi Pico 2 W on two 20-pin socket strips, only the pins used",
          [("39", "VSYS", "power_in"), ("36", "3V3 OUT", "power_out"), ("38", "GND", "power_in"), ("33", "AGND", "power_in"), ("30", "RUN", I),
-          ("4", "GP2", O), ("5", "GP3", O), ("6", "GP4", O), ("7", "GP5", O),
+          ("4", "GP2", O), ("5", "GP3", O), ("6", "GP4", O), ("7", "GP5", O), ("9", "GP6", I),
           ("31", "GP26 ADC0", I), ("32", "GP27 ADC1", I), ("34", "GP28 ADC2", I)],
          [("25", "GP19 SPI0 TX", O), ("21", "GP16 SPI0 RX", I), ("24", "GP18 SPI0 SCK", O), ("22", "GP17 SPI0 CS", O),
           ("26", "GP20", O), ("27", "GP21", I), ("29", "GP22", I), ("19", "GP14", O), ("20", "GP15", O),
@@ -71,11 +71,13 @@ text("U5 isolates the logic supply from the 12.5 V feed.\nIts output ground GND_
 box(15, 71, 262, 178, "Control: Raspberry Pi Pico 2 W, SX1268 module, LEDs, temperature")
 part("hambird:Pico_W", "U1", "Pico 2 W", 76, 124,
      {"39": "+5V", "36": "+3V3", "38": "GND_ISO", "33": "GND_ISO", "30": "RUN",
-      "4": "LED_ERR", "5": "LED_SYNC", "6": "LED_TX", "7": "LED_BCN", "31": "ADC_FWD", "32": "ADC_REV", "34": "ADC_TEMP",
+      "4": "LED_ERR", "5": "LED_SYNC", "6": "LED_TX", "7": "LED_BCN", "9": "SETUP", "31": "ADC_FWD", "32": "ADC_REV", "34": "ADC_TEMP",
       "25": "SPI_MOSI", "21": "SPI_MISO", "24": "SPI_SCK", "22": "LORA_NSS", "26": "LORA_NRST", "27": "LORA_BUSY", "29": "LORA_DIO1",
       "19": "LORA_TXEN", "20": "LORA_RXEN", "14": "DAC_SCK", "15": "DAC_SDI", "17": "DAC_CS", "16": "PA_INHIBIT"},
      stub=5.08, stubs={"38": 12.7, "33": 12.7}, props_at=(60, 102, 60, 104.5))
 part("Switch:SW_Push", "SW1", "Reset", 34, 162, {"1": "RUN", "2": "GND_ISO"}, props_at=(30, 155, 30, 157.5))
+part("Switch:SW_Push", "SW2", "Setup", 28, 144, {"1": "SETUP", "2": "GND_ISO"}, props_at=(24, 137, 24, 139.5))
+text("SW2 held at the start: the unit opens its\nhotspot for the first settings.", 19, 171, 1.3)
 rt("R20", "10k", 74, 162, "+3V3", "ADC_TEMP")
 part("Device:Thermistor_NTC", "TH1", "10k NTC", 90, 162, {"1": "ADC_TEMP", "2": "GND_ISO"}, props_at=(94, 160, 94, 162.5))
 text("TH1 sits on the heat sink of U3.", 104, 166, 1.3)

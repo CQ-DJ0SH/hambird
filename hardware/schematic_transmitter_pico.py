@@ -23,7 +23,7 @@ T = {
         ext="extern am Standort", cav=("Cavity-", "Bandpass", "70 cm"), ant="Rundstrahler", coax="Koax 50 Ω", nsock="N-Buchse",
         pwr_in="12,5 V / ≥ 10 A", dcdc="DC/DC isoliert", iso=("U5 trennt die Logikversorgung von der 12,5-V-Zuleitung.", "Logik- und HF-Masse treffen sich nur in einem Punkt (NT1)", "neben U3: Der Rückstrom der Endstufe bleibt aus der Logik."),
         pico=("Raspberry Pi Pico 2 W", "gesockelt", "WLAN · Zeit per SNTP"), mod=("SX1268-Modul", "E22-400M22S", "TCXO, +22 dBm"),
-        leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", heat="am Kühlkörper von U3",
+        leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", setup="Setup", heat="am Kühlkörper von U3",
         reg=("Linearregler 3,3 V für Funkmodul,", "D/A-Wandler und Detektoren"),
         dac="D/A-Wandler 12 Bit", opamp="½ LM358", vref="VREF = 3V3A", vplus="V+ = +12V5",
         inhibit=("R8 100 kΩ hält PA_INHIBIT an +3V3:", "Q1 leitet, VGG = 0 V, bis der Pico freigibt."),
@@ -53,7 +53,7 @@ T = {
         ext="external, on site", cav=("Cavity", "band-pass", "70 cm"), ant="Omni antenna", coax="Coax 50 Ω", nsock="N socket",
         pwr_in="12.5 V / ≥ 10 A", dcdc="DC/DC isolated", iso=("U5 isolates the logic supply from the 12.5 V feed.", "Logic ground and RF ground meet at one point only (NT1),", "next to U3: the PA's return current stays out of the logic."),
         pico=("Raspberry Pi Pico 2 W", "on sockets", "Wi-Fi · time by SNTP"), mod=("SX1268 module", "E22-400M22S", "TCXO, +22 dBm"),
-        leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", heat="on the heat sink of U3",
+        leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", setup="Setup", heat="on the heat sink of U3",
         reg=("Linear regulator 3.3 V for radio module,", "D/A converter and detectors"),
         dac="D/A converter 12 bit", opamp="½ LM358", vref="VREF = 3V3A", vplus="V+ = +12V5",
         inhibit=("R8 100 kΩ holds PA_INHIBIT at +3V3:", "Q1 conducts, VGG = 0 V, until the Pico releases it."),
@@ -133,7 +133,7 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
     # ================= Control =========================================
     s.panel(30, 250, 1160, 600, t["s_ctl"])
     lp = [("L", 330, "VSYS", "39"), ("L", 360, "3V3 OUT", "36"), ("L", 390, "GND", "38"), ("L", 430, "RUN", "30"),
-          ("L", 480, "GP2", "4"), ("L", 526, "GP3", "5"), ("L", 572, "GP4", "6"), ("L", 618, "GP5", "7"),
+          ("L", 480, "GP2", "4"), ("L", 526, "GP3", "5"), ("L", 572, "GP4", "6"), ("L", 618, "GP5", "7"), ("L", 652, "GP6", "9"),
           ("L", 680, "GP26 ADC0", "31"), ("L", 710, "GP27 ADC1", "32"), ("L", 740, "GP28 ADC2", "34")]
     rp = [("R", 340, "GP19 MOSI", "25"), ("R", 370, "GP16 MISO", "21"), ("R", 400, "GP18 SCK", "24"), ("R", 430, "GP17 CS", "22"),
           ("R", 460, "GP20", "26"), ("R", 490, "GP21", "27"), ("R", 520, "GP22", "29"), ("R", 550, "GP14", "19"), ("R", 580, "GP15", "20"),
@@ -151,7 +151,10 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
         led_h(s, 180, yy, "D%d" % (i + 2), name); s.wire((200, yy), (220, yy)); s.wire((160, yy), (70, yy))
     s.wire((70, 480), (70, 640)); s.gnd(70, 640)
     for yy in (526, 572): s.dot(70, yy)
-    s.text(250, 648, t["led_r"], "s", "middle")
+    s.text(95, 702, t["led_r"], "s", "middle")
+    s.wire(u1["GP6"], (200, 652)); s.wire((150, 652), (120, 652), (120, 664)); s.gnd(120, 664)
+    s.add(f'<circle class="c f" cx="200" cy="652" r="3.5"/><circle class="c f" cx="150" cy="652" r="3.5"/><path class="c" d="M153 641h44M175 641v-6"/>')
+    s.text(262, 645, "SW2 " + t["setup"], "r", "middle")
     for name, net in (("GP26 ADC0", "FWD"), ("GP27 ADC1", "REV"), ("GP28 ADC2", "TEMP")):
         x, yy = u1[name]; s.label(250, yy, net, "L"); s.wire((250, yy), (x, yy))
 

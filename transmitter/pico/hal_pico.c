@@ -323,6 +323,15 @@ void board_net_start(void) {
     wifi_tried = -60000;
 }
 
+bool board_setup_asked(void) {
+    gpio_init(PIN_SETUP);
+    gpio_pull_up(PIN_SETUP);
+    sleep_ms(20);
+    for (int i = 0; i < 50; i++, sleep_ms(10))             /* held for half a second, not a glitch */
+        if (gpio_get(PIN_SETUP)) return false;
+    return true;
+}
+
 const char *board_address(void) {
     return hal_net_up() ? ip4addr_ntoa(netif_ip4_addr(netif_default)) : "(no Wi-Fi)";
 }

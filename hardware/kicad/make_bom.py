@@ -136,6 +136,7 @@ TRANSMITTER_PICO = {
     "51R": ("Resistor 51 R, 1 %", "", "Any", "Attenuator in front of a detector"),
     "1k": ("Resistor 1 k, 1 %", "", "Any", ""),
     "Reset": ("Push button", "", "Any", ""),
+    "Setup": ("Push button", "", "Any", "Held at the start: the hotspot for the first settings"),
     "10k NTC": ("NTC 10 k, B 3950, with lug", "", "Open", "On the heat sink of U3"),
     "Pico 2 W": ("Microcontroller board with Wi-Fi, on socket strips", "Raspberry Pi", "Pico 2 W", "The firmware is for this board"),
     "E22-400M22S": ("SX1268 module, 410 to 493 MHz, +22 dBm, with TCXO", "Ebyte", "E22-400M22S", "1.27 mm pitch: on an adapter board"),

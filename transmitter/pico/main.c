@@ -1,6 +1,6 @@
-/* HamBird transmitter unit on the Raspberry Pi Pico 2 W. The unit's own settings (Wi-Fi and key) are typed
- * once over USB (a serial terminal, any speed) and kept in the flash; a firmware update leaves them alone.
- * Type `help` there. */
+/* HamBird transmitter unit on the Raspberry Pi Pico 2 W. The unit's own settings (Wi-Fi and key) are given
+ * once and kept in the flash; a firmware update leaves them alone. A unit without them opens a hotspot with a
+ * page for them (setup_pico.c); they can also be typed over USB (a serial terminal, any speed): type `help`. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,7 +10,7 @@
 #include "../core/hb.h"
 #include "board.h"
 
-static bool running;
+static bool running, hotspot;
 
 static bool complete(void) { return config.ssid[0] && config.key_set; }
 
@@ -21,6 +21,8 @@ static void show(void) {
            running ? board_address() : "(no Wi-Fi)", config.port ? config.port : UNIT_PORT, config.key_set ? "(set)" : "(not set)", config.ntp,
            config.id[0] ? config.id : "(from the board)",
            (double)config.cal_fwd_db, (double)config.cal_rev_db, running ? hb_unit_state() : "waiting for its settings", running ? hb_unit_fault() : "");
+    printf("  hotspot   %s, password %s, page http://192.168.4.1/ : %s\n", setup_name(), setup_password(),
+           hotspot ? "open now" : "opens without settings, or with the set-up button held at the start");
 }
 
 static void command(char *line) {
@@ -76,7 +78,9 @@ int main(void) {
     board_init();                                          /* first: the amplifier off, and the way back from a bad update */
     stdio_init_all();
     watchdog_enable(8000, true);
-    if (complete()) {
+    bool asked = board_setup_asked();
+    if (asked || !complete()) hotspot = setup_start();
+    else {
         conf.port = config.port ? config.port : UNIT_PORT;
         if (config.id[0]) snprintf(id, sizeof id, "%s", config.id);
         else {
@@ -92,11 +96,21 @@ int main(void) {
     for (int64_t hint = 0;;) {
         console();
         if (running) hb_unit_step();
-        else {                                             /* no settings yet: say so, and blink */
+        else {                                             /* waiting for its settings: say so, and blink */
             watchdog_update();
             sleep_ms(10);
-            hal_led(HB_LED_ERROR, hal_mono_ms() / 250 % 2);
-            if (hal_mono_ms() - hint > 5000) hint = hal_mono_ms(), puts("HamBird transmitter unit: no settings yet. Type help.");
+            hal_led(hotspot ? HB_LED_BEACON : HB_LED_ERROR, hal_mono_ms() / (hotspot ? 500 : 250) % 2);
+            if (hal_mono_ms() - hint > 5000) {
+                hint = hal_mono_ms();
+                if (hotspot) printf("HamBird transmitter unit: join the Wi-Fi %s and open http://192.168.4.1/ , or type help.\n", setup_name());
+                else puts("HamBird transmitter unit: no settings yet and no hotspot. Type help.");
+            }
+            if (hotspot && setup_given()) {
+                sleep_ms(1500);                            /* the page's answer is on its way */
+                config_save();
+                hal_restart();
+            }
+            if (asked && complete() && hal_mono_ms() > 600000) hal_restart();      /* nobody came: back to work */
         }
     }
 }

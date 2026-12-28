@@ -8,6 +8,7 @@
 enum { PIN_LED_ERROR = 2, PIN_LED_SYNC, PIN_LED_TX, PIN_LED_BEACON };
 enum { PIN_DAC_SCK = 10, PIN_DAC_SDI, PIN_PA_INHIBIT, PIN_DAC_CS, PIN_TXEN, PIN_RXEN, PIN_MISO, PIN_NSS, PIN_SCK, PIN_MOSI, PIN_NRST, PIN_BUSY };
 enum { PIN_ADC_FWD = 26, PIN_ADC_REV, PIN_ADC_TEMP };
+enum { PIN_SETUP = 6 };                /* a button to ground: held at the start, the unit opens its hotspot */
 
 /* The 4 MB of flash of the Pico 2 W, as pico/partitions.json divides them:
  *   the table of partitions at the start
@@ -38,4 +39,9 @@ void board_init(void);                 /* pins, the amplifier off, an update's u
 void board_net_start(void);            /* Wi-Fi with the settings in `config` */
 void config_save(void);
 const char *board_address(void);       /* the unit's IP address, for the console */
+bool board_setup_asked(void);          /* the set-up button is held */
+bool setup_start(void);                /* the hotspot with its page (setup_pico.c) */
+bool setup_given(void);                /* the page was filled in: `config` holds it now */
+const char *setup_name(void);
+const char *setup_password(void);
 #endif

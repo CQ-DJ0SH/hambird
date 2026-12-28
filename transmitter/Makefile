@@ -1,8 +1,8 @@
 # The C firmware on a desk: `make test` runs the tests of the core, `make host` builds the unit without hardware
-# (build/hambird-unit-host). The firmware for the Pico W is built with CMake, see README.md.
+# (build/hambird-unit-host). The firmware for the Pico 2 W is built with CMake, see README.md.
 CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wno-missing-field-initializers
-CORE = core/sha256.c core/json.c core/protocol.c core/link.c core/sx126x.c core/unit.c
+CORE = core/sha256.c core/json.c core/protocol.c core/link.c core/sx126x.c core/unit.c core/setup.c
 
 test: build/test_core
 	./build/test_core

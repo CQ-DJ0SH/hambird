@@ -51,16 +51,31 @@ firmware is for the Pico 2 W (RP2350) only; it does not run on the first Pico W 
 
 ## Setting up a unit
 
-The unit's own settings are typed once over USB, in a serial terminal, and kept in the flash:
+A unit needs three things of its own: the Wi-Fi's name, its password, and the key the dashboard showed
+(Settings, tab "CSS transmitter"). There are two ways to give them.
+
+**Its own hotspot.** A unit without settings opens a Wi-Fi of its own, `HamBird-Unit-` and four characters, and
+the beacon LED blinks slowly. Join it with a phone, open `http://192.168.4.1/`, fill in the three fields and
+save: the unit restarts and joins the Wi-Fi named. The hotspot has a password of ten characters, made from the
+board's serial number; `show` on the console prints it, so it can go onto a label before a unit is handed on.
+A unit that has settings opens the hotspot only when the set-up button (SW2, at GP6) is held while it starts,
+and goes back to work after ten minutes if nobody saves. The amplifier stays off while the hotspot is up, and
+the page never shows what is stored.
+
+**The console over USB**, a serial terminal at any speed:
 
     ssid MyNetwork
     password ...
     key <the 64 hex digits the dashboard showed>
     save
 
-`show` lists them, without password and key, and the address the unit got in the network: that address, or the
-name `hambird-unit`, is entered in the dashboard. `port` (8461 unless set), `ntp`, `id` and
-`cal <forward dB> <reflected dB>` are optional. Everything else comes from the dashboard over the link.
+`show` lists the settings, without password and key, and the address the unit got in the network: that address,
+or the name `hambird-unit`, is entered in the dashboard. `port` (8461 unless set), `ntp`, `id` and
+`cal <forward dB> <reflected dB>` are optional and set here only. Everything else comes from the dashboard over
+the link.
+
+The page and the reading of its form are tested on a desk (`build/hambird-unit-host setup 8080` shows the page
+at `http://127.0.0.1:8080/`); the hotspot itself and its hand-out of addresses have not run on a board.
 
 ## Firmware update
 

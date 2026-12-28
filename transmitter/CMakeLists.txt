@@ -10,8 +10,8 @@ set(CMAKE_C_STANDARD 11)
 pico_sdk_init()
 
 add_executable(hambird-unit-pico2_w
-    core/sha256.c core/json.c core/protocol.c core/link.c core/sx126x.c core/unit.c
-    pico/hal_pico.c pico/main.c)
+    core/sha256.c core/json.c core/protocol.c core/link.c core/sx126x.c core/unit.c core/setup.c
+    pico/hal_pico.c pico/setup_pico.c pico/main.c)
 target_include_directories(hambird-unit-pico2_w PRIVATE pico)
 # The boot ROM picks the firmware with the higher version among the two slots: a.b.c counts as (100 a + b).c.
 # A new firmware runs once on trial and stays only when it says so ("try before you buy").

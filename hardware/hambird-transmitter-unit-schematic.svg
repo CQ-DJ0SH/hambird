@@ -131,6 +131,9 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <polyline class="w" points="300,618 330,618"/>
 <text x="337" y="622.5" class="p" text-anchor="start">GP5</text>
 <text x="325" y="613" class="q" text-anchor="end">7</text>
+<polyline class="w" points="300,652 330,652"/>
+<text x="337" y="656.5" class="p" text-anchor="start">GP6</text>
+<text x="325" y="647" class="q" text-anchor="end">9</text>
 <polyline class="w" points="300,680 330,680"/>
 <text x="337" y="684.5" class="p" text-anchor="start">GP26 ADC0</text>
 <text x="325" y="675" class="q" text-anchor="end">31</text>
@@ -254,7 +257,12 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <path class="c" d="M70 640v6M59 646h22M63 650h14M67 654h6"/>
 <circle cx="70" cy="526" r="3.6" fill="#1e2227"/>
 <circle cx="70" cy="572" r="3.6" fill="#1e2227"/>
-<text x="250" y="648" class="s" text-anchor="middle">R1–R4: 330 Ω</text>
+<text x="95" y="702" class="s" text-anchor="middle">R1–R4: 330 Ω</text>
+<polyline class="w" points="300,652 200,652"/>
+<polyline class="w" points="150,652 120,652 120,664"/>
+<path class="c" d="M120 664v6M109 670h22M113 674h14M117 678h6"/>
+<circle class="c f" cx="200" cy="652" r="3.5"/><circle class="c f" cx="150" cy="652" r="3.5"/><path class="c" d="M153 641h44M175 641v-6"/>
+<text x="262" y="645" class="r" text-anchor="middle">SW2 Setup</text>
 <polygon points="250,680 241,670 201,670 201,690 241,690" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
 <text x="221.5" y="684.5" class="n" text-anchor="middle">FWD</text>
 <polyline class="w" points="250,680 300,680"/>
