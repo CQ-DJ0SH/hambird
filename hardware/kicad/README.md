@@ -4,6 +4,7 @@
 |---|---|---|
 | Receiver (STM32WLE5CC) | [hambird-receiver.pdf](hambird-receiver/hambird-receiver.pdf) | `hambird-receiver/hambird-receiver.kicad_pro` |
 | Transmitter (Raspberry Pi, SX1268, RA60H3847M1) | [hambird-transmitter.pdf](hambird-transmitter/hambird-transmitter.pdf) | `hambird-transmitter/hambird-transmitter.kicad_pro` |
+| Transmitter unit (Pico W, SX1268, RA30H4047M1), draft 0.1 | [hambird-transmitter-pico.pdf](hambird-transmitter-pico/hambird-transmitter-pico.pdf) | `hambird-transmitter-pico/hambird-transmitter-pico.kicad_pro` |
 
 Status: schematics only, **no board layout**, nothing built. Written with KiCad 10; the files use the KiCad 9 format.
 
@@ -13,6 +14,7 @@ labels on short stubs instead of drawn wires, so the result can be checked by ma
 
     python3 gen_receiver.py    && python3 check.py hambird-receiver
     python3 gen_transmitter.py && python3 check.py hambird-transmitter
+    python3 gen_transmitter_pico.py && python3 check.py hambird-transmitter-pico
 
 Bills of materials: `python3 make_bom.py` exports the parts of both schematics and adds the part to order;
 the results are [hambird-receiver-bom.csv](hambird-receiver/hambird-receiver-bom.csv) and
@@ -29,3 +31,24 @@ Differences from the drawn schematics in the parent folder:
   the audio adapter and the Raspberry Pi is not drawn.
 - Modules (SX1268 module, DC/DC converter, USB audio adapter) have no pin numbers: they depend on the part chosen.
 - Footprints are assigned only where the package is certain.
+
+## Transmitter unit with the Pico W
+
+A second way to build the transmitter: a unit of its own that the HamBird server controls over Wi-Fi
+([how they talk](../../docs/transmitter-api.md)). A Raspberry Pi Pico W or Pico 2 W drives the SX1268 module, sets
+the PA's gate voltage through a D/A converter (TX enable and power in one), measures forward and reflected power
+behind the low-pass, and shows its state on four LEDs. No bill of materials yet.
+
+- **Through-hole on purpose:** Pico on socket strips, D/A converter, operational amplifier and both detectors
+  in DIP-8, wired resistors and LEDs, an isolated DC/DC converter in DIP-24. Two exceptions: the SX1268 module has
+  castellated pads at 1.27 mm (soldered by hand to an adapter), and the four capacitors of the low-pass are
+  porcelain chips, because wire leads are inductors at 434 MHz and the capacitors carry the full RF current.
+- **Supply:** the isolated converter feeds the logic only. PA and logic share the RF ground in any case, so the
+  two grounds meet at one point (NT1). The unit as a whole is isolated from the station when its 12.5 V come from
+  a supply of its own, since Wi-Fi is its only other connection besides the antenna.
+- **Wi-Fi in a metal case:** the Pico W has its antenna on the board and no socket for another one. Either it sits
+  directly behind a window of plastic in the case wall, on the side away from the PA, in a chamber of its own with
+  feed-through capacitors on its lines; or a board with an antenna socket (U.FL to an SMA socket in the wall) takes
+  its place, which changes the firmware's target but not the circuit.
+- **Firmware over Wi-Fi:** easier on the Pico 2 W, whose boot ROM holds two firmware slots and falls back to the
+  old one if a new one does not confirm itself.
