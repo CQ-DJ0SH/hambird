@@ -141,7 +141,7 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #lora svg text { font: 500 10px var(--sans); fill: var(--muted); font-variant-numeric: tabular-nums; }
 #lora svg .slot { fill: none; stroke: var(--rule); } #lora svg .own { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: var(--accent); }
 #lora svg .now { stroke: var(--ink); stroke-width: 1.2; } #lora svg .grid { stroke: var(--rule); stroke-dasharray: 2 3; }
-#lora svg .beacon { fill: var(--tl-count); } #lora svg .call { fill: var(--accent); } #lora svg .broadcast { fill: var(--violet); } #lora svg .ident { fill: var(--ok); }
+#lora svg .beacon { fill: var(--tl-count); } #lora svg .call { fill: var(--accent); } #lora svg .broadcast { fill: var(--violet); } #lora svg .ident { fill: #d4588f; }
 #lora svg .noise { fill: none; stroke: var(--carrier); stroke-width: 1.6; stroke-linejoin: round; } #lora svg .noise-area { fill: color-mix(in srgb, var(--carrier) 18%, transparent); }
 #lora svg .rx { fill: var(--carrier); } #lora svg .track { fill: var(--chip); } #lora svg .used { fill: var(--ok); } #lora svg .used.near { fill: var(--warn); } #lora svg .used.full { fill: var(--bad); }
 #lora .tl-legend { margin: 0 0 .8rem; }
@@ -401,7 +401,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
         <figure><figcaption>Airtime per minute <span id="lg-air"></span></figcaption><svg id="lg-airtime" viewBox="0 0 400 100" role="img" aria-label="Airtime per minute by kind of frame"></svg></figure>
         <figure class="rxonly"><figcaption>Noise level <span id="lg-noise-now"></span></figcaption><svg id="lg-noise" viewBox="0 0 400 100" role="img" aria-label="Noise level on the frequency"></svg></figure>
       </div>
-      <div class="tl-legend"><span><i style="background:var(--tl-count)"></i>Beacon</span><span><i style="background:var(--accent)"></i>Call</span><span><i style="background:var(--violet)"></i>Broadcast</span><span><i style="background:var(--ok)"></i>Call sign</span><span class="rxonly"><i style="background:var(--carrier)"></i>Noise level</span><span><i style="background:var(--slate)"></i>Airtime against the limit</span></div>
+      <div class="tl-legend"><span><i style="background:var(--tl-count)"></i>Beacon</span><span><i style="background:var(--accent)"></i>Call</span><span><i style="background:var(--violet)"></i>Broadcast</span><span><i style="background:#d4588f"></i>Call sign</span><span class="rxonly"><i style="background:var(--carrier)"></i>Noise level</span><span><i style="background:var(--ok)"></i>Airtime against the limit</span></div>
       <div class="scroll" id="lora-log"><table><thead><tr><th>Time</th><th></th><th>Frame</th><th>Content</th><th class="num">Bytes</th><th class="num">Duration</th><th class="num rxonly">Level</th></tr></thead><tbody></tbody></table>
       <div class="empty">No frame sent or received yet.</div></div>
       <form id="lora-test"><input id="lora-target" maxlength="9" placeholder="Call sign" aria-label="Call sign for the test call through the CSS transmitter" autocomplete="off"><button>Send test call over the air</button><span id="lora-note" role="status"></span></form>
