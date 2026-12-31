@@ -92,7 +92,7 @@ static void fresh(const char *config) {
     hb_unit_test_link(true);
     if (config) say(config);
 }
-#define ON "{\"t\":\"config\",\"enabled\":true,\"slot\":2,\"pa_level\":3000,\"broadcast_min\":0}"
+#define ON "{\"t\":\"config\",\"enabled\":true,\"station_call\":\"DK5XYZ\",\"slot\":2,\"pa_level\":3000,\"broadcast_min\":0}"
 
 static void test_vectors(void) {
     uint8_t f[HB_FRAME_MAX], sum[32];
@@ -173,7 +173,10 @@ static void test_settings(void) {
     const char *good = "{\"frequency\":433500000,\"sf\":10,\"duty_limit\":2.5,\"enabled\":true,\"unknown\":[1,{\"a\":2}]}";
     hb_defaults(&s);
     CHECK(hb_settings_read(&s, (hb_span){good, (int)strlen(good)}) && s.frequency == 433500000 && s.sf == 10 && s.duty_limit == 2.5 && s.enabled);
-    const char *bad[] = {"{\"sf\":13}", "{\"bw\":100000}", "{\"pa_level\":5000}", "{\"enabled\":1}", "{\"swr_limit\":1.0}", "{\"slot\":\"3\"}"};
+    const char *call = "{\"station_call\":\"dk5xyz\",\"ident_min\":5}";
+    CHECK(!s.station_call[0] && s.ident_min == 10 && hb_settings_read(&s, (hb_span){call, (int)strlen(call)}) && !strcmp(s.station_call, "DK5XYZ") && s.ident_min == 5);
+    const char *bad[] = {"{\"sf\":13}", "{\"bw\":100000}", "{\"pa_level\":5000}", "{\"enabled\":1}", "{\"swr_limit\":1.0}", "{\"slot\":\"3\"}",
+                         "{\"station_call\":\"DK5 XYZ\"}", "{\"station_call\":\"DK5XYZ/PORTABLE\"}", "{\"station_call\":7}", "{\"ident_min\":11}", "{\"ident_min\":0}"};
     for (size_t i = 0; i < sizeof bad / sizeof bad[0]; i++) {
         hb_settings before = s;
         CHECK(!hb_settings_read(&s, (hb_span){bad[i], (int)strlen(bad[i])}) && !memcmp(&before, &s, sizeof s));
@@ -187,15 +190,21 @@ static void test_plan(void) {
     const char heard[2][HB_CALL_CHARS + 1] = {"DL1ABC", "DO7MNO"};
     int n = 3;
     hb_defaults(&s);
-    CHECK(hb_plan(&s, 100, queue, &n, heard, 2, 360000, out) == 5 && out[0].kind == 'b' && out[0].data[6] == 3 && out[4].kind == 'r');
+    CHECK(hb_plan(&s, 100, queue, &n, heard, 2, 360000, true, out) == 0 && n == 3);                        /* no call sign: nothing is sent */
+    strcpy(s.station_call, "DK5XYZ");
+    CHECK(hb_plan(&s, 100, queue, &n, heard, 2, 360000, false, out) == 5 && out[0].kind == 'b' && out[0].data[6] == 3 && out[4].kind == 'r');
     CHECK(n == 1 && queue[0].left == 1 && !strcmp(queue[0].target, "DL1ABC"));
-    CHECK(hb_plan(&s, 101, queue, &n, heard, 2, 360000, out) == 2 && n == 0 && out[0].data[6] == 1);      /* no broadcast this minute */
-    CHECK(hb_plan(&s, 102, queue, &n, heard, 2, 100, out) == 0);                                          /* the airtime is used up */
+    CHECK(hb_plan(&s, 101, queue, &n, heard, 2, 360000, true, out) == 3 && n == 0 && out[0].data[6] == 1 && out[1].kind == 'c');      /* no broadcast this minute */
+    CHECK(out[2].kind == 'i' && out[2].n == 8 && out[2].data[0] == 0x60 && !memcmp(out[2].data + 2, out[1].data + 8, 6));      /* the call sign goes last, packed like the source of a call */
+    CHECK(hb_plan(&s, 102, queue, &n, heard, 2, 100, true, out) == 0);                                          /* the airtime is used up */
     hb_call one[1] = {{"DL1ABC", "DK5XYZ", 3}};
     n = 1;
-    CHECK(hb_plan(&s, 103, one, &n, heard, 0, 200, out) == 1 && one[0].left == 3);                         /* room for the beacon only */
+    CHECK(hb_plan(&s, 103, one, &n, heard, 0, 200, true, out) == 1 && one[0].left == 3);                   /* room for the beacon only */
+    int budget = 200;                                      /* the least airtime that allows a second frame: it is the call sign, not the call */
+    while (budget < 1000 && hb_plan(&s, 104, one, &n, heard, 0, budget, true, out) < 2) budget += 10;
+    CHECK(budget < 1000 && out[1].kind == 'i' && one[0].left == 3);
     s.beacon = false;
-    CHECK(hb_plan(&s, 110, one, &n, heard, 2, 360000, out) == 0);
+    CHECK(hb_plan(&s, 110, one, &n, heard, 2, 360000, false, out) == 0);
     float v;
     CHECK(!hb_swr(0.2f, 0.1f, &v) && hb_swr(25, 1, &v) && v > 1.49f && v < 1.51f && hb_swr(10, 12, &v) && v == 99);
 }
@@ -207,10 +216,10 @@ static void test_slot(void) {
     say("{\"t\":\"call\",\"target\":\"dl1abc\",\"source\":\"DK5XYZ\",\"repeats\":1}");
     say("{\"t\":\"call\",\"target\":\"no call\",\"source\":\"DK5XYZ\"}");
     run_ms(61000);
-    CHECK(fake_radio.frames == 2 && !strcmp(hb_unit_state(), "ready"));
+    CHECK(fake_radio.frames == 3 && !strcmp(hb_unit_state(), "ready"));                                    /* beacon, call, and the call sign with the first beacon */
     CHECK(fake_radio.level == 0 && fake_radio.level_at_start == 3000 && pa_on_outside_frame == 0);         /* keyed for the frame only */
     hb_unit_status(status, sizeof status);
-    CHECK(strstr(status, "\"counts\":{\"beacon\":1,\"call\":1,\"broadcast\":0}") && strstr(status, "\"queue\":[]") && strstr(status, "\"late_ms\":0"));
+    CHECK(strstr(status, "\"counts\":{\"beacon\":1,\"call\":1,\"broadcast\":0,\"ident\":1}") && strstr(status, "\"queue\":[]") && strstr(status, "\"late_ms\":0"));
     CHECK(strstr(status, "\"fwd_w\":28.1") && strstr(status, "\"swr\":1.20"));
     CHECK(said("\"t\":\"frame\"") && strstr(saved, "\"slot\":2"));
     /* the first frame started on its slot: second 7.5 of a minute */
@@ -218,19 +227,35 @@ static void test_slot(void) {
     CHECK(at && atoll(at + 14) % 60000 >= 7500 && atoll(at + 14) % 60000 <= 7502);
     say("{\"t\":\"stop\"}");
     run_ms(61000);
-    CHECK(fake_radio.frames == 2 && !strcmp(hb_unit_state(), "off"));
+    CHECK(fake_radio.frames == 3 && !strcmp(hb_unit_state(), "off"));
     say("{\"t\":\"config\",\"sf\":13}");                                                                    /* not taken: still stopped */
     CHECK(!strcmp(hb_unit_state(), "off"));
 }
 
-#define LONG "{\"t\":\"config\",\"enabled\":true,\"slot\":2,\"pa_level\":3000,\"broadcast_min\":0,\"lost_contact_s\":3600}"
+#define LONG "{\"t\":\"config\",\"enabled\":true,\"station_call\":\"DK5XYZ\",\"slot\":2,\"pa_level\":3000,\"broadcast_min\":0,\"lost_contact_s\":3600}"
+
+static void test_ident(void) {
+    char status[1700];
+    fresh("{\"t\":\"config\",\"enabled\":true,\"slot\":2,\"pa_level\":3000,\"broadcast_min\":0,\"lost_contact_s\":3600}");
+    run_ms(125000);                                        /* switched on without a call sign: a fault, nothing on air */
+    CHECK(fake_radio.frames == 0 && !strcmp(hb_unit_fault(), "callsign") && !strcmp(hb_unit_state(), "fault"));
+    say("{\"t\":\"config\",\"station_call\":\"dk5xyz\",\"ident_min\":3}");
+    run_ms(61000);                                         /* the first beacon brings the call sign along */
+    CHECK(fake_radio.frames == 2 && !*hb_unit_fault());
+    run_ms(120000);                                        /* two minutes of beacons only */
+    CHECK(fake_radio.frames == 4);
+    run_ms(60000);                                         /* the third minute after it: the call sign again */
+    CHECK(fake_radio.frames == 6);
+    hb_unit_status(status, sizeof status);
+    char *at = strstr(status, "\"last_ident\":"), *beacon = strstr(status, "\"last_beacon\":");
+    CHECK(strstr(status, "\"ident\":2}") && at && beacon && atoll(at + 13) > atoll(beacon + 14) && atoll(at + 13) - atoll(beacon + 14) < 1000);
+    CHECK(said("\"kind\":\"ident\""));
+}
 
 static void test_guards(void) {
     fresh(LONG);                                           /* the test does not play the server's part all the time */
     swr = 3.5f;
-    run_ms(61000);                                         /* first beacon at full level: too high */
-    CHECK(fake_radio.frames == 1 && fake_radio.level_at_start == 3000 && !*hb_unit_fault());
-    run_ms(60000);                                         /* second at half the level: still too high, off */
+    run_ms(61000);                                         /* the beacon at full level: too high; the call sign behind it at half: still too high, off */
     CHECK(fake_radio.frames == 2 && fake_radio.level_at_start == 1500 && !strcmp(hb_unit_fault(), "swr"));
     run_ms(120000);
     CHECK(fake_radio.frames == 2 && !strcmp(hb_unit_state(), "fault"));
@@ -399,6 +424,7 @@ int main(void) {
     test_settings();
     test_plan();
     test_slot();
+    test_ident();
     test_guards();
     test_update();
     test_setup();

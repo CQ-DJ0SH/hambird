@@ -75,10 +75,12 @@ is the LoRa sync word (default `0x2B`). Payload:
 | broadcast (3) | count (1), 1 to 16 call signs (6 each) |
 | firmware start (4) | size (4), CRC-32 (4), version (2), variant (1), fragment size (1), tag (16) |
 | firmware data (5) | transfer ID (2), fragment index (2), up to 96 bytes |
+| call sign (6) | call sign of the transmitter's station (6), packed base-38 |
 
 The website does not define the bits of the announce byte or the contents of the UTC field. This firmware assumes:
 bit 0 = a call follows, bit 1 = a broadcast follows, bit 2 = firmware frames follow; the beacon is the first frame of
-its time slot. The transmitter software has to match, or these definitions have to be changed here
+its time slot. The call sign frame is the transmitter naming its station, at least every ten minutes; it is not
+announced and comes last in the slot, so the receiver need not wait for it and ignores it. The transmitter software has to match, or these definitions have to be changed here
 (`lib/protocol`).
 
 ## Display

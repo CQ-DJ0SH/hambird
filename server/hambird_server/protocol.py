@@ -6,6 +6,7 @@ CALL_BYTES = 6
 CALL_CHARS = 9
 LIST_MAX = 16
 BEACON, CALL, BROADCAST = 1, 2, 3
+IDENT = 6                         # the station's own call sign; 4 and 5 carry a receiver's firmware
 
 
 def _digit(c: str) -> int:
@@ -52,7 +53,12 @@ def build_broadcast(sender: int, slot: int, calls: list[str]) -> bytes:
 
 SLOT_S = 3.75                     # the minute has 16 slots of this length
 ANNOUNCE_CALL, ANNOUNCE_BROADCAST, ANNOUNCE_OTA = 1, 2, 4
-KINDS = {BEACON: "beacon", CALL: "call", BROADCAST: "broadcast", 4: "ota_start", 5: "ota_data"}
+KINDS = {BEACON: "beacon", CALL: "call", BROADCAST: "broadcast", 4: "ota_start", 5: "ota_data", IDENT: "ident"}
+
+
+def build_ident(sender: int, slot: int, call: str) -> bytes:
+    """Whose transmitter this is: the call sign of the station, sent at least every ten minutes."""
+    return _head(IDENT, sender, slot) + pack_call(call)
 
 
 def build_beacon(sender: int, slot: int, minute: int, announce: int) -> bytes:
@@ -81,7 +87,7 @@ def airtime(n: int, sf: int = 9, bw: int = 125000, cr: int = 5, preamble: int = 
 
 def describe(data: bytes) -> dict:
     """What a frame says, for the dashboard: in words (`text`, English) and in fields the dashboard can put
-    into its own language (beacon: minute, announce; call: target, source; broadcast: calls). Anything that
+    into its own language (beacon: minute, announce; call: target, source; broadcast: calls; ident: call). Anything that
     is not a frame of this protocol comes back with kind "unknown"."""
     if len(data) < 2 or (data[0] & 0x0F) != VERSION or (data[0] >> 4) not in KINDS:
         return {"kind": "unknown", "text": ""}
@@ -98,6 +104,9 @@ def describe(data: bytes) -> dict:
     elif kind == BROADCAST and body and len(body) == 1 + body[0] * CALL_BYTES and body[0] <= LIST_MAX:
         out["calls"] = [unpack_call(body[1 + i * 6:7 + i * 6]) for i in range(body[0])]
         text = " ".join(out["calls"])
+    elif kind == IDENT and len(body) == CALL_BYTES:
+        out["call"] = unpack_call(body)
+        text = out["call"]
     elif kind in (4, 5):
         text = f"{len(body)} bytes"
     else:

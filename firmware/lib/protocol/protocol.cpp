@@ -61,6 +61,10 @@ bool parse(const uint8_t *d, size_t n, Frame &f) {
       f.count = d[2];
       f.list = d + 3;
       break;
+    case IDENT:                       // not announced by the beacon and last in the slot: nobody has to wait for it
+      if (n != 2 + CALL_BYTES) return false;
+      memcpy(f.source, d + 2, CALL_BYTES);
+      break;
     case OTA_START:
     case OTA_DATA:
       f.body = d + 2;

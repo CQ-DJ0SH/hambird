@@ -22,7 +22,7 @@ KEY_RE = re.compile(r"^[0-9a-f]{64}$")
 BODY_MAX = 4096
 # What of the settings the unit is told, and under which name
 CONFIG = ("enabled", "frequency", "sf", "bw", "cr", "preamble", "net_id", "sender", "slot", "beacon", "call_repeats",
-          "broadcast_min", "duty_limit", "pa_level", "swr_limit", "temp_limit", "lost_contact_s")
+          "broadcast_min", "duty_limit", "pa_level", "swr_limit", "temp_limit", "lost_contact_s", "station_call", "ident_min")
 STATES = ("off", "starting", "ready", "fault", "updating")
 IMAGE_RE = re.compile(r"^[a-z0-9_-]{1,40}\.bin$")            # a unit names the one file it takes as its firmware
 IMAGE_MAX = 1 << 20
@@ -30,7 +30,7 @@ VERSION_MARK = re.compile(rb"HBUNIT-VERSION=([0-9A-Za-z.+-]{1,24})\x00")
 _images: dict = {}                                            # (path, mtime, size) -> what firmware() found
 CHUNK = 1024
 OTA_STATES = ("fetching", "checked", "restarting", "done", "failed")
-KINDS = ("beacon", "call", "broadcast")
+KINDS = ("beacon", "call", "broadcast", "ident")
 
 
 def mac(key: bytes, direction: str, nonce: str, n: int, body: str) -> str:
@@ -102,6 +102,7 @@ def status(msg: dict) -> dict:
     return {"state": msg.get("state") if msg.get("state") in STATES else "fault", "fault": text(msg.get("fault")),
             "clock_synced": msg.get("clock_synced") if isinstance(msg.get("clock_synced"), bool) else None,
             "next": (number(msg.get("next"), 0, 1e14) or 0) / 1000, "last_beacon": (number(msg.get("last_beacon"), 0, 1e14) or 0) / 1000,
+            "last_ident": (number(msg.get("last_ident"), 0, 1e14) or 0) / 1000,
             "late_ms": number(msg.get("late_ms"), -60000, 60000),
             "fwd_w": number(msg.get("fwd_w"), 0, 1000), "rev_w": number(msg.get("rev_w"), 0, 1000), "swr": number(msg.get("swr"), 1, 99),
             "temp_c": number(msg.get("temp_c"), -40, 150), "pa_level": number(msg.get("pa_level"), 0, 4095),

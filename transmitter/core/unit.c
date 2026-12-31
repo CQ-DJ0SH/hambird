@@ -35,13 +35,13 @@ static struct {
     char heard[HB_LIST_MAX][HB_CALL_CHARS + 1];
     int heard_n;
     struct { uint32_t minute; int ms; } hour[60];      /* airtime by minute */
-    int counts[3];
+    int counts[4];
     const char *fault;
     bool radio_ok, radio_dirty, linked, reduced, hot, status_due;
     bool have_late, have_power, have_swr;
     int late_ms;
     float fwd, rev, swr;
-    int64_t last_contact, started, next, last_beacon, pause_until, flash_until, watch_at;
+    int64_t last_contact, started, next, last_beacon, last_ident, pause_until, flash_until, watch_at;
     bool blink;
     /* the link */
     int link, rx_n;
@@ -58,13 +58,13 @@ static struct {
     uint8_t ota_sha[32];
 } u;
 
-static const char *KIND[] = {"beacon", "call", "broadcast"};
+static const char *KIND[] = {"beacon", "call", "broadcast", "ident"};
 
 /* ---- settings */
 void hb_defaults(hb_settings *s) {
     *s = (hb_settings){.enabled = false, .beacon = true, .frequency = 434900000, .sf = 9, .bw = 125000, .cr = 5, .preamble = 8,
                        .net_id = 0x2B, .sender = 1, .slot = 0, .call_repeats = 3, .broadcast_min = 10, .drive_dbm = 17, .pa_level = 0,
-                       .temp_limit = 70, .lost_contact_s = 300, .duty_limit = 10, .swr_limit = 2.5};
+                       .temp_limit = 70, .lost_contact_s = 300, .duty_limit = 10, .swr_limit = 2.5, .ident_min = 10};
 }
 
 static bool take(hb_span o, const char *key, double low, double high, bool whole, double *v) {
@@ -87,8 +87,14 @@ bool hb_settings_read(hb_settings *s, hb_span o) {
 #define INT(field, low, high) { double d = n.field; if (!take(o, #field, low, high, true, &d)) return false; n.field = (int)d; }
     if (!take(o, "frequency", 150000000, 960000000, true, &f) || !take(o, "bw", 0, 500000, true, &bw)) return false;
     INT(sf, 5, 12) INT(cr, 5, 8) INT(preamble, 6, 64) INT(net_id, 0, 255) INT(sender, 0, 15) INT(slot, 0, 15) INT(call_repeats, 1, 10)
-    INT(broadcast_min, 0, 1440) INT(drive_dbm, -9, 22) INT(pa_level, 0, 4095) INT(temp_limit, 30, 100) INT(lost_contact_s, 60, 3600)
+    INT(broadcast_min, 0, 1440) INT(drive_dbm, -9, 22) INT(pa_level, 0, 4095) INT(temp_limit, 30, 100) INT(lost_contact_s, 60, 3600) INT(ident_min, 1, 10)
 #undef INT
+    if (hb_js_get(o, "station_call", &x)) {                /* empty, or a call sign */
+        char call[HB_CALL_CHARS + 1];
+        int len = hb_js_str(x, call, sizeof call);
+        if (len < 0 || (len && !hb_is_call(call))) return false;
+        for (int i = 0; i <= len; i++) n.station_call[i] = call[i] >= 'a' && call[i] <= 'z' ? (char)(call[i] - 32) : call[i];
+    }
     if (!take(o, "duty_limit", 0.1, 100, false, &n.duty_limit) || !take(o, "swr_limit", 1.2, 10, false, &n.swr_limit)) return false;
     n.frequency = (long)f;
     n.bw = (int)bw;
@@ -101,22 +107,28 @@ bool hb_settings_read(hb_settings *s, hb_span o) {
 static int settings_json(const hb_settings *s, char *out, int max) {
     return snprintf(out, (size_t)max, "{\"enabled\":%s,\"beacon\":%s,\"frequency\":%ld,\"sf\":%d,\"bw\":%d,\"cr\":%d,\"preamble\":%d,\"net_id\":%d,"
                     "\"sender\":%d,\"slot\":%d,\"call_repeats\":%d,\"broadcast_min\":%d,\"duty_limit\":%.2f,\"drive_dbm\":%d,\"pa_level\":%d,"
-                    "\"swr_limit\":%.2f,\"temp_limit\":%d,\"lost_contact_s\":%d}", s->enabled ? "true" : "false", s->beacon ? "true" : "false",
+                    "\"swr_limit\":%.2f,\"temp_limit\":%d,\"lost_contact_s\":%d,\"station_call\":\"%s\",\"ident_min\":%d}", s->enabled ? "true" : "false", s->beacon ? "true" : "false",
                     s->frequency, s->sf, s->bw, s->cr, s->preamble, s->net_id, s->sender, s->slot, s->call_repeats, s->broadcast_min,
-                    s->duty_limit, s->drive_dbm, s->pa_level, s->swr_limit, s->temp_limit, s->lost_contact_s);
+                    s->duty_limit, s->drive_dbm, s->pa_level, s->swr_limit, s->temp_limit, s->lost_contact_s, s->station_call, s->ident_min);
 }
 
 /* ---- the frames of one minute */
 static int air(const hb_settings *s, int n) { return hb_airtime_ms(n, s->sf, s->bw, s->cr, s->preamble); }
 
-/* In the order sent: the beacon, the calls that wait, the broadcast when it is due. The queue is counted down
- * here; budget_ms is the airtime the limit still allows. Everything has to fit into the slot; what does not
- * waits for the next minute. Without the beacon nothing is sent. */
+/* In the order sent: the beacon, the calls that wait, the broadcast when it is due, and last the station's own
+ * call sign when `ident` says it is due. Its room is set aside first, so calls cannot crowd it out; it goes last,
+ * so a receiver waiting for its call is not kept awake by it. The queue is counted down here; budget_ms is the
+ * airtime the limit still allows. Everything has to fit into the slot; what does not waits for the next minute.
+ * Without the beacon nothing is sent, and nothing without the station's call sign. */
 int hb_plan(const hb_settings *s, uint32_t minute, hb_call *queue, int *queue_n, const char heard[][HB_CALL_CHARS + 1], int heard_n,
-            long budget_ms, hb_frame *out) {
+            long budget_ms, bool ident, hb_frame *out) {
     long room = (HB_SLOT_MS - 250 < budget_ms ? HB_SLOT_MS - 250 : budget_ms) - air(s, 7);
     int n = 1, announce = 0, kept = 0;
-    if (!s->beacon || room < 0) return 0;
+    hb_frame id = {.kind = 'i'};
+    if (!s->beacon || !s->station_call[0] || room < 0) return 0;
+    id.n = ident ? hb_build_ident(id.data, s->sender, s->slot, s->station_call) : 0;
+    if (id.n && air(s, id.n) + GAP_MS + SETTLE_MS <= room) room -= air(s, id.n) + GAP_MS + SETTLE_MS;
+    else id.n = 0;
     for (int i = 0; i < *queue_n; i++) {
         hb_frame *f = &out[n];
         f->n = hb_build_call(f->data, s->sender, s->slot, queue[i].target, queue[i].source);
@@ -140,6 +152,7 @@ int hb_plan(const hb_settings *s, uint32_t minute, hb_call *queue, int *queue_n,
             announce |= ANNOUNCE_BROADCAST;
         }
     }
+    if (id.n) out[n++] = id;
     out[0].kind = 'b';
     out[0].n = hb_build_beacon(out[0].data, s->sender, s->slot, minute, announce);
     return n;
@@ -182,11 +195,12 @@ int hb_unit_said(char *out, int max) {
     return n;
 }
 
-const char *hb_unit_fault(void) { return u.fault; }
+/* Switched on without a call sign is a fault of its own: it ends as soon as one is set. */
+const char *hb_unit_fault(void) { return *u.fault ? u.fault : u.s.enabled && !u.s.station_call[0] ? "callsign" : ""; }
 
 const char *hb_unit_state(void) {
     if (u.ota) return "updating";
-    if (*u.fault) return "fault";
+    if (*hb_unit_fault()) return "fault";
     if (!u.s.enabled || u.stopped) return "off";
     return u.radio_ok && hal_now_ms() >= 0 ? "ready" : "starting";
 }
@@ -223,11 +237,12 @@ int hb_unit_status(char *out, int max) {
     opt(swr, sizeof swr, u.have_swr, "%.2f", u.swr);
     opt(temp, sizeof temp, have_t, "%.1f", t);
     opt(wifi, sizeof wifi, dbm != 0, "%.0f", dbm);
-    int n = snprintf(out, (size_t)max, "{\"t\":\"status\",\"state\":\"%s\",\"fault\":\"%s\",\"clock_synced\":%s,\"next\":%lld,\"last_beacon\":%lld,"
+    int n = snprintf(out, (size_t)max, "{\"t\":\"status\",\"state\":\"%s\",\"fault\":\"%s\",\"clock_synced\":%s,\"next\":%lld,\"last_beacon\":%lld,\"last_ident\":%lld,"
                      "\"late_ms\":%s,\"fwd_w\":%s,\"rev_w\":%s,\"swr\":%s,\"temp_c\":%s,\"pa_level\":%d,\"counts\":{\"beacon\":%d,\"call\":%d,"
-                     "\"broadcast\":%d},\"airtime_hour\":%d,\"wifi_dbm\":%s,\"uptime\":%lld,\"queue\":[",
-                     hb_unit_state(), u.fault, now >= 0 ? "true" : "false", (long long)u.next, (long long)u.last_beacon, late, fwd, rev, swr,
-                     temp, level(), u.counts[0], u.counts[1], u.counts[2], now >= 0 ? airtime_hour(now) : 0, wifi,
+                     "\"broadcast\":%d,\"ident\":%d},\"airtime_hour\":%d,\"wifi_dbm\":%s,\"uptime\":%lld,\"queue\":[",
+                     hb_unit_state(), hb_unit_fault(), now >= 0 ? "true" : "false", (long long)u.next, (long long)u.last_beacon,
+                     (long long)u.last_ident, late, fwd, rev, swr,
+                     temp, level(), u.counts[0], u.counts[1], u.counts[2], u.counts[3], now >= 0 ? airtime_hour(now) : 0, wifi,
                      (long long)((hal_mono_ms() - u.started) / 1000));
     for (int i = 0; i < u.queue_n && n < max - 80; i++)
         n += snprintf(out + n, (size_t)(max - n), "%s{\"target\":\"%s\",\"source\":\"%s\",\"left\":%d}", i ? "," : "", u.queue[i].target,
@@ -300,6 +315,7 @@ void hb_unit_handle(const char *body, int n) {
         u.radio_dirty |= old.frequency != u.s.frequency || old.sf != u.s.sf || old.bw != u.s.bw || old.cr != u.s.cr ||
                          old.preamble != u.s.preamble || old.net_id != u.s.net_id || old.drive_dbm != u.s.drive_dbm;
         u.stopped = u.reduced = false;
+        if (strcmp(old.station_call, u.s.station_call)) u.last_ident = 0;      /* a new call sign goes out with the next beacon */
         if (!strcmp(u.fault, "swr") || !strcmp(u.fault, "contact")) u.fault = "";
         settings_json(&u.s, text, sizeof text);
         hal_settings_save(text);
@@ -381,7 +397,7 @@ static bool send_frame(const hb_frame *f, int64_t *start, float *fwd, float *rev
 }
 
 static void slot_step(void) {
-    static hb_frame frames[QUEUE_MAX + 2];
+    static hb_frame frames[QUEUE_MAX + 3];
     const hb_settings *s = &u.s;
     int64_t mono = hal_mono_ms();
     if (mono < u.pause_until) return;
@@ -402,7 +418,9 @@ static void slot_step(void) {
     if (u.next != due) u.next = due, u.status_due = true;
     if (due - LEAD_MS > now) return;
     long budget = (long)(s->duty_limit * 36000) - airtime_hour(now);
-    int n = hb_plan(s, minute, u.queue, &u.queue_n, u.heard, u.heard_n, budget, frames);
+    /* the call sign: with the first beacon, then when the time set has passed (half a minute of slack) */
+    bool ident = !u.last_ident || due - u.last_ident >= (int64_t)s->ident_min * 60000 - 30000;
+    int n = hb_plan(s, minute, u.queue, &u.queue_n, u.heard, u.heard_n, budget, ident, frames);
     while ((now = hal_now_ms()) < due - SETTLE_MS)         /* the first frame starts on the slot, its gate voltage before */
         if (due - SETTLE_MS - now > 20) hal_sleep_ms(5);
     for (int i = 0; i < n; i++) {
@@ -410,7 +428,7 @@ static void slot_step(void) {
         float fwd = 0, rev = 0, swr = 0;
         bool measured, have_swr;
         char body[400], hex[2 * HB_FRAME_MAX + 1], f[16], w[16];
-        int k = frames[i].kind == 'b' ? 0 : frames[i].kind == 'c' ? 1 : 2;
+        int k = frames[i].kind == 'b' ? 0 : frames[i].kind == 'c' ? 1 : frames[i].kind == 'r' ? 2 : 3;
         hal_feed();
         if (!send_frame(&frames[i], &start, &fwd, &rev, &measured)) {
             u.radio_ok = false;
@@ -421,6 +439,7 @@ static void slot_step(void) {
         u.fwd = fwd, u.rev = rev, u.swr = swr, u.have_power = measured, u.have_swr = have_swr;
         airtime_add(start, air(s, frames[i].n));
         u.counts[k]++;
+        if (k == 3) u.last_ident = start;
         if (i == 0) {
             u.last_beacon = start;
             u.late_ms = (int)(start - due);

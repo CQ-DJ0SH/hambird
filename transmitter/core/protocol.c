@@ -2,7 +2,7 @@
 #include <string.h>
 #include "hb.h"
 
-enum { BEACON = 1, CALL = 2, BROADCAST = 3 };
+enum { BEACON = 1, CALL = 2, BROADCAST = 3, IDENT = 6 };      /* 4 and 5 carry a receiver's firmware */
 
 static int digit(char c) {
     if (c >= 'a' && c <= 'z') c = (char)(c - 32);
@@ -54,6 +54,11 @@ int hb_build_broadcast(uint8_t *out, int sender, int slot, const char calls[][HB
         if (pack_call(calls[i], out + 3 + 6 * count)) count++;
     out[2] = (uint8_t)count;
     return 3 + 6 * count;
+}
+
+int hb_build_ident(uint8_t *out, int sender, int slot, const char *call) {
+    head(out, IDENT, sender, slot);
+    return pack_call(call, out + 2) ? 8 : 0;
 }
 
 /* Milliseconds on air of a frame (explicit header, CRC on); above 16 ms per symbol the chip sends with low data

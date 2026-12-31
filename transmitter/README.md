@@ -4,7 +4,8 @@ The firmware of the transmitter unit drawn in
 [hardware/kicad/hambird-transmitter-pico](../hardware/kicad/hambird-transmitter-pico): one program in C for the
 Raspberry Pi Pico 2 W. The HamBird server calls the unit over Wi-Fi
 ([docs/transmitter-api.md](../docs/transmitter-api.md)) and tells it what to send; the unit keeps the minute
-and its time slot itself, builds beacon, calls and broadcast, keys the power amplifier for each frame, and
+and its time slot itself, builds beacon, calls and broadcast, names its station's call sign at least every ten
+minutes, keys the power amplifier for each frame, and
 watches SWR, heat sink temperature, airtime and the contact to the server. Four LEDs show error, clock, frame
 and beacon.
 

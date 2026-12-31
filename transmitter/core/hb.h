@@ -43,6 +43,7 @@ bool hb_is_call(const char *text);
 int hb_build_beacon(uint8_t *out, int sender, int slot, uint32_t minute, int announce);
 int hb_build_call(uint8_t *out, int sender, int slot, const char *target, const char *source);       /* 0: not call signs */
 int hb_build_broadcast(uint8_t *out, int sender, int slot, const char calls[][HB_CALL_CHARS + 1], int n);
+int hb_build_ident(uint8_t *out, int sender, int slot, const char *call);                              /* the station's own call sign; 0: not one */
 int hb_airtime_ms(int bytes, int sf, int bw, int cr, int preamble);
 
 /* ---- link.c: the sealed envelope and the WebSocket framing */
@@ -71,15 +72,17 @@ typedef struct {
     long frequency;
     int sf, bw, cr, preamble, net_id, sender, slot, call_repeats, broadcast_min, drive_dbm, pa_level, temp_limit, lost_contact_s;
     double duty_limit, swr_limit;
+    char station_call[HB_CALL_CHARS + 1];      /* whose transmitter this is; without it nothing is sent */
+    int ident_min;                             /* the call sign goes out at least this often, 1 to 10 minutes */
 } hb_settings;
 typedef struct { int port; uint8_t key[32]; const char *id; } hb_conf;      /* port: where the unit waits for the server */
 typedef struct { char target[HB_CALL_CHARS + 1], source[HB_CALL_CHARS + 1]; int left; } hb_call;
-typedef struct { char kind; uint8_t data[HB_FRAME_MAX]; int n; } hb_frame;      /* kind: 'b', 'c' or 'r' (broadcast) */
+typedef struct { char kind; uint8_t data[HB_FRAME_MAX]; int n; } hb_frame;      /* kind: 'b', 'c', 'r' (broadcast) or 'i' (ident) */
 
 void hb_defaults(hb_settings *s);
 bool hb_settings_read(hb_settings *s, hb_span config);                    /* false: a value out of range, s untouched */
 int hb_plan(const hb_settings *s, uint32_t minute, hb_call *queue, int *queue_n, const char heard[][HB_CALL_CHARS + 1], int heard_n,
-            long budget_ms, hb_frame *out);                               /* frames of one minute, at most 2 + queue */
+            long budget_ms, bool ident, hb_frame *out);                   /* frames of one minute, at most 3 + queue */
 bool hb_swr(float fwd_w, float rev_w, float *swr);                        /* false: too little power to tell */
 void hb_unit_init(const hb_conf *conf);
 void hb_unit_step(void);                                                  /* call for ever */

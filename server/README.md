@@ -126,6 +126,9 @@ HamBird's own, not LoRaWAN or a mesh protocol, and the code keeps the chip's wor
 - **Calls** right behind the beacon, repeated in the following minutes (three by default), because a receiver
   cannot acknowledge.
 - **Broadcast** with the stations heard last, every ten minutes by default.
+- **Call sign** of the station whose transmitter this is, in a frame of its own (type 6) with the first beacon
+  and then at least every ten minutes; it is set under Settings, tab "CSS transmitter", and shown in the
+  dashboard's title bar. Without it nothing is transmitted.
 - **Listening** between the frames can be switched on: frames of other transmitters are then shown with level
   and signal-to-noise ratio, and the noise level of the channel is measured. It is off by default, because
   transmitting does not need it, and the dashboard then leaves out everything about reception.

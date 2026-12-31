@@ -36,6 +36,7 @@ header { background: linear-gradient(120deg, var(--head-1), var(--head-2)); colo
 :root[data-theme="dark"] .brand .logo .for-light { display: none; }
 header h1 { font-size: 1.2rem; letter-spacing: .01em; font-weight: 700; }
 header h1 span { color: var(--head-sub); font-weight: 400; }
+#station-call { font-weight: 700; font-size: 1.05rem; letter-spacing: .06em; color: var(--head-ink); padding: .18rem .6rem; border-radius: 7px; background: var(--head-chip); box-shadow: inset 0 -2px 0 var(--accent); white-space: nowrap; }
 .pill { display: inline-flex; align-items: center; gap: .45rem; padding: .26rem .75rem; border-radius: 999px; background: var(--head-chip); border: 1px solid var(--head-rule); font-size: .86rem; white-space: nowrap; }
 .pill i { width: .55rem; height: .55rem; border-radius: 50%; background: #9aa7b8; }
 .pill.ok i { background: var(--ok); box-shadow: 0 0 0 0 rgba(95,224,155,.6); animation: pulse 2.4s infinite; }
@@ -140,7 +141,7 @@ section > p { color: var(--muted); font-size: .85rem; margin-bottom: .8rem; }
 #lora svg text { font: 500 10px var(--sans); fill: var(--muted); font-variant-numeric: tabular-nums; }
 #lora svg .slot { fill: none; stroke: var(--rule); } #lora svg .own { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: var(--accent); }
 #lora svg .now { stroke: var(--ink); stroke-width: 1.2; } #lora svg .grid { stroke: var(--rule); stroke-dasharray: 2 3; }
-#lora svg .beacon { fill: var(--tl-count); } #lora svg .call { fill: var(--accent); } #lora svg .broadcast { fill: var(--violet); }
+#lora svg .beacon { fill: var(--tl-count); } #lora svg .call { fill: var(--accent); } #lora svg .broadcast { fill: var(--violet); } #lora svg .ident { fill: var(--ok); }
 #lora svg .noise { fill: none; stroke: var(--carrier); stroke-width: 1.6; stroke-linejoin: round; } #lora svg .noise-area { fill: color-mix(in srgb, var(--carrier) 18%, transparent); }
 #lora svg .rx { fill: var(--carrier); } #lora svg .track { fill: var(--chip); } #lora svg .used { fill: var(--ok); } #lora svg .used.near { fill: var(--warn); } #lora svg .used.full { fill: var(--bad); }
 #lora .tl-legend { margin: 0 0 .8rem; }
@@ -317,6 +318,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
   <div class="brand">
     <span class="logo"><img class="for-light" src="/static/logo-light.png?v=1" alt="" width="30" height="27"><img class="for-dark" src="/static/logo.png?v=5" alt="" width="30" height="27"></span>
     <h1>HamBird-Server <span>· Dashboard</span></h1>
+    <span id="station-call" title="Call sign of the transmitter's station" hidden></span>
   </div>
   <span class="pill" id="p-link"><i></i><span>Connecting …</span></span>
   <span class="pill" id="p-src"><i></i><span>TM-V71 …</span></span>
@@ -399,7 +401,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
         <figure><figcaption>Airtime per minute <span id="lg-air"></span></figcaption><svg id="lg-airtime" viewBox="0 0 400 100" role="img" aria-label="Airtime per minute by kind of frame"></svg></figure>
         <figure class="rxonly"><figcaption>Noise level <span id="lg-noise-now"></span></figcaption><svg id="lg-noise" viewBox="0 0 400 100" role="img" aria-label="Noise level on the frequency"></svg></figure>
       </div>
-      <div class="tl-legend"><span><i style="background:var(--tl-count)"></i>Beacon</span><span><i style="background:var(--accent)"></i>Call</span><span><i style="background:var(--violet)"></i>Broadcast</span><span class="rxonly"><i style="background:var(--carrier)"></i>Noise level</span><span><i style="background:var(--ok)"></i>Airtime against the limit</span></div>
+      <div class="tl-legend"><span><i style="background:var(--tl-count)"></i>Beacon</span><span><i style="background:var(--accent)"></i>Call</span><span><i style="background:var(--violet)"></i>Broadcast</span><span><i style="background:var(--ok)"></i>Call sign</span><span class="rxonly"><i style="background:var(--carrier)"></i>Noise level</span><span><i style="background:var(--slate)"></i>Airtime against the limit</span></div>
       <div class="scroll" id="lora-log"><table><thead><tr><th>Time</th><th></th><th>Frame</th><th>Content</th><th class="num">Bytes</th><th class="num">Duration</th><th class="num rxonly">Level</th></tr></thead><tbody></tbody></table>
       <div class="empty">No frame sent or received yet.</div></div>
       <form id="lora-test"><input id="lora-target" maxlength="9" placeholder="Call sign" aria-label="Call sign for the test call through the CSS transmitter" autocomplete="off"><button>Send test call over the air</button><span id="lora-note" role="status"></span></form>
@@ -475,6 +477,8 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 1.6rem; color: va
       <label for="lo-preamble">Preamble (symbols)</label><input id="lo-preamble" type="number" min="6" max="64" step="1">
       <label for="lo-net">Network ID (sync, hex)</label><input id="lo-net" maxlength="2" autocomplete="off" spellcheck="false">
       <h3>Protocol</h3>
+      <label for="lo-station_call">Call sign of the station (without it nothing is transmitted)</label><input id="lo-station_call" maxlength="9" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="e.g. DL1ABC">
+      <label for="lo-ident_min">Send the call sign every … minutes (1 to 10)</label><input id="lo-ident_min" type="number" min="1" max="10" step="1">
       <label for="lo-sender">Transmitter ID (0 to 15)</label><input id="lo-sender" type="number" min="0" max="15" step="1">
       <label for="lo-slot">Time slot (0 to 15)</label><input id="lo-slot" type="number" min="0" max="15" step="1">
       <label for="lo-repeats">Send a call in this many minutes</label><input id="lo-repeats" type="number" min="1" max="10" step="1">
@@ -689,6 +693,13 @@ const DE = {
   "Listen between the frames": "Zwischen den Frames mithören", "(shows other stations' frames and the noise level; not needed for transmitting)": "(zeigt fremde Frames und den Rauschpegel; zum Senden nicht nötig)", "Frequency (MHz)": "Frequenz (MHz)",
   "Power at the chip (dBm)": "Leistung am Chip (dBm)", "Spreading factor": "Spreizfaktor", "Bandwidth": "Bandbreite", "7.8 kHz": "7,8 kHz", "10.4 kHz": "10,4 kHz", "15.6 kHz": "15,6 kHz", "20.8 kHz": "20,8 kHz",
   "31.25 kHz": "31,25 kHz", "41.7 kHz": "41,7 kHz", "62.5 kHz": "62,5 kHz", "Coding rate": "Coderate", "Preamble (symbols)": "Präambel (Symbole)", "Network ID (sync, hex)": "Netz-ID (Sync, hex)",
+  "Call sign of the station (without it nothing is transmitted)": "Rufzeichen der Station (ohne wird nicht gesendet)", "Send the call sign every … minutes (1 to 10)": "Rufzeichen senden alle … Minuten (1 bis 10)",
+  "e.g. DL1ABC": "z. B. DL1ABC", "Call sign": "Rufzeichen", "Call sign of the transmitter's station": "Rufzeichen der Station des Senders", "Last call sign": "Rufzeichen zuletzt", "no call sign set": "kein Rufzeichen eingestellt",
+  "every {0} min": "alle {0} min", "Call signs sent": "Rufzeichen gesendet", "Beacon {0} · call {1} · broadcast up to {2} · call sign {3}": "Beacon {0} · Ruf {1} · Broadcast bis {2} · Rufzeichen {3}",
+  "No call sign of the station yet: nothing is transmitted. Enter it under Settings, tab “CSS transmitter”.": "Noch kein Rufzeichen der Station: Es wird nicht gesendet. Unter Einstellungen, Reiter „CSS-Sender“ eintragen.",
+  "The call sign has not been sent for more than ten minutes, although beacons go out.": "Das Rufzeichen wurde seit mehr als zehn Minuten nicht gesendet, obwohl Beacons hinausgehen.",
+  "Call sign of the station: letters and digits, at most 9 characters.": "Rufzeichen der Station: Buchstaben und Ziffern, höchstens 9 Zeichen.", "Call sign: every 1 to 10 minutes.": "Rufzeichen: alle 1 bis 10 Minuten.",
+  "no call sign of the station set": "kein Rufzeichen der Station eingestellt",
   "Protocol": "Protokoll", "Transmitter ID (0 to 15)": "Sender-ID (0 bis 15)", "Time slot (0 to 15)": "Zeitschlitz (0 bis 15)", "Send a call in this many minutes": "Ruf senden in so vielen Minuten",
   "Broadcast every … minutes (0: never)": "Broadcast alle … Minuten (0: nie)", "Airtime at most (% per hour)": "Sendezeit höchstens (% je Stunde)", "Connections of the radio module": "Anschlüsse des Funkmoduls",
   "BCM numbers of the GPIO lines; −1: not present. Preset for the Waveshare SX1262 LoRa HAT.":
@@ -1224,7 +1235,7 @@ $("#conn-form").onsubmit = async e => {
 // ---- LoRa: what the transmitter does, and its settings
 const mhzText = hz => num((hz / 1e6).toFixed(3)) + " MHz";
 const msText = s => Math.round(s * 1000) + " ms";
-const KIND = {beacon: "Beacon", call: "Call", broadcast: "Broadcast", ota_start: "Firmware start", ota_data: "Firmware data", unknown: "unknown"};
+const KIND = {beacon: "Beacon", call: "Call", broadcast: "Broadcast", ident: "Call sign", ota_start: "Firmware start", ota_data: "Firmware data", unknown: "unknown"};
 const CHIP_MODE = {standby: "ready", "standby (xosc)": "ready", synthesiser: "synthesiser", receiving: "listening", transmitting: "transmitting"};
 let loraKey = "", loraFrames = "";
 const svgEl = (tag, attrs, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
@@ -1232,6 +1243,7 @@ const svgEl = (tag, attrs, text) => { const e = document.createElementNS("http:/
 // What a frame says, from the fields the server gives, in the language shown
 function frameText(f) {
   if (f.kind === "beacon" && f.minute !== undefined) return tf("Minute {0}", f.minute) + (f.announce.length ? tf(", then: {0}", f.announce.map(k => t(KIND[k] || k)).join(", ")) : "");
+  if (f.kind === "ident" && f.call) return zeroCall(f.call);
   if (f.kind === "call" && f.target) return f.target + " " + t("from") + " " + f.source;
   return f.text || "";
 }
@@ -1248,9 +1260,9 @@ function loraMinute(l, now) {
 }
 // Airtime of each minute, stacked by kind of frame; under it the hour's airtime against the limit that is set
 function loraAirtime(l) {
-  const g = $("#lg-airtime"), W = 400, top = 8, base = 64, m = l.minutes, parts = [], max = Math.max(200, ...m.map(r => r[1] + r[2] + r[3])), w = (W - 12) / m.length;
+  const g = $("#lg-airtime"), W = 400, top = 8, base = 64, m = l.minutes, parts = [], max = Math.max(200, ...m.map(r => r[1] + r[2] + r[3] + r[4])), w = (W - 12) / m.length;
   parts.push(svgEl("line", {x1: 6, x2: W - 6, y1: top, y2: top, class: "grid"}), svgEl("text", {x: 8, y: top + 10}, Math.round(max) + " ms"));
-  m.forEach((r, i) => { let y = base; for (const [k, cls] of [[1, "beacon"], [2, "call"], [3, "broadcast"]]) if (r[k]) { const h = r[k] / max * (base - top); y -= h;
+  m.forEach((r, i) => { let y = base; for (const [k, cls] of [[1, "beacon"], [2, "call"], [3, "broadcast"], [4, "ident"]]) if (r[k]) { const h = r[k] / max * (base - top); y -= h;
     const b = svgEl("rect", {x: 6 + i * w + 1, y, width: Math.max(1, w - 2), height: h, class: cls}); b.append(svgEl("title", {}, clock(r[0]).slice(0, 5) + " · " + t(KIND[cls]) + " " + r[k] + " ms")); parts.push(b); } });
   const share = Math.min(1, l.duty / l.settings.duty_limit);
   parts.push(svgEl("rect", {x: 6, y: 72, width: W - 12, height: 7, rx: 3.5, class: "track"}), svgEl("rect", {x: 6, y: 72, width: Math.max(share ? 3 : 0, share * (W - 12)), height: 7, rx: 3.5, class: "used" + (share >= 1 ? " full" : share > .8 ? " near" : "")}),
@@ -1273,7 +1285,9 @@ function loraNoise(l, now) {
   g.replaceChildren(...parts);
 }
 setInterval(() => { if (state && state.lora.settings.enabled) loraMinute(state.lora, Date.now() / 1000 + skew); }, 1000);
+const zeroCall = call => call.replace(/0/g, "Ø");          // a call sign as radio amateurs write it
 function loraPanel(l, now) {
+  $("#station-call").hidden = !l.settings.station_call; $("#station-call").textContent = zeroCall(l.settings.station_call);
   const c = l.settings, on = c.enabled, ready = l.state === "ready", remote = c.module === "remote", u = l.unit, waiting = l.state === "waiting";
   $("#p-lora").hidden = !on;
   pill("#p-lora", !ready ? (l.state === "error" ? "bad" : "warn") : c.transmit && c.beacon ? "ok" : "warn",
@@ -1290,7 +1304,9 @@ function loraPanel(l, now) {
   if (on && remote && u && u.reported && c.pa_level === 0) notes.push(t("The power amplifier level is 0: the unit sends with its radio chip only."));
   if (on && c.frequency !== l.protocol_frequency) notes.push(tf("Test operation on {0}: the HamBird frequency is {1}, receivers there do not hear this transmitter.", mhzText(c.frequency), mhzText(l.protocol_frequency)));
   if (on && l.clock_synced === false) notes.push(t("The system clock follows no time server: the beacon then carries an inaccurate time."));
-  if (on && l.skipped) notes.push(tf("The airtime limit of {0}% per hour is reached; nothing is transmitted.", num(c.duty_limit)));
+  if (on && !c.station_call) notes.push(t("No call sign of the station yet: nothing is transmitted. Enter it under Settings, tab “CSS transmitter”."));
+  else if (on && l.skipped) notes.push(tf("The airtime limit of {0}% per hour is reached; nothing is transmitted.", num(c.duty_limit)));
+  if (on && ready && c.transmit && c.beacon && c.station_call && l.last_beacon && now - l.last_beacon < 90 && now - (l.last_ident || l.since) > 630) notes.push(t("The call sign has not been sent for more than ten minutes, although beacons go out."));
   warn.hidden = !notes.length; warn.replaceChildren(...notes.map(n => el("div", "", n)));
   // the form follows the server unless somebody is typing in it
   const formKey = JSON.stringify(c);
@@ -1316,14 +1332,16 @@ function loraPanel(l, now) {
   facts($("#lora-clock"), [
     [t("Next beacon"), !ready || !c.transmit || !c.beacon ? "–" : "in " + Math.max(0, Math.round(left)) + " s · " + clock(l.next)],
     [t("Last beacon"), l.last_beacon ? clock(l.last_beacon) + " · " + tf("{0} ago", ago(now - l.last_beacon)) : "–"],
+    [t("Last call sign"), !c.station_call ? t("no call sign set") : l.last_ident ? zeroCall(c.station_call) + " · " + clock(l.last_ident) + " · " + tf("{0} ago", ago(now - l.last_ident)) + " · " + tf("every {0} min", c.ident_min) : zeroCall(c.station_call) + " · " + tf("every {0} min", c.ident_min),
+      !c.station_call || (ready && c.transmit && l.last_ident && now - l.last_ident > 630) ? "bad" : ""],
     [t("Start offset"), l.late_ms === null ? "–" : num(l.late_ms) + " ms"],
     [t("System clock"), t(l.clock_synced === null ? "unknown" : l.clock_synced ? "follows a time server" : "not synchronised"), l.clock_synced === false ? "bad" : ""],
     [t("Airtime last hour"), tf("{0} s · {1}% (limit {2}%)", num(l.airtime_hour), num(l.duty), num(c.duty_limit))],
-    [t("Duration per frame"), tf("Beacon {0} · call {1} · broadcast up to {2}", msText(a.beacon), msText(a.call), msText(a.broadcast))],
+    [t("Duration per frame"), tf("Beacon {0} · call {1} · broadcast up to {2} · call sign {3}", msText(a.beacon), msText(a.call), msText(a.broadcast), msText(a.ident))],
     [t("Calls in the queue"), l.queue.length ? l.queue.map(q => tf("{0} from {1} ({2}× left)", q.target, q.source, q.left)).join(", ") : t("none")],
     ["Broadcast", c.broadcast_min ? tf("every {0} min if somebody was heard", c.broadcast_min) : t("off")]]);
   facts($("#lora-counts"), [
-    [t("Beacons sent"), String(l.counts.beacon)], [t("Calls sent"), String(l.counts.call)], [t("Broadcasts sent"), String(l.counts.broadcast)],
+    [t("Beacons sent"), String(l.counts.beacon)], [t("Calls sent"), String(l.counts.call)], [t("Broadcasts sent"), String(l.counts.broadcast)], [t("Call signs sent"), String(l.counts.ident)],
     ...(remote ? [[t("Forward power"), w(u && u.fwd_w)], [t("Reflected power"), w(u && u.rev_w)],
       ["SWR", u && u.swr ? num(u.swr.toFixed(2)) + tf(" (limit {0})", num(c.swr_limit)) : "–", u && u.swr > c.swr_limit ? "bad" : ""],
       [t("Heat sink"), u && u.temp_c !== null && u.temp_c !== undefined ? num(u.temp_c.toFixed(0)) + " °C" + tf(" (limit {0})", c.temp_limit) : "–", u && u.temp_c > c.temp_limit ? "bad" : ""],
@@ -1343,8 +1361,8 @@ function loraPanel(l, now) {
                   el("td", "num rxonly", tx ? "" : num(f.rssi) + " dBm · " + num(f.snr) + " dB")]); }); }
 
 }
-const LO_CHECKS = ["enabled", "transmit", "beacon", "listen", "dio2_rf"], LO_NUMBERS = ["power", "sf", "bw", "cr", "preamble", "sender", "slot", "spi_bus", "spi_device", "cs", "reset", "busy", "txen", "rxen", "tcxo", "pa_level", "swr_limit", "temp_limit", "lost_contact_s"];
-const UNIT_FAULT = {swr: "SWR above the limit", temperature: "heat sink too hot", radio: "radio chip does not respond", clock: "clock not set", contact: "contact to the server was lost"};
+const LO_CHECKS = ["enabled", "transmit", "beacon", "listen", "dio2_rf"], LO_NUMBERS = ["power", "sf", "bw", "cr", "preamble", "sender", "slot", "spi_bus", "spi_device", "cs", "reset", "busy", "txen", "rxen", "tcxo", "pa_level", "swr_limit", "temp_limit", "lost_contact_s", "ident_min"];
+const UNIT_FAULT = {swr: "SWR above the limit", temperature: "heat sink too hot", radio: "radio chip does not respond", clock: "clock not set", contact: "contact to the server was lost", callsign: "no call sign of the station set"};
 const UNIT_LINK = {"not reachable": "not reachable", "no answer": "no answer", "wrong mac": "the key does not fit", "connection closed": "connection closed", "no challenge": "this is not a transmitter unit"};
 const OTA_STATE = {fetching: "fetching the files", checked: "files checked", restarting: "restarting", done: "update done", failed: "update failed"};
 $("#lo-fwsend").onclick = async () => {
@@ -1380,7 +1398,7 @@ $("#lo-newkey").onclick = async () => {
 function loraFill(c) {
   for (const k of LO_CHECKS) $("#lo-" + k).checked = c[k];
   for (const k of LO_NUMBERS) $("#lo-" + k).value = c[k];
-  $("#lo-module").value = c.module; $("#lo-unit_address").value = c.unit_address; loraMode();
+  $("#lo-module").value = c.module; $("#lo-unit_address").value = c.unit_address; $("#lo-station_call").value = c.station_call; loraMode();
   $("#lo-frequency").value = (c.frequency / 1e6).toFixed(4).replace(/0$/, ""); $("#lo-net").value = c.net_id.toString(16).toUpperCase().padStart(2, "0");
   $("#lo-repeats").value = c.call_repeats; $("#lo-broadcast").value = c.broadcast_min; $("#lo-duty").value = c.duty_limit; $("#lo-gpio_chip").value = c.gpio_chip;
 }
@@ -1389,12 +1407,12 @@ $("#lo-protocol").onclick = () => { $("#lo-sf").value = 9; $("#lo-bw").value = 1
   $("#lorase-note").className = ""; $("#lorase-note").textContent = t("SF9, 125 kHz, 4/5, 8 symbols, network ID 2B filled in. The frequency of the protocol is 434.900 MHz. Not saved yet."); };
 const LORA_ERRORS = {frequency: "Frequency: 150 to 960 MHz.", power: "Power: −9 to 22 dBm.", net_id: "Network ID: two hex digits, 00 to FF.", preamble: "Preamble: 6 to 64 symbols.",
   sender: "Transmitter ID: 0 to 15.", slot: "Time slot: 0 to 15.", call_repeats: "Call repetition: 1 to 10 minutes.", broadcast_min: "Broadcast: 0 to 1440 minutes.",
-  duty_limit: "Airtime: 0.1 to 100%.", pa_level: "Power amplifier level: 0 to 4095.", swr_limit: "SWR limit: 1.2 to 10.", temp_limit: "Temperature limit: 30 to 100 °C.", lost_contact_s: "Without contact: 60 to 3600 seconds.", gpio_chip: "GPIO chip: /dev/gpiochip and a number."};
+  duty_limit: "Airtime: 0.1 to 100%.", pa_level: "Power amplifier level: 0 to 4095.", swr_limit: "SWR limit: 1.2 to 10.", temp_limit: "Temperature limit: 30 to 100 °C.", lost_contact_s: "Without contact: 60 to 3600 seconds.", station_call: "Call sign of the station: letters and digits, at most 9 characters.", ident_min: "Call sign: every 1 to 10 minutes.", gpio_chip: "GPIO chip: /dev/gpiochip and a number."};
 $("#lora-form").onsubmit = async e => {
   e.preventDefault();
   const note = $("#lorase-note"); note.className = ""; note.textContent = t("Saving …");
   const body = {frequency: Math.round(parseFloat($("#lo-frequency").value.replace(",", ".")) * 1e6), net_id: /^[0-9a-f]{1,2}$/i.test($("#lo-net").value.trim()) ? parseInt($("#lo-net").value, 16) : -1,
-    call_repeats: +$("#lo-repeats").value, broadcast_min: +$("#lo-broadcast").value, duty_limit: +$("#lo-duty").value, gpio_chip: $("#lo-gpio_chip").value.trim(), module: $("#lo-module").value, unit_address: $("#lo-unit_address").value.trim()};
+    call_repeats: +$("#lo-repeats").value, broadcast_min: +$("#lo-broadcast").value, duty_limit: +$("#lo-duty").value, gpio_chip: $("#lo-gpio_chip").value.trim(), module: $("#lo-module").value, unit_address: $("#lo-unit_address").value.trim(), station_call: $("#lo-station_call").value.trim().toUpperCase().replace(/Ø/g, "0")};
   for (const k of LO_CHECKS) body[k] = $("#lo-" + k).checked;
   for (const k of LO_NUMBERS) body[k] = +$("#lo-" + k).value;
   if (!Number.isFinite(body.frequency)) body.frequency = 0;

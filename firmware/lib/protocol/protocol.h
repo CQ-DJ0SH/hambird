@@ -14,7 +14,7 @@ constexpr size_t CALL_BYTES = 6;      // call sign, up to 9 characters packed ba
 constexpr size_t CALL_CHARS = 9;
 constexpr size_t LIST_MAX = 16;       // call signs in a broadcast
 
-enum Type : uint8_t { NONE = 0, BEACON = 1, CALL = 2, BROADCAST = 3, OTA_START = 4, OTA_DATA = 5 };
+enum Type : uint8_t { NONE = 0, BEACON = 1, CALL = 2, BROADCAST = 3, OTA_START = 4, OTA_DATA = 5, IDENT = 6 };
 
 // Announce byte of the beacon: what else follows in this minute. Bits 0 and 1 follow the site's
 // description; bit 2 is this firmware's proposal for updates over the air.
@@ -26,7 +26,7 @@ struct Frame {
   uint32_t minute = 0;                // BEACON: minutes since 1970-01-01 00:00 UTC
   uint8_t announce = 0;               // BEACON
   uint8_t target[CALL_BYTES] = {0};   // CALL
-  uint8_t source[CALL_BYTES] = {0};   // CALL
+  uint8_t source[CALL_BYTES] = {0};   // CALL; IDENT: the call sign of the transmitter's station
   uint8_t count = 0;                  // BROADCAST
   const uint8_t *list = nullptr;      // BROADCAST: count * CALL_BYTES, points into the frame
   const uint8_t *body = nullptr;      // OTA_START, OTA_DATA: bytes after the two header bytes

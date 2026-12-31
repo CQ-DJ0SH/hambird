@@ -11,7 +11,7 @@ board; the hardware is not built. The firmware update has been tried the same wa
 - **The server** decides what is sent: it recognises the calls, keeps the list of stations heard and holds the
   settings. Its dashboard shows the unit and sets it up.
 - **The unit** decides when: it keeps the minute and its time slot itself, builds the beacon, and puts beacon,
-  calls and broadcast on the air. A frame is never triggered over Wi-Fi, because the delay of a wireless
+  calls, broadcast and the station's call sign on the air. A frame is never triggered over Wi-Fi, because the delay of a wireless
   network is longer than the timing of a frame allows.
 - **Time:** the unit takes it from a time server (SNTP), at the start and every hour; which one is set in the
   unit. Without a clock that is set it does not transmit. Times in messages are whole milliseconds since 1970.
@@ -42,7 +42,7 @@ not have to.
 
 | `t` | Fields | Meaning |
 |---|---|---|
-| `config` | `enabled`, `frequency` (Hz), `sf`, `bw`, `cr`, `preamble`, `net_id`, `sender`, `slot`, `beacon`, `call_repeats`, `broadcast_min`, `duty_limit` (% per hour), `drive_dbm` (SX1268, -9 to 22), `pa_level` (0 to 4095, the D/A converter; 0: radio chip only), `swr_limit` (e.g. 2.5), `temp_limit` (°C), `lost_contact_s` | All settings at once. Sent after `hello` and after every change. The unit keeps them in flash and uses them after a restart until the server sends new ones. |
+| `config` | `enabled`, `frequency` (Hz), `sf`, `bw`, `cr`, `preamble`, `net_id`, `sender`, `slot`, `beacon`, `call_repeats`, `broadcast_min`, `duty_limit` (% per hour), `drive_dbm` (SX1268, -9 to 22), `pa_level` (0 to 4095, the D/A converter; 0: radio chip only), `swr_limit` (e.g. 2.5), `temp_limit` (°C), `lost_contact_s`, `station_call` (call sign of the station, or empty), `ident_min` (1 to 10) | All settings at once. Sent after `hello` and after every change. The unit keeps them in flash and uses them after a restart until the server sends new ones. |
 | `call` | `target`, `source`, `repeats` | A call to send in the next slots. |
 | `heard` | `calls` (up to 16) | The stations heard last, for the broadcast frame. |
 | `stop` | | Stop transmitting at once and stay off until the next `config` with `enabled`. |
@@ -55,7 +55,7 @@ not have to.
 | `t` | Fields | Meaning |
 |---|---|---|
 | `hello` | `id`, `board`, `firmware`, `reset` (reason of the last restart), `image` (only a unit with the firmware in C: the file it takes as its firmware) | First message. |
-| `status` | `state` (`off`, `starting`, `ready`, `fault`, `updating`), `fault`, `clock_synced`, `next`, `last_beacon`, `late_ms`, `fwd_w`, `rev_w`, `swr`, `temp_c`, `pa_level`, `queue`, `counts`, `airtime_hour`, `wifi_dbm`, `uptime` | Every 10 seconds and after every change of state. `fwd_w`, `rev_w` and `swr` are those of the last frame. |
+| `status` | `state` (`off`, `starting`, `ready`, `fault`, `updating`), `fault`, `clock_synced`, `next`, `last_beacon`, `last_ident`, `late_ms`, `fwd_w`, `rev_w`, `swr`, `temp_c`, `pa_level`, `queue`, `counts`, `airtime_hour`, `wifi_dbm`, `uptime` | Every 10 seconds and after every change of state. `fwd_w`, `rev_w` and `swr` are those of the last frame. |
 | `frame` | `ts`, `kind`, `hex`, `airtime`, `fwd_w`, `swr` | After every frame sent: what went out and what the bridge measured meanwhile. |
 | `ota` | `state` (`fetching`, `checked`, `restarting`, `done`, `failed`), `detail` | Progress of a firmware update. |
 | `ota_get` | `path`, `offset` | Asks for a piece of a firmware file. |
@@ -72,6 +72,12 @@ same section; power, SWR and temperature are added for the unit.
 
 ## What the unit does by itself
 
+- **The station's call sign:** a transmitter has to name its station. The unit sends the call sign from
+  `station_call` in a frame of its own (kind `ident`, type 6, 8 bytes: the two header bytes and the call sign in
+  6 bytes) with the first beacon after it was switched on or got a new call sign, and then every `ident_min`
+  minutes, ten at most, also while the server cannot be reached. The frame comes last in the slot and is not
+  announced by the beacon, so no receiver stays awake for it; its airtime is set aside before the calls. Without
+  a call sign the unit does not transmit (`fault: "callsign"`).
 - **SWR above the limit:** the next frame goes out at half the level, and so do all after it. If it is still
   above, the unit stops (`fault: "swr"`) until the server sends `config` again. Below 0.5 W forward the bridge
   is not judged.

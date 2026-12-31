@@ -75,6 +75,11 @@ void test_call_and_broadcast() {
   TEST_ASSERT_FALSE(parse(b, 14, f));                // length does not match the count
   b[2] = 0;  TEST_ASSERT_FALSE(parse(b, 3, f));
   b[2] = 17; TEST_ASSERT_FALSE(parse(b, 3 + 17 * 6, f));
+  b[0] = IDENT << 4; packCall("DK5XYZ", b + 2);
+  TEST_ASSERT_TRUE(parse(b, 8, f));
+  TEST_ASSERT_EQUAL(IDENT, f.type);
+  unpackCall(f.source, text); TEST_ASSERT_EQUAL_STRING("DK5XYZ", text);
+  TEST_ASSERT_FALSE(parse(b, 14, f));
   b[0] = 0x70; TEST_ASSERT_FALSE(parse(b, 15, f));   // unknown type
   TEST_ASSERT_FALSE(parse(b, 1, f));
 }

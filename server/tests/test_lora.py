@@ -3,7 +3,7 @@ import unittest
 from hambird_server import lora, protocol
 from hambird_server.sx1262 import sync_bytes
 
-S = lora.check({})
+S = lora.check({"station_call": "dk5xyz"})
 
 
 class Frames(unittest.TestCase):
@@ -74,6 +74,25 @@ class Plan(unittest.TestCase):
         self.assertEqual([k for k, _ in lora.plan(S, 1001, queue, [], 0.2)], ["beacon"])     # room for the beacon only
         self.assertEqual(queue[0]["left"], 2)
         self.assertEqual(lora.plan(S, 1001, queue, [], 0.05), [])
+
+    def test_station_call_sign(self):
+        self.assertEqual(S["station_call"], "DK5XYZ")
+        queue = [{"target": "DJ0SH", "source": "DO1YM", "left": 2}]
+        self.assertEqual(lora.plan({**S, "station_call": ""}, 1000, queue, ["DL1ABC"], 360, True), [])     # no call sign: nothing is sent
+        self.assertEqual(queue[0]["left"], 2)
+        frames = lora.plan(S, 1000, queue, ["DL1ABC"], 360, True)
+        self.assertEqual([k for k, _ in frames], ["beacon", "call", "broadcast", "ident"])           # it goes last
+        self.assertEqual(protocol.describe(frames[-1][1]), {"kind": "ident", "text": "DK5XYZ", "sender": 1, "slot": 0, "call": "DK5XYZ"})
+        self.assertEqual((frames[-1][1][0], len(frames[-1][1])), (0x60, 8))
+        # short of airtime the call sign comes before a call: the least budget that allows a second frame
+        budget = next(b / 100 for b in range(20, 100) if len(lora.plan(S, 1001, [dict(queue[0])], [], b / 100, True)) > 1)
+        self.assertEqual([k for k, _ in lora.plan(S, 1001, [dict(queue[0])], [], budget, True)], ["beacon", "ident"])
+        for bad in ("DK5 XYZ", "DK5XYZ/PORTABLE", 7):
+            with self.assertRaises(ValueError):
+                lora.check({"station_call": bad})
+        for bad in (0, 11, 2.5):
+            with self.assertRaises(ValueError):
+                lora.check({"ident_min": bad})
 
     def test_no_beacon_no_frames(self):
         queue = [{"target": "DJ0SH", "source": "DO1YM", "left": 2}]
@@ -150,7 +169,7 @@ class Unit(unittest.TestCase):
         r = remote.status({"state": "bogus", "swr": "9", "fwd_w": 28.5, "temp_c": 900, "counts": {"beacon": 4, "call": -1},
                            "queue": [{"target": "DJ0SH", "source": "DO1YM", "left": 2}, 7]})
         self.assertEqual((r["state"], r["swr"], r["fwd_w"], r["temp_c"]), ("fault", None, 28.5, None))
-        self.assertEqual(r["counts"], {"beacon": 4, "call": 0, "broadcast": 0})
+        self.assertEqual(r["counts"], {"beacon": 4, "call": 0, "broadcast": 0, "ident": 0})
         self.assertEqual(r["queue"], [{"target": "DJ0SH", "source": "DO1YM", "left": 2}])
         self.assertIsNone(remote.frame({"ts": 1, "kind": "beacon", "hex": "zz"}))
 
