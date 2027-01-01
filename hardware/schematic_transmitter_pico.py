@@ -148,7 +148,7 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
     s.label(240, 330, "+5V", "L", "pwr"); s.wire((240, 330), u1["VSYS"])
     s.label(240, 360, "+3V3PI", "L", "pwr"); s.wire((240, 360), u1["3V3 OUT"])
     s.wire(u1["GND"], (280, 390), (280, 398)); s.gnd(280, 398)
-    s.wire(u1["RUN"], (200, 430)); s.wire((150, 430), (120, 430), (120, 442)); s.gnd(120, 442)
+    s.wire(u1["RUN"], (200, 430)); s.wire((150, 430), (58, 430), (58, 438)); s.gnd(58, 438)
     s.add(f'<circle class="c f" cx="200" cy="430" r="3.5"/><circle class="c f" cx="150" cy="430" r="3.5"/><path class="c" d="M153 419h44M175 419v-8"/>')
     s.text(175, 404, "SW1 " + t["reset"], "r", "middle")
     for i, name in enumerate(t["leds"]):
@@ -252,8 +252,9 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
     for i, (ref, val) in enumerate((("C13", "6.8 pF"), ("C14", "12 pF"), ("C15", "12 pF"), ("C16", "6.8 pF"))):
         x = 800 + i * 100
         s.dot(x, y, rf=True); s.wire((x, y), (x, y + 16)); s.cap_v(x, y + 36, ref, c(val)); s.gnd(x, y + 56)
-    u4 = s.ic(1230, 940, 150, 100, [(1305, 990, "middle"), ("U4", "b"), (t["coupler"], "v"), (t["cplcap"], "v")],
+    u4 = s.ic(1230, 940, 150, 100, [(1305, 990, "middle"), ("U4", "b"), (t["coupler"], "v")],
               [("L", y, "IN", ""), ("R", y, "OUT", ""), ("T", 1265, "FWD", ""), ("T", 1345, "REV", ""), ("B", 1305, "GND", "")])
+    s.text(1322, 1056, t["cplcap"], "v")
     s.gnd(*u4["GND"])
     x, yy = u4["FWD"]; s.wire((x, yy), (x, 895), rf=True); s.label(x, 895, "CPL_FWD", "L", "rf")
     x, yy = u4["REV"]; s.wire((x, yy), (x, 895), rf=True); s.label(x, 895, "CPL_REV", "R", "rf")

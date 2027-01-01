@@ -200,8 +200,8 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <polyline class="w" points="300,390 280,390 280,398"/>
 <path class="c" d="M280 398v6M269 404h22M273 408h14M277 412h6"/>
 <polyline class="w" points="300,430 200,430"/>
-<polyline class="w" points="150,430 120,430 120,442"/>
-<path class="c" d="M120 442v6M109 448h22M113 452h14M117 456h6"/>
+<polyline class="w" points="150,430 58,430 58,438"/>
+<path class="c" d="M58 438v6M47 444h22M51 448h14M55 452h6"/>
 <circle class="c f" cx="200" cy="430" r="3.5"/><circle class="c f" cx="150" cy="430" r="3.5"/><path class="c" d="M153 419h44M175 419v-8"/>
 <text x="175" y="404" class="r" text-anchor="middle">SW1 Reset</text>
 <polyline class="w" points="220,480 230,480"/>
@@ -663,7 +663,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="1310" y="1054" class="q" text-anchor="start"></text>
 <text x="1305" y="990" class="b" text-anchor="middle">U4</text>
 <text x="1305" y="1007" class="v" text-anchor="middle">Coupled lines</text>
-<text x="1305" y="1024" class="v" text-anchor="middle">≈ −19 dB</text>
+<text x="1322" y="1056" class="v" text-anchor="start">≈ −19 dB</text>
 <path class="c" d="M1305 1070v6M1294 1076h22M1298 1080h14M1302 1084h6"/>
 <polyline class="rf" points="1265,910 1265,895"/>
 <polygon points="1265,895 1256,885 1180,885 1180,905 1256,905" fill="#fbe6cf" stroke="#b3620a" stroke-width="1.4"/>
