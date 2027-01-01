@@ -222,6 +222,7 @@ for i, (led, res) in enumerate((("D2", "R1"), ("D3", "R2"), ("D4", "R3"), ("D5",
     place(led, "LED_SMD", "LED_1206_3216Metric", 42.0, y, LEFT)
 place("SW1", "Button_Switch_THT", "SW_PUSH_6mm", 36.5, 96.0, UP)
 place("SW2", "Button_Switch_THT", "SW_PUSH_6mm", 45.0, 96.0, UP)
+place("R21", *R, 50.5, 58.095, RIGHT)                  # from the D/A converter's output (pin 8 of U6) to the logic ground
 place("U6", *SOIC, 43.5, 60.0)                         # the D/A converter beside the Pico's pins 14 to 17
 place("C6", *CD, 37.0, 58.1, RIGHT)                    # at pin 1 of U6
 place("R20", *R, 8.5, 81.0, UP)                        # the divider of the temperature sensor at the Pico's pins 34 and 36

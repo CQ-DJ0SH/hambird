@@ -102,6 +102,8 @@
  "R2.2": "LED_SYNC_A",
  "R20.1": "+3V3PI",
  "R20.2": "ADC_TEMP",
+ "R21.1": "DAC_OUT",
+ "R21.2": "GND_ISO",
  "R3.1": "LED_TX",
  "R3.2": "LED_TX_A",
  "R4.1": "LED_BCN",

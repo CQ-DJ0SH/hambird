@@ -436,6 +436,14 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="1612" y="397" class="v" text-anchor="middle">½ LM358</text>
 <text x="1625" y="432" class="q" text-anchor="middle">V+ = +12V5</text>
 <polyline class="w" points="1480,375 1530,375"/>
+<circle cx="1475" cy="375" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="1475,375 1475,420"/>
+<polyline class="w" points="1475,420 1475,430"/>
+<polyline class="w" points="1475,470 1475,480"/>
+<rect class="c f" x="1468" y="430" width="14" height="40"/>
+<text x="1462" y="447" class="r" text-anchor="end">R21</text>
+<text x="1462" y="462" class="v" text-anchor="end">100 kΩ</text>
+<path class="c" d="M1475 480v6M1464 486h22M1468 490h14M1472 494h6"/>
 <polyline class="w" points="1720,395 1720,490"/>
 <circle cx="1720" cy="470" r="3.6" fill="#1e2227"/>
 <polyline class="w" points="1585,470 1595,470"/>
@@ -450,8 +458,8 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <polyline class="w" points="1500,480 1500,490"/>
 <polyline class="w" points="1500,530 1500,540"/>
 <rect class="c f" x="1493" y="490" width="14" height="40"/>
-<text x="1487" y="507" class="r" text-anchor="end">R6</text>
-<text x="1487" y="522" class="v" text-anchor="end">10 kΩ</text>
+<text x="1513" y="507" class="r" text-anchor="start">R6</text>
+<text x="1513" y="522" class="v" text-anchor="start">10 kΩ</text>
 <path class="c" d="M1500 540v6M1489 546h22M1493 550h14M1497 554h6"/>
 <polyline class="w" points="1720,490 1720,500"/>
 <polyline class="w" points="1720,540 1720,550"/>

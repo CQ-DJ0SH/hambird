@@ -111,13 +111,15 @@ part("hambird:LM358", "U7", "LM358DR", 298, 124,
 rt("R5", "5k6", 346, 124, "VGG_AMP", "VGG_FB")
 rt("R6", "10k", 362, 124, "VGG_FB", "GND")
 ct("C8", "100n", 378, 124, "+12V5")
+rt("R21", "100k", 394, 124, "DAC_OUT", "GND_ISO")      # holds the amplifier's input at ground while the D/A converter has no supply yet
 rt("R8", "100k", 280, 156, "+3V3", "PA_INHIBIT")
 part("Transistor_FET:Q_NMOS_GSD", "Q1", "2N7002", 304, 158, {"1": "PA_INHIBIT", "3": "VGG", "2": "GND"}, props_at=(310, 156.7, 310, 159.3))
 rt("R7", "470R", 346, 156, "VGG_AMP", "VGG")
 part("Device:D_Zener", "D6", "5V6", 364, 156, {"1": "VGG", "2": "GND"}, r=180, footprint="Diode_SMD:D_SOD-123", props_at=(368, 149, 368, 151.5))
 ct("C9", "100n", 392, 156, "VGG")
 text("VGG = 1.56 x DAC: 0 V off, about 5 V full power. D6 limits VGG to 5.6 V (6 V absolute maximum).\n"
-     "Q1 holds VGG at ground until the Pico pulls PA_INHIBIT low: off at boot, after a crash and without a Pico (R8 at +3V3).", 270, 173, 1.15)
+     "Q1 holds VGG at ground until the Pico pulls PA_INHIBIT low: off at boot, after a crash and without a Pico (R8 at +3V3).\n"
+     "R21 keeps the amplifier's input at 0 V in the moment after switching on, before the 3.3 V are there.", 270, 172.6, 1.1)
 
 # =============================================================== RF PATH
 box(15, 183, 200, 248, "RF path: 3 dB attenuator, PA module, low-pass with seven elements")
