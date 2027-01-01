@@ -8,7 +8,9 @@ Usage:  python3 schematic_transmitter_pico.py   ->  hambird-sendeeinheit-schaltp
 import sys
 from html import escape
 
-from schematic_transmitter import BLUE, INK, MUTED, ORANGE, H, Svg, W
+from schematic_transmitter import BLUE, INK, MUTED, ORANGE, Svg, W
+
+H = 1320                                               # taller than the other sheets: the notes need the room
 
 T = {
     "de": dict(
@@ -17,11 +19,11 @@ T = {
         rev="Version 0.9 · Stand 12/2026", sheet="Blatt 1/1",
         s_pwr="Stromversorgung: 12,5 bis 13,8 V, Logik über galvanisch getrennten DC/DC-Wandler",
         s_ctl="Steuerung: Raspberry Pi Pico 2 W, SX1268-Modul, LEDs, Temperatur",
-        s_gate="Sendefreigabe und Leistung: D/A-Wandler, Verstärker ×1,56, Sperre",
+        s_gate="Sendefreigabe und Leistung: D/A-Wandler, Verstärker, Sperre",
         s_swr="SWR-Messung: zwei logarithmische Detektoren",
         s_rf="HF-Pfad 434,900 MHz", pad="3-dB-Dämpfungsglied", lpf="Tiefpass mit 7 Elementen, fg ≈ 480 MHz",
         ext="extern am Standort", ant="Rundstrahler", coax="Koax 50 Ω", nsock="N-Buchse",
-        pwr_in="12,5–13,8 V / ≥ 15 A", dcdc="DC/DC isoliert", iso=("U5 trennt die Logikversorgung von der Zuleitung der Endstufe.", "Logik- und HF-Masse treffen sich nur in einem Punkt (NT1)", "neben U3: Der Rückstrom der Endstufe bleibt aus der Logik."),
+        pwr_in="12,5–13,8 V / ≥ 15 A", dcdc="DC/DC isoliert", iso=("U5 trennt die Logikversorgung von der Zuleitung", "der Endstufe. Logik- und HF-Masse treffen sich", "nur in einem Punkt (NT1) neben U3: Der Rückstrom", "der Endstufe bleibt aus der Logik."),
         pico=("Raspberry Pi Pico 2 W", "gesockelt", "WLAN · Zeit per SNTP"), mod=("SX1268-Modul", "E22-400M22S", "TCXO, +22 dBm"),
         leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", setup="Setup", heat="am Kühlkörper von U3",
         reg=("Linearregler 3,3 V für Funkmodul,", "D/A-Wandler und Detektoren"),
@@ -49,11 +51,11 @@ T = {
         rev="Version 0.9 · as of 12/2026", sheet="Sheet 1/1",
         s_pwr="Power supply: 12.5 to 13.8 V, the logic through an isolated DC/DC converter",
         s_ctl="Control: Raspberry Pi Pico 2 W, SX1268 module, LEDs, temperature",
-        s_gate="TX enable and power: D/A converter, amplifier ×1.56, inhibit",
+        s_gate="TX enable and power: D/A converter, amplifier, inhibit",
         s_swr="SWR bridge: two logarithmic detectors",
         s_rf="RF path 434.900 MHz", pad="3 dB attenuator", lpf="Low-pass with 7 elements, fc ≈ 480 MHz",
         ext="external, on site", ant="Omni antenna", coax="Coax 50 Ω", nsock="N socket",
-        pwr_in="12.5–13.8 V / ≥ 15 A", dcdc="DC/DC isolated", iso=("U5 isolates the logic supply from the amplifier's feed.", "Logic ground and RF ground meet at one point only (NT1),", "next to U3: the PA's return current stays out of the logic."),
+        pwr_in="12.5–13.8 V / ≥ 15 A", dcdc="DC/DC isolated", iso=("U5 isolates the logic supply from the amplifier's", "feed. Logic ground and RF ground meet at one point", "only (NT1), next to U3: the PA's return current", "stays out of the logic."),
         pico=("Raspberry Pi Pico 2 W", "on sockets", "Wi-Fi · time by SNTP"), mod=("SX1268 module", "E22-400M22S", "TCXO, +22 dBm"),
         leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", setup="Setup", heat="on the heat sink of U3",
         reg=("Linear regulator 3.3 V for radio module,", "D/A converter and detectors"),
@@ -266,7 +268,11 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
 
     # ================= Notes and title block ==========================
     s.text(42, 1128, t["notes_h"], "h")
-    for i, line in enumerate(t["notes"]):
+    # Without the Barlow font (an SVG shown as an image gets none) a letter is about 6 px wide: the lines are broken
+    # so that they end before the title block in any font.
+    import textwrap
+    rows = [row for line in t["notes"] for part in line.split("   ") for row in textwrap.wrap(part, 195, subsequent_indent="     ")]
+    for i, line in enumerate(rows):
         s.add(f'<text x="42" y="{1145 + i*14}" class="v" xml:space="preserve">{escape(line)}</text>')
     bx, by, bw, bh = 1330, 1120, 420, 120
     s.add(f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" fill="#fff" stroke="{INK}" stroke-width="1.6"/>')
