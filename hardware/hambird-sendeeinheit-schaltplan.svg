@@ -25,7 +25,13 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <rect class="c" fill="none" x="170" y="103" width="40" height="14"/>
 <text x="190" y="97" class="r" text-anchor="middle">F1</text>
 <text x="190" y="133" class="v" text-anchor="middle">15 A</text>
-<polyline class="w" points="220,110 470,110"/>
+<polyline class="w" points="220,110 350,110"/>
+<polyline class="w" points="350,110 356,110"/>
+<polyline class="w" points="404,110 410,110"/>
+<path class="c" d="M356 110a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0"/>
+<text x="380" y="95" class="r" text-anchor="middle">L1</text>
+<text x="380" y="130" class="v" text-anchor="middle">Ferrit 17 A</text>
+<polyline class="w" points="410,110 500,110"/>
 <polyline class="w" points="120,150 160,150 160,172"/>
 <path class="c" d="M160 172v6M149 178h22M153 182h14M157 186h6"/>
 <circle cx="270" cy="110" r="3.6" fill="#1e2227"/>
@@ -35,26 +41,26 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <path class="c f" d="M261 148h18l-9 -16z"/>
 <path class="c" stroke-width="2.4" d="M261 132h18"/>
 <text x="285" y="138" class="r" text-anchor="start">D1</text>
-<text x="285" y="153" class="v" text-anchor="start">P6KE18A</text>
+<text x="285" y="153" class="v" text-anchor="start">P6SMB18A</text>
 <path class="c" d="M270 160v6M259 166h22M263 170h14M267 174h6"/>
-<circle cx="370" cy="110" r="3.6" fill="#1e2227"/>
-<polyline class="w" points="370,110 370,120"/>
-<polyline class="w" points="370,120 370,136"/>
-<polyline class="w" points="370,144 370,160"/>
-<path class="c" stroke-width="2.6" d="M358 136h24M358 144h24"/>
-<text x="350" y="132" class="v" text-anchor="middle">+</text>
-<text x="386" y="138" class="r" text-anchor="start">C1</text>
-<text x="386" y="153" class="v" text-anchor="start">1000 µF / 25 V</text>
-<path class="c" d="M370 160v6M359 166h22M363 170h14M367 174h6"/>
-<polygon points="470,110 479,100 537,100 537,120 479,120" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
-<text x="507.5" y="114.5" class="n" text-anchor="middle">+12V5</text>
-<polygon points="640,110 631,100 573,100 573,120 631,120" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
-<text x="602.5" y="114.5" class="n" text-anchor="middle">+12V5</text>
-<polyline class="w" points="640,110 670,110"/>
+<circle cx="455" cy="110" r="3.6" fill="#1e2227"/>
+<polyline class="w" points="455,110 455,120"/>
+<polyline class="w" points="455,120 455,136"/>
+<polyline class="w" points="455,144 455,160"/>
+<path class="c" stroke-width="2.6" d="M443 136h24M443 144h24"/>
+<text x="435" y="132" class="v" text-anchor="middle">+</text>
+<text x="471" y="138" class="r" text-anchor="start">C1</text>
+<text x="471" y="153" class="v" text-anchor="start">1000 µF / 25 V</text>
+<path class="c" d="M455 160v6M444 166h22M448 170h14M452 174h6"/>
+<polygon points="500,110 509,100 567,100 567,120 509,120" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
+<text x="537.5" y="114.5" class="n" text-anchor="middle">+12V5</text>
+<polygon points="660,110 651,100 593,100 593,120 651,120" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
+<text x="622.5" y="114.5" class="n" text-anchor="middle">+12V5</text>
+<polyline class="w" points="660,110 670,110"/>
 <polyline class="w" points="670,110 676,110"/>
 <polyline class="w" points="724,110 730,110"/>
 <path class="c" d="M676 110a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0"/>
-<text x="700" y="95" class="r" text-anchor="middle">L1</text>
+<text x="700" y="95" class="r" text-anchor="middle">L2</text>
 <text x="700" y="130" class="v" text-anchor="middle">100 µH</text>
 <polyline class="w" points="730,110 820,110"/>
 <circle cx="770" cy="110" r="3.6" fill="#1e2227"/>
@@ -64,7 +70,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <path class="c" stroke-width="2.6" d="M758 136h24M758 144h24"/>
 <text x="750" y="132" class="v" text-anchor="middle">+</text>
 <text x="754" y="138" class="r" text-anchor="end">C2</text>
-<text x="754" y="153" class="v" text-anchor="end">100 µF</text>
+<text x="754" y="153" class="v" text-anchor="end">220 µF</text>
 <path class="c" d="M770 160v6M759 166h22M763 170h14M767 174h6"/>
 <rect class="c ic" x="850" y="85" width="190" height="90" rx="3"/>
 <polyline class="w" points="820,110 850,110"/>
@@ -81,7 +87,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="1045" y="150" class="q" text-anchor="start"></text>
 <text x="945" y="118" class="b" text-anchor="middle">U5</text>
 <text x="945" y="135" class="v" text-anchor="middle">DC/DC isoliert</text>
-<text x="945" y="152" class="v" text-anchor="middle">TES 3-1211</text>
+<text x="945" y="152" class="v" text-anchor="middle">TMR 6-1211</text>
 <polyline class="w" points="820,155 820,170"/>
 <path class="c" d="M820 170v6M809 176h22M813 180h14M817 184h6"/>
 <polyline class="w" points="1070,155 1110,155"/>
@@ -337,7 +343,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="1066" y="472" class="p" text-anchor="middle">  </text>
 <text x="1071" y="494" class="q" text-anchor="start"></text>
 <text x="1066" y="446" class="b" text-anchor="middle">U10</text>
-<text x="1066" y="463" class="v" text-anchor="middle">LF33CV</text>
+<text x="1066" y="463" class="v" text-anchor="middle">LD1117S33</text>
 <polygon points="1000,440 991,430 951,430 951,450 991,450" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
 <text x="971.5" y="444.5" class="n" text-anchor="middle">+5V</text>
 <polygon points="1132,440 1141,430 1190,430 1190,450 1141,450" fill="#d6dfee" stroke="#16396f" stroke-width="1.4"/>
@@ -461,7 +467,7 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <path class="c" d="M1383 594v22M1389 591v28M1389 596h11v-21M1389 614h11v21"/>
 <path d="M1390 614l8 -4v8z" fill="#16396f"/>
 <text x="1422" y="602" class="r" text-anchor="start">Q1</text>
-<text x="1422" y="617" class="v" text-anchor="start">2N7000</text>
+<text x="1422" y="617" class="v" text-anchor="start">2N7002</text>
 <path class="c" d="M1400 629v6M1389 635h22M1393 639h14M1397 643h6"/>
 <polygon points="1370,605 1361,595 1258,595 1258,615 1361,615" fill="#fff" stroke="#16396f" stroke-width="1.4"/>
 <text x="1310.0" y="609.5" class="n" text-anchor="middle">PA_INHIBIT</text>
@@ -646,8 +652,9 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <polyline class="w" points="1305,1040 1305,1070"/>
 <text x="1305" y="1032" class="p" text-anchor="middle">GND</text>
 <text x="1310" y="1054" class="q" text-anchor="start"></text>
-<text x="1305" y="996" class="b" text-anchor="middle">U4</text>
-<text x="1305" y="1013" class="v" text-anchor="middle">Leiterbahn-Koppler</text>
+<text x="1305" y="990" class="b" text-anchor="middle">U4</text>
+<text x="1305" y="1007" class="v" text-anchor="middle">Leiterbahn-Koppler</text>
+<text x="1305" y="1024" class="v" text-anchor="middle">≈ −19 dB</text>
 <path class="c" d="M1305 1070v6M1294 1076h22M1298 1080h14M1302 1084h6"/>
 <polyline class="rf" points="1265,910 1265,895"/>
 <polygon points="1265,895 1256,885 1180,885 1180,905 1256,905" fill="#fbe6cf" stroke="#b3620a" stroke-width="1.4"/>
@@ -675,8 +682,9 @@ text{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1e22
 <text x="42" y="1187" class="v" xml:space="preserve">4. VGG = 1,56 × DAC: 0 V aus, etwa 5 V volle Leistung. D6 begrenzt auf 5,6 V (absolut max. 6 V). Pegelplan: +20 dBm − 3 dB = 50 mW am PA-Eingang.</text>
 <text x="42" y="1201" class="v" xml:space="preserve">5. Während jedes Frames misst der Pico Vor- und Rücklauf: bei zu hohem SWR erst halber Pegel, dann aus. TH1 pausiert den Sender bei heißem Kühlkörper.</text>
 <text x="42" y="1215" class="v" xml:space="preserve">6. U10 erzeugt +3V3 linear aus +5 V: Die rund 140 mA des Funkmoduls und die Messung belasten den Schaltregler des Pico nicht (+3V3PI nur für den Pico und den Temperaturfühler).</text>
-<text x="42" y="1229" class="v" xml:space="preserve">7. Kein DIP: ICs in SOIC-8, DC/DC-Wandler SMD; R, C und LEDs bedrahtet. U2 auf Adapter, C13–C16 Porzellan-Chips. U3 (60-W-Modul, 50 W) auf Kühlkörper: ≈ 125 W Aufnahme, 10 A.</text>
-<text x="42" y="1243" class="v" xml:space="preserve">8. U4 ist kein Bauteil: eine zweite Leiterbahn, etwa 28 mm neben der 50-Ω-Leitung, koppelt mit rund 25 dB. Breite, Abstand und Richtwirkung sind zu berechnen und zu messen.</text>
+<text x="42" y="1229" class="v" xml:space="preserve">7. SMD: ICs in SOIC-8, Widerstände, Keramikkondensatoren und LEDs in 1206, D1 (SMB), D6 (SOD-123), U10 (SOT-223), Q1 (SOT-23), L1 (Ferrit 17 A). Bedrahtet: Elkos, L2, DC/DC-Wandler (SIP-8). U2 auf Adapter, C13–C16 Porzellan-Chips. U3 (60-W-Modul, 50 W) auf Kühlkörper: ≈ 125 W Aufnahme, 10 A.</text>
+<text x="42" y="1243" class="v" xml:space="preserve">8. U4 ist kein Bauteil: zwei Leiterbahnen 2,9 mm breit, 1,3 mm Abstand, 28 mm lang koppeln mit rund 19 dB. An beiden Enden ist der Spalt über 10 mm auf 0,3 mm verengt (gedruckte Kapazität): Richtwirkung rund 21 statt 10 dB. Gerechnet, zu messen.</text>
+<text x="42" y="1257" class="v" xml:space="preserve">9. L3 und L5 (22 nH): 3 Windungen Silberdraht 1 mm, Innendurchmesser 4 mm, 7,5 mm lang. L4 (24 nH): ebenso, 7 mm lang. Gerechnet; Abgleich durch Auseinanderziehen oder Zusammendrücken.   10. Platine 160 × 100 mm, 1,6 mm, vier Lagen: oben Bauteile und HF, Lage 2 Masse, Lage 3 Signale, unten Masse.</text>
 <rect x="1330" y="1120" width="420" height="120" fill="#fff" stroke="#1e2227" stroke-width="1.6"/>
 <path d="M1330 1182h420M1330 1211h420M1580 1182v58" stroke="#1e2227" stroke-width="1.2" fill="none"/>
 <text x="1344" y="1152" class="t1" text-anchor="start">HamBird-Sendeeinheit</text>

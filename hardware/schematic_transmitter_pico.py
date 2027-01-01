@@ -28,7 +28,7 @@ T = {
         dac="D/A-Wandler 12 Bit", opamp="½ LM358", vref="VREF = +3V3", vplus="V+ = +12V5",
         inhibit=("R8 100 kΩ hält PA_INHIBIT an +3V3: Q1 leitet,", "VGG = 0 V, bis der Pico freigibt, auch ohne Pico."),
         det="je Zweig: 56 Ω ∥ · 470 Ω · 51 Ω ∥ (−20 dB), 1 kΩ / 100 nF zum A/D-Eingang · U8, U9 an +3V3", detname="log. Detektor",
-        coupler="Leiterbahn-Koppler", pa="PA-Modul 400–470 MHz, 60 W", flange="Flansch", pin="Pin", pout="Pout",
+        coupler="Leiterbahn-Koppler", cplcap="≈ −19 dB", ferrite="Ferrit 17 A", pa="PA-Modul 400–470 MHz, 60 W", flange="Flansch", pin="Pin", pout="Pout",
         level1="≈ +20 dBm", level2="≈ +17 dBm", level3="≈ 50 W",
         notes_h="Hinweise",
         notes=[
@@ -38,8 +38,9 @@ T = {
             "4. VGG = 1,56 × DAC: 0 V aus, etwa 5 V volle Leistung. D6 begrenzt auf 5,6 V (absolut max. 6 V). Pegelplan: +20 dBm − 3 dB = 50 mW am PA-Eingang.",
             "5. Während jedes Frames misst der Pico Vor- und Rücklauf: bei zu hohem SWR erst halber Pegel, dann aus. TH1 pausiert den Sender bei heißem Kühlkörper.",
             "6. U10 erzeugt +3V3 linear aus +5 V: Die rund 140 mA des Funkmoduls und die Messung belasten den Schaltregler des Pico nicht (+3V3PI nur für den Pico und den Temperaturfühler).",
-            "7. Kein DIP: ICs in SOIC-8, DC/DC-Wandler SMD; R, C und LEDs bedrahtet. U2 auf Adapter, C13–C16 Porzellan-Chips. U3 (60-W-Modul, 50 W) auf Kühlkörper: ≈ 125 W Aufnahme, 10 A.",
-            "8. U4 ist kein Bauteil: eine zweite Leiterbahn, etwa 28 mm neben der 50-Ω-Leitung, koppelt mit rund 25 dB. Breite, Abstand und Richtwirkung sind zu berechnen und zu messen.",
+            "7. SMD: ICs in SOIC-8, Widerstände, Keramikkondensatoren und LEDs in 1206, D1 (SMB), D6 (SOD-123), U10 (SOT-223), Q1 (SOT-23), L1 (Ferrit 17 A). Bedrahtet: Elkos, L2, DC/DC-Wandler (SIP-8). U2 auf Adapter, C13–C16 Porzellan-Chips. U3 (60-W-Modul, 50 W) auf Kühlkörper: ≈ 125 W Aufnahme, 10 A.",
+            "8. U4 ist kein Bauteil: zwei Leiterbahnen 2,9 mm breit, 1,3 mm Abstand, 28 mm lang koppeln mit rund 19 dB. An beiden Enden ist der Spalt über 10 mm auf 0,3 mm verengt (gedruckte Kapazität): Richtwirkung rund 21 statt 10 dB. Gerechnet, zu messen.",
+            "9. L3 und L5 (22 nH): 3 Windungen Silberdraht 1 mm, Innendurchmesser 4 mm, 7,5 mm lang. L4 (24 nH): ebenso, 7 mm lang. Gerechnet; Abgleich durch Auseinanderziehen oder Zusammendrücken.   10. Platine 160 × 100 mm, 1,6 mm, vier Lagen: oben Bauteile und HF, Lage 2 Masse, Lage 3 Signale, unten Masse.",
         ],
     ),
     "en": dict(
@@ -59,7 +60,7 @@ T = {
         dac="D/A converter 12 bit", opamp="½ LM358", vref="VREF = +3V3", vplus="V+ = +12V5",
         inhibit=("R8 100 kΩ holds PA_INHIBIT at +3V3: Q1 conducts,", "VGG = 0 V until released, also without a Pico."),
         det="each branch: 56 Ω ∥ · 470 Ω · 51 Ω ∥ (−20 dB), 1 kΩ / 100 nF to the A/D input · U8, U9 on +3V3", detname="log detector",
-        coupler="Coupled lines", pa="PA module 400–470 MHz, 60 W", flange="flange", pin="Pin", pout="Pout",
+        coupler="Coupled lines", cplcap="≈ −19 dB", ferrite="ferrite 17 A", pa="PA module 400–470 MHz, 60 W", flange="flange", pin="Pin", pout="Pout",
         level1="≈ +20 dBm", level2="≈ +17 dBm", level3="≈ 50 W",
         notes_h="Notes",
         notes=[
@@ -69,8 +70,9 @@ T = {
             "4. VGG = 1.56 × DAC: 0 V off, about 5 V full power. D6 limits it to 5.6 V (absolute max. 6 V). Level plan: +20 dBm − 3 dB = 50 mW at the PA input.",
             "5. During every frame the Pico measures forward and reflected power: SWR too high means half the level first, then off. TH1 pauses the transmitter on a hot heat sink.",
             "6. U10 makes +3V3 from +5 V with a linear regulator: the radio module's 140 mA and the measurement do not load the Pico's switching regulator (+3V3PI for the Pico and the temperature sensor only).",
-            "7. No DIP: ICs in SOIC-8, DC/DC converter SMD; R, C and LEDs through-hole. U2 on an adapter, C13–C16 porcelain chips. U3 (60 W module, 50 W) on a heat sink: ≈ 125 W DC input, 10 A.",
-            "8. U4 is not a part: a second trace, about 28 mm beside the 50 Ω line, couples at roughly 25 dB. Width, gap and directivity are to be calculated and measured.",
+            "7. SMD: ICs in SOIC-8, resistors, ceramic capacitors and LEDs in 1206, D1 (SMB), D6 (SOD-123), U10 (SOT-223), Q1 (SOT-23), L1 (ferrite, 17 A). Through-hole: electrolytics, L2, DC/DC converter (SIP-8). U2 on an adapter, C13–C16 porcelain chips. U3 (60 W module, 50 W) on a heat sink: ≈ 125 W DC input, 10 A.",
+            "8. U4 is not a part: two traces 2.9 mm wide, 1.3 mm apart, 28 mm long couple at roughly 19 dB. At both ends the gap narrows to 0.3 mm over 10 mm (a printed capacitance): directivity about 21 instead of 10 dB. Calculated, to be measured.",
+            "9. L3 and L5 (22 nH): 3 turns of silvered wire 1 mm, inner diameter 4 mm, 7.5 mm long. L4 (24 nH): the same, 7 mm long. Calculated; tune by stretching or compressing.   10. Board 160 × 100 mm, 1.6 mm, four layers: top parts and RF, layer 2 ground, layer 3 signals, bottom ground.",
         ],
     ),
 }
@@ -111,16 +113,16 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
     s.text(90, y - 33, "J1", "r", "middle"); s.text(60, y + 88, t["pwr_in"], "v")
     s.text(72, y + 5, "+", "b"); s.text(72, y + 45, "−", "b")
     s.wire((120, y), (160, y)); s.fuse_h(190, y, "F1", "15 A")
-    s.wire((220, y), (470, y))
+    s.wire((220, y), (350, y)); s.ind_h(380, y, "L1", t["ferrite"], rf=False); s.wire((410, y), (500, y))
     s.wire((120, y + 40), (160, y + 40), (160, y + 62)); s.gnd(160, y + 62)
-    s.dot(270, y); s.wire((270, y), (270, y + 10)); s.diode_v(270, y + 30, "D1", "P6KE18A"); s.gnd(270, y + 50)
-    s.dot(370, y); s.wire((370, y), (370, y + 10)); s.cap_v(370, y + 30, "C1", "1000 µF / 25 V", True); s.gnd(370, y + 50)
-    s.label(470, y, "+12V5", "R", "pwr")
+    s.dot(270, y); s.wire((270, y), (270, y + 10)); s.diode_v(270, y + 30, "D1", "P6SMB18A"); s.gnd(270, y + 50)
+    s.dot(455, y); s.wire((455, y), (455, y + 10)); s.cap_v(455, y + 30, "C1", "1000 µF / 25 V", True); s.gnd(455, y + 50)
+    s.label(500, y, "+12V5", "R", "pwr")
 
-    s.label(640, y, "+12V5", "L", "pwr"); s.wire((640, y), (670, y))
-    s.ind_h(700, y, "L1", "100 µH", rf=False); s.wire((730, y), (820, y))
-    s.dot(770, y); s.wire((770, y), (770, y + 10)); s.cap_v(770, y + 30, "C2", "100 µF", True, side="L"); s.gnd(770, y + 50)
-    u5 = s.ic(850, y - 25, 190, 90, [(945, y + 8, "middle"), ("U5", "b"), (t["dcdc"], "v"), ("TES 3-1211", "v")],
+    s.label(660, y, "+12V5", "L", "pwr"); s.wire((660, y), (670, y))
+    s.ind_h(700, y, "L2", "100 µH", rf=False); s.wire((730, y), (820, y))
+    s.dot(770, y); s.wire((770, y), (770, y + 10)); s.cap_v(770, y + 30, "C2", "220 µF", True, side="L"); s.gnd(770, y + 50)
+    u5 = s.ic(850, y - 25, 190, 90, [(945, y + 8, "middle"), ("U5", "b"), (t["dcdc"], "v"), ("TMR 6-1211", "v")],
               [("L", y, "+Vin", ""), ("L", y + 45, "−Vin", ""), ("R", y, "+Vout", ""), ("R", y + 45, "−Vout", "")])
     x, yy = u5["−Vin"]; s.wire((x, yy), (x, yy + 15)); s.gnd(x, yy + 15)
     x, yy = u5["−Vout"]; s.wire((x, yy), (1110, yy))
@@ -170,7 +172,7 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
     s.text(660, 332, "SPI0", "s", "middle")
     x, yy = u2["VCC"]; s.wire((x, yy), (950, yy)); s.label(950, yy, "+3V3", "R", "pwr")
     # the regulator for radio module and measurement
-    u10 = s.ic(1030, 420, 72, 60, [(1066, 446, "middle"), ("U10", "b"), ("LF33CV", "v")], [("L", 440, "", ""), ("R", 440, " ", ""), ("B", 1066, "  ", "")])
+    u10 = s.ic(1030, 420, 72, 60, [(1066, 446, "middle"), ("U10", "b"), ("LD1117S33", "v")], [("L", 440, "", ""), ("R", 440, " ", ""), ("B", 1066, "  ", "")])
     s.label(*u10[""], "+5V", "L", "pwr"); s.label(*u10[" "], "+3V3", "R", "pwr"); s.gnd(*u10["  "])
     for i, line in enumerate(t["reg"]):
         s.text(1065, 395 - (len(t["reg"]) - 1 - i) * 15, line, "q", "middle")
@@ -205,7 +207,7 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
     s.dot(1500, 470); s.wire((1500, 470), (1500, 480)); s.res_v(1500, 510, "R6", "10 kΩ", side="L"); s.gnd(1500, 540)
     s.res_v(1720, 520, "R7", "470 Ω", side="L"); s.wire((1720, 550), (1720, 575), (1300, 575))
     s.label(1300, 575, "VGG", "L")
-    s.dot(1400, 575); s.nmos(1400, 605, "Q1", "2N7000"); s.gnd(1400, 635 - 6)
+    s.dot(1400, 575); s.nmos(1400, 605, "Q1", "2N7002"); s.gnd(1400, 635 - 6)
     s.label(1370, 605, "PA_INHIBIT", "L")
     s.dot(1540, 575); s.cap_v(1540, 595, "C9", "100 nF"); s.gnd(1540, 615)
     s.dot(1630, 575); s.diode_v(1630, 595, "D6", c("5.6 V")); s.gnd(1630, 615)
@@ -247,7 +249,7 @@ text{{font-family:"Barlow","Helvetica Neue",Helvetica,Arial,sans-serif;fill:{INK
     for i, (ref, val) in enumerate((("C13", "6.8 pF"), ("C14", "12 pF"), ("C15", "12 pF"), ("C16", "6.8 pF"))):
         x = 800 + i * 100
         s.dot(x, y, rf=True); s.wire((x, y), (x, y + 16)); s.cap_v(x, y + 36, ref, c(val)); s.gnd(x, y + 56)
-    u4 = s.ic(1230, 940, 150, 100, [(1305, 996, "middle"), ("U4", "b"), (t["coupler"], "v")],
+    u4 = s.ic(1230, 940, 150, 100, [(1305, 990, "middle"), ("U4", "b"), (t["coupler"], "v"), (t["cplcap"], "v")],
               [("L", y, "IN", ""), ("R", y, "OUT", ""), ("T", 1265, "FWD", ""), ("T", 1345, "REV", ""), ("B", 1305, "GND", "")])
     s.gnd(*u4["GND"])
     x, yy = u4["FWD"]; s.wire((x, yy), (x, 895), rf=True); s.label(x, 895, "CPL_FWD", "L", "rf")

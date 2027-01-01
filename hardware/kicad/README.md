@@ -6,7 +6,7 @@
 | Transmitter (Raspberry Pi, SX1268, RA60H3847M1) | [hambird-transmitter.pdf](hambird-transmitter/hambird-transmitter.pdf) | `hambird-transmitter/hambird-transmitter.kicad_pro` |
 | Transmitter unit (Pico 2 W, SX1268, RA60H4047M1, 50 W), draft 0.9 | [hambird-transmitter-pico.pdf](hambird-transmitter-pico/hambird-transmitter-pico.pdf) | `hambird-transmitter-pico/hambird-transmitter-pico.kicad_pro` |
 
-Status: schematics only, **no board layout**, nothing built. Written with KiCad 10; the files use the KiCad 9 format.
+Status: schematics, and a board for the transmitter unit only (see below); nothing built. Written with KiCad 10; the files use the KiCad 9 format.
 
 The schematics are generated: `gen_receiver.py` and `gen_transmitter.py` hold the netlist and the placement,
 `schgen.py` writes the KiCad files (the generator comes from the cybersnip project). Parts are connected by net
@@ -43,10 +43,12 @@ The drawing of it shown on hambird.de comes from `../schematic_transmitter_pico.
 A second way to build the transmitter: a unit of its own that the HamBird server controls over Wi-Fi
 ([how they talk](../../docs/transmitter-api.md)). A Raspberry Pi Pico 2 W drives the SX1268 module, sets
 the PA's gate voltage through a D/A converter (TX enable and power in one), measures forward and reflected power
-behind the low-pass, and shows its state on four LEDs. No bill of materials yet.
+behind the low-pass, and shows its state on four LEDs. Bill of materials:
+[hambird-transmitter-pico-bom.csv](hambird-transmitter-pico/hambird-transmitter-pico-bom.csv).
 
-- **Packages:** no DIP. D/A converter, operational amplifier and both detectors are SOIC-8, the isolated DC/DC
-  converter is surface-mount; the Pico sits on socket strips, resistors, capacitors and LEDs are wired. The SX1268
+- **Packages:** no DIP. D/A converter, operational amplifier and both detectors are SOIC-8, resistors, ceramic
+  capacitors and LEDs 1206, the regulator SOT-223, Q1 SOT-23; wired are only the electrolytic capacitors, L2 and the
+  isolated DC/DC converter (SIP-8). The Pico sits on socket strips. The SX1268
   module has castellated pads at 1.27 mm (soldered by hand to an adapter), and the four capacitors of the low-pass are
   porcelain chips, because wire leads are inductors at 434 MHz and the capacitors carry the full RF current.
 - **Supply:** the isolated converter feeds the logic only. PA and logic share the RF ground in any case, so the
@@ -60,3 +62,34 @@ behind the low-pass, and shows its state on four LEDs. No bill of materials yet.
   start, opens it again later ([firmware](../../transmitter/README.md)).
 - **Firmware over Wi-Fi:** the boot ROM of the Pico 2 W holds two firmware slots. A new firmware goes into the
   free one, runs on trial, and the one before comes back by itself if the new one does not confirm itself.
+
+### Board
+
+`hambird-transmitter-pico/hambird-transmitter-pico.kicad_pcb`: a Eurocard of 160 x 100 mm, 1.6 mm, four layers.
+A draft like the schematic: not built, the RF part calculated and not measured.
+
+![The board of the transmitter unit, 3D view](hambird-transmitter-pico/hambird-transmitter-pico-board.jpg)
+
+| Layer | Carries |
+|---|---|
+| Top | parts, the RF lines (2.9 mm, 50 ohm), the coupler, the supply areas, signal tracks |
+| Inner 1 | ground |
+| Inner 2 | signal tracks, ground around them |
+| Bottom | ground, the plane of the RF lines; signal tracks in the digital part only |
+
+Under the RF lines and the coupler the two inner layers carry no copper, so the lines are microstrip over the
+bottom layer; their corners are cut at 45 degrees. Tracks are 0.8 mm wide; at IC pins short pieces narrow to
+0.6 mm. The PA
+module sits off the board on the heat sink, the board carries its lead lands. The logic ground and the ground of
+the PA meet at NT1.
+
+The board is generated as well: `gen_transmitter_pico_pcb.py` places the parts and draws the RF path, the coupler
+and the supply; the signal tracks come from [Freerouting](https://github.com/freerouting/freerouting) 1.9.0.
+
+    ./build_transmitter_pico_pcb.sh
+
+The script expects `tools/freerouting-1.9.0.jar` (not part of this repository, needs Java 17), builds the board
+and runs KiCad's design rule check with the comparison against the schematic. Without the jar `router.py` lays
+the tracks, with a poorer result. What the check still reports are notes on the silkscreen, four mounting holes
+that the schematic does not know, the unused pins 3 and 5 of the two detectors, and one line per part because the
+schematic names no footprints (the generator of the board chooses them).

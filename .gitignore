@@ -39,3 +39,7 @@ xcuserdata/
 # Transmitter unit: what building and testing leave behind
 transmitter/build/
 transmitter/tests/vectors.h
+
+# Board generator: Freerouting and its working files
+hardware/kicad/tools/
+hardware/kicad/logs/
