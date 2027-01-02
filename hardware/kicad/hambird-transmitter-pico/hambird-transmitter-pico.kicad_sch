@@ -1515,7 +1515,7 @@
 (property "Value" "Pico_W" (at 15.24 19.05 0) (effects (font (size 1.27 1.27)) (justify right)))
 (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "Raspberry Pi Pico 2 W on two 20-pin socket strips, only the pins used" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "Raspberry Pi Pico 2 W, soldered flat by its edge lands, only the pins used" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (symbol "Pico_W_0_1" (rectangle (start -15.24 17.78) (end 15.24 -17.78) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "Pico_W_1_1"
 (pin power_in line (at -17.78 15.24 0) (length 2.54) (name "VSYS" (effects (font (size 1.27 1.27)))) (number "39" (effects (font (size 1.27 1.27)))))

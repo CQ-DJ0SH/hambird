@@ -10,7 +10,7 @@ from html import escape
 
 from schematic_transmitter import BLUE, INK, MUTED, ORANGE, Svg, W
 
-H = 1320                                               # taller than the other sheets: the notes need the room
+H = 1350                                               # taller than the other sheets: the notes need the room
 
 T = {
     "de": dict(
@@ -24,7 +24,7 @@ T = {
         s_rf="HF-Pfad 434,900 MHz", pad="3-dB-Dämpfungsglied", lpf="Tiefpass mit 7 Elementen, fg ≈ 480 MHz",
         ext="extern am Standort", ant="Rundstrahler", coax="Koax 50 Ω", nsock="N-Buchse",
         pwr_in="12,5–13,8 V / ≥ 15 A", dcdc="DC/DC isoliert", iso=("U5 trennt die Logikversorgung von der Zuleitung", "der Endstufe. Logik- und HF-Masse treffen sich", "nur in einem Punkt (NT1) neben U3: Der Rückstrom", "der Endstufe bleibt aus der Logik."),
-        pico=("Raspberry Pi Pico 2 W", "gesockelt", "WLAN · Zeit per SNTP"), mod=("SX1268-Modul", "E22-400M22S", "TCXO, +22 dBm"),
+        pico=("Raspberry Pi Pico 2 W", "aufgelötet", "WLAN · Zeit per SNTP"), mod=("SX1268-Modul", "E22-400M22S", "TCXO, +22 dBm"),
         leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", setup="Setup", heat="am Kühlkörper von U3",
         reg=("Linearregler 3,3 V für Funkmodul,", "D/A-Wandler und Detektoren"),
         dac="D/A-Wandler 12 Bit", opamp="½ LM358", vref="VREF = +3V3", vplus="V+ = +12V5",
@@ -40,7 +40,7 @@ T = {
             "4. VGG = 1,56 × DAC: 0 V aus, etwa 5 V volle Leistung. D6 begrenzt auf 5,6 V (absolut max. 6 V). Pegelplan: +20 dBm − 3 dB = 50 mW am PA-Eingang.",
             "5. Während jedes Frames misst der Pico Vor- und Rücklauf: bei zu hohem SWR erst halber Pegel, dann aus. TH1 pausiert den Sender bei heißem Kühlkörper.",
             "6. U10 erzeugt +3V3 linear aus +5 V: Die rund 140 mA des Funkmoduls und die Messung belasten den Schaltregler des Pico nicht (+3V3PI nur für den Pico und den Temperaturfühler).",
-            "7. SMD: ICs in SOIC-8, Widerstände, Keramikkondensatoren und LEDs in 1206, D1 (SMB), D6 (SOD-123), U10 (SOT-223), Q1 (SOT-23), L1 (Ferrit 17 A). Bedrahtet: Elkos, L2, DC/DC-Wandler (SIP-8). U2 auf Adapter, C13–C16 Porzellan-Chips. U3 (60-W-Modul, 50 W) auf Kühlkörper: ≈ 125 W Aufnahme, 10 A.",
+            "7. SMD: ICs in SOIC-8, Widerstände, Keramikkondensatoren und LEDs in 1206, D1 (SMB), D6 (SOD-123), U10 (SOT-223), Q1 (SOT-23), L1 (Ferrit 17 A), Elkos als SMD-Becher, L2 (12,5 × 12,5 mm), Taster, Pico aufgelötet. Bedrahtet nur: DC/DC-Wandler (SIP-8), Sicherungshalter, Klemme. U2 auf Adapter, C13–C16 Porzellan-Chips. U3 (60-W-Modul, 50 W) auf Kühlkörper: ≈ 125 W Aufnahme, 10 A.",
             "8. U4 ist kein Bauteil: zwei Leiterbahnen 2,9 mm breit, 1,3 mm Abstand, 28 mm lang koppeln mit rund 19 dB. An beiden Enden ist der Spalt über 10 mm auf 0,3 mm verengt (gedruckte Kapazität): Richtwirkung rund 21 statt 10 dB. Gerechnet, zu messen.",
             "9. L3 und L5 (22 nH): 3 Windungen Silberdraht 1 mm, Innendurchmesser 4 mm, 7,5 mm lang. L4 (24 nH): ebenso, 7 mm lang. Gerechnet; Abgleich durch Auseinanderziehen oder Zusammendrücken.   10. Platine 160 × 100 mm, 1,6 mm, vier Lagen: oben Bauteile und HF, Lage 2 Masse, Lage 3 Signale, unten Masse.",
         ],
@@ -56,7 +56,7 @@ T = {
         s_rf="RF path 434.900 MHz", pad="3 dB attenuator", lpf="Low-pass with 7 elements, fc ≈ 480 MHz",
         ext="external, on site", ant="Omni antenna", coax="Coax 50 Ω", nsock="N socket",
         pwr_in="12.5–13.8 V / ≥ 15 A", dcdc="DC/DC isolated", iso=("U5 isolates the logic supply from the amplifier's", "feed. Logic ground and RF ground meet at one point", "only (NT1), next to U3: the PA's return current", "stays out of the logic."),
-        pico=("Raspberry Pi Pico 2 W", "on sockets", "Wi-Fi · time by SNTP"), mod=("SX1268 module", "E22-400M22S", "TCXO, +22 dBm"),
+        pico=("Raspberry Pi Pico 2 W", "soldered on", "Wi-Fi · time by SNTP"), mod=("SX1268 module", "E22-400M22S", "TCXO, +22 dBm"),
         leds=("Error", "Sync", "TX", "Beacon"), led_r="R1–R4: 330 Ω", reset="Reset", setup="Setup", heat="on the heat sink of U3",
         reg=("Linear regulator 3.3 V for radio module,", "D/A converter and detectors"),
         dac="D/A converter 12 bit", opamp="½ LM358", vref="VREF = +3V3", vplus="V+ = +12V5",
@@ -72,7 +72,7 @@ T = {
             "4. VGG = 1.56 × DAC: 0 V off, about 5 V full power. D6 limits it to 5.6 V (absolute max. 6 V). Level plan: +20 dBm − 3 dB = 50 mW at the PA input.",
             "5. During every frame the Pico measures forward and reflected power: SWR too high means half the level first, then off. TH1 pauses the transmitter on a hot heat sink.",
             "6. U10 makes +3V3 from +5 V with a linear regulator: the radio module's 140 mA and the measurement do not load the Pico's switching regulator (+3V3PI for the Pico and the temperature sensor only).",
-            "7. SMD: ICs in SOIC-8, resistors, ceramic capacitors and LEDs in 1206, D1 (SMB), D6 (SOD-123), U10 (SOT-223), Q1 (SOT-23), L1 (ferrite, 17 A). Through-hole: electrolytics, L2, DC/DC converter (SIP-8). U2 on an adapter, C13–C16 porcelain chips. U3 (60 W module, 50 W) on a heat sink: ≈ 125 W DC input, 10 A.",
+            "7. SMD: ICs in SOIC-8, resistors, ceramic capacitors and LEDs in 1206, D1 (SMB), D6 (SOD-123), U10 (SOT-223), Q1 (SOT-23), L1 (ferrite, 17 A), electrolytics as SMD cans, L2 (12.5 × 12.5 mm), buttons, the Pico soldered on. Through-hole only: DC/DC converter (SIP-8), fuse holder, terminal. U2 on an adapter, C13–C16 porcelain chips. U3 (60 W module, 50 W) on a heat sink: ≈ 125 W DC input, 10 A.",
             "8. U4 is not a part: two traces 2.9 mm wide, 1.3 mm apart, 28 mm long couple at roughly 19 dB. At both ends the gap narrows to 0.3 mm over 10 mm (a printed capacitance): directivity about 21 instead of 10 dB. Calculated, to be measured.",
             "9. L3 and L5 (22 nH): 3 turns of silvered wire 1 mm, inner diameter 4 mm, 7.5 mm long. L4 (24 nH): the same, 7 mm long. Calculated; tune by stretching or compressing.   10. Board 160 × 100 mm, 1.6 mm, four layers: top parts and RF, layer 2 ground, layer 3 signals, bottom ground.",
         ],

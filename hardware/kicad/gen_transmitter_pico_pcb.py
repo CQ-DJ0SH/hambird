@@ -158,15 +158,15 @@ R, CD = ("Resistor_SMD", "R_1206_3216Metric"), ("Capacitor_SMD", "C_1206_3216Met
 SOIC, C1210, COIL = ("Package_SO", "SOIC-8_3.9x4.9mm_P1.27mm"), ("Capacitor_SMD", "C_1210_3225Metric"), ("Inductor_SMD", "L_Coilcraft_2222SQ-221")
 RIGHT, UP, LEFT, DOWN = 0, 90, 180, 270
 
-# ---- the radio module above the Pico, turned so that the row with its seven control lines looks down at the Pico's
-# pins for them and the antenna pad is the right end of that row
+# ---- the radio module in the upper left corner, upright: the row with its seven control lines on its right side,
+# the antenna pad at the upper end of that row, level with the input land of the power module
 e22 = []
 for i in range(11):                                   # left edge, pins 12 to 22 from the top
     y = -8.0 + 1.27 * i if i < 8 else -8.0 + 1.27 * 7 + 5.57 + 1.27 * (i - 8)
     e22.append((["GND", "DIO1", "BUSY", "NRST", "MISO", "MOSI", "SCK", "NSS", "GND", "ANT", "GND"][i], -6.85, y, 1.5, 0.8))
     e22.append((["GND", "GND", "VCC", "DIO2", "TXEN", "RXEN", "GND", "GND", "GND", "GND", "GND"][i], 6.85, y, 1.5, 0.8))
-E22_X, E22_Y = 24.0, 12.5                             # 10 mm clear of the corner screw
-own("U2", e22, E22_X, E22_Y, 90, outline=(-5.8, -10, 5.8, 10, pcbnew.F_SilkS))
+E22_X, E22_Y = 24.0, 12.83                            # 10 mm clear of the corner screw; the antenna pad at y 5.1
+own("U2", e22, E22_X, E22_Y, 180, outline=(-5.8, -10, 5.8, 10, pcbnew.F_SilkS))
 ANT = next((pcbnew.ToMM(q.GetPosition().x) - OX, pcbnew.ToMM(q.GetPosition().y) - OY) for q in parts["U2"].Pads() if q.GetNumber() == "ANT")
 
 # ---- the power module is screwed to the housing, which cools it, and stays off the board: only the lands of its
@@ -180,7 +180,7 @@ own("U3", [("1", 12.5, 0, 3.0, 9.0), ("2", 17.0, 0, 3.0, 9.0), ("3", 44.0, 0, 3.
 PIN, VGG, VDD, POUT = (PA_X + 12.5, LEAD_Y), (PA_X + 17.0, LEAD_Y), (PA_X + 44.0, LEAD_Y), (PA_X + 56.0, LEAD_Y)
 
 # ---- 3 dB pad between the radio module and the power module
-LINE_Y = 24.0                                         # the drive line: down from the antenna pad, right, and up into the input land
+LINE_Y = 5.1                                          # the drive line: straight from the antenna pad to the input land, no corner
 place("R9", *R, 36.0, LINE_Y + 1.4625, DOWN)          # pad 1 on the line, pad 2 to ground
 place("R10", *R, 40.0, LINE_Y, RIGHT)                  # in the line
 place("R11", *R, 44.0, LINE_Y + 1.4625, DOWN)
@@ -200,8 +200,8 @@ place("C8", *CD, 68.0, 21.64, UP)                      # pad 1 level with pin 8 
 place("J1", "TerminalBlock_Phoenix", "TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal", 79.0, 92.5)
 place("F1", "Fuse", "Fuseholder_Blade_ATO_Littelfuse_Pudenz_2_Pin", 79.0, 80.0)
 place("D1", "Diode_SMD", "D_SMB", 89.5, 73.0, RIGHT)      # cathode in the supply area, anode just outside it
-place("C1", "Capacitor_THT", "CP_Radial_D13.0mm_P5.00mm", 85.5, 49.0, LEFT)
-place("C10", "Capacitor_THT", "CP_Radial_D10.0mm_P5.00mm", 84.5, 27.0, LEFT)
+place("C1", "Capacitor_SMD", "CP_Elec_10x10.5", 82.0, 49.0, LEFT)     # pad 1 in the supply area, pad 2 outside it
+place("C10", "Capacitor_SMD", "CP_Elec_8x10", 82.3, 27.0, LEFT)
 place("C11", *CD, 82.2, 13.0, LEFT)                    # pad 1 in the supply area, pad 2 just outside it
 place("C12", *CD, 82.2, 16.5, LEFT)
 
@@ -214,31 +214,31 @@ own("U5", [(n, 0, d, 1.6, 1.6, 0.9) for n, d in (("1", 0), ("2", 2.54), ("3", 5.
     U5_X, U5_Y, 0, outline=(-5.6, -2.0, 5.6, 19.8, pcbnew.F_SilkS), ref_at=(3.5, 8.9))
 # L1, ferrite in the feed (Wuerth 7427931, 17 A): lands as in its data sheet, 11.0 mm over all, 5.0 mm between
 own("L1", [("1", 0, 4.0, 1.47, 3.0), ("2", 0, -4.0, 1.47, 3.0)], 86.65, 62.0, 0, outline=(-1.7, -2.3, 1.7, 2.3, pcbnew.F_SilkS), ref_at=(3.2, 0))
-place("L2", "Inductor_THT", "L_Radial_D8.7mm_P5.00mm_Fastron_07HCP", 68.0, 63.0, DOWN)     # upright, clear of C2
-place("C2", "Capacitor_THT", "CP_Radial_D8.0mm_P3.50mm", 66.5, 79.0, RIGHT)
+place("L2", "Inductor_SMD", "L_Bourns_SRR1260", 70.0, 62.0, DOWN)     # Bourns SRR1260-101M; pad 1 above, pad 2 towards C2
+place("C2", "Capacitor_SMD", "CP_Elec_6.3x7.7", 68.5, 75.0, RIGHT)
 # Placed by what the routing taught: every part beside the pins it serves, the regulator with room around it in the
 # space above, nothing between the Pico's pins and the parts they drive.
 # the regulator, SOT-223: pins 1 ground, 2 output, 3 input towards the bottom, its tab (the output) towards the top
 place("U10", "Package_TO_SOT_SMD", "SOT-223-3_TabPin2", 42.0, 48.0, UP)
-place("C3", "Capacitor_THT", "CP_Radial_D8.0mm_P3.50mm", 52.0, 44.5, RIGHT)
+place("C3", "Capacitor_SMD", "CP_Elec_6.3x7.7", 53.75, 44.5, RIGHT)
 place("C4", *CD, 48.0, 51.5, RIGHT)                    # at the regulator's input pin
-place("C5", "Capacitor_THT", "CP_Radial_D5.0mm_P2.00mm", 56.0, 53.5, RIGHT)
-place("C7", *CD, 11.0, 7.0, DOWN)                      # beside the corner of the module where its supply pin is
+place("C5", "Capacitor_SMD", "CP_Elec_5x5.4", 57.0, 53.5, RIGHT)
+place("C7", *CD, 13.0, 19.8, DOWN)                     # pad 1 level with the module's supply pin, pad 2 towards the logic ground
 place("NT1", "NetTie", "NetTie-2_SMD_Pad2.0mm", 56.0, 38.0, 90)      # pad 1 (isolated ground) below, pad 2 above
 
-# ---- the Pico on sockets, its USB socket at the lower edge; LEDs and buttons beside it
-place("U1", "Module", "RaspberryPi_Pico_Common_THT", 31.43, 93.63, 180)   # 12 mm to the left edge: room for the lines that pass there
+# ---- the Pico soldered flat by its edge lands, its USB socket at the lower edge; LEDs and buttons beside it
+place("U1", "Module", "RaspberryPi_Pico_Common_SMD", 22.54, 69.5, 180)    # its middle; 11 mm to the left edge: room for the lines that pass there
 for i, (led, res) in enumerate((("D2", "R1"), ("D3", "R2"), ("D4", "R3"), ("D5", "R4"))):
     y = 85.99 - 2.54 * i                                 # each row level with the pin that drives it: pins 4 to 7
-    place(res, "Resistor_SMD", "R_1206_3216Metric", 36.5, y, RIGHT)
-    place(led, "LED_SMD", "LED_1206_3216Metric", 42.0, y, LEFT)
-place("SW1", "Button_Switch_THT", "SW_PUSH_6mm", 36.5, 96.0, UP)
-place("SW2", "Button_Switch_THT", "SW_PUSH_6mm", 45.0, 96.0, UP)
+    place(res, "Resistor_SMD", "R_1206_3216Metric", 37.2, y, RIGHT)
+    place(led, "LED_SMD", "LED_1206_3216Metric", 42.7, y, LEFT)
+place("SW1", "Button_Switch_SMD", "SW_SPST_PTS645Sx43SMTR92", 37.5, 94.0, UP)     # C&K PTS645, 6 x 6 mm
+place("SW2", "Button_Switch_SMD", "SW_SPST_PTS645Sx43SMTR92", 45.5, 94.0, UP)
 place("R21", *R, 50.5, 58.095, RIGHT)                  # from the D/A converter's output (pin 8 of U6) to the logic ground
 place("U6", *SOIC, 43.5, 60.0)                         # the D/A converter beside the Pico's pins 14 to 17
 place("C6", *CD, 37.0, 58.1, RIGHT)                    # at pin 1 of U6
 place("R20", *R, 8.5, 81.0, UP)                        # the divider of the temperature sensor at the Pico's pins 34 and 36
-place("TH1", "Connector_PinHeader_2.54mm", "PinHeader_1x02_P2.54mm_Vertical", 6.0, 86.5)
+place("TH1", "Connector_PinHeader_2.54mm", "PinHeader_1x02_P2.54mm_Vertical_SMD_Pin1Left", 6.0, 87.77)
 place("C19", *CD, 7.5, 69.5, LEFT)                     # the two filter capacitors sit at the Pico's A/D pins
 place("C22", *CD, 7.5, 73.5, LEFT)
 
@@ -319,7 +319,10 @@ ends = {}                                                # net -> one list of ce
 for fp in parts.values():                                # what a footprint keeps free of copper, like the Pico's antenna
     for area in fp.Zones():
         b = area.GetBoundingBox()
-        grid.block((TOP, BOTTOM), pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY, pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY, TRACK)
+        where = tuple(layer for layer, cu in ((TOP, pcbnew.F_Cu), (BOTTOM, pcbnew.B_Cu)) if area.GetLayerSet().Contains(cu))
+        if not where or not area.GetDoNotAllowTracks():      # an area that only marks room, like the one for the USB plug
+            continue
+        grid.block(where, pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY, pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY, TRACK)
 for ref, fp in parts.items():
     for pad in fp.Pads():
         b = box(pad)
@@ -408,12 +411,12 @@ def rf(name, points, width=RF_W, cut=2.0):
         grid.block((BOTTOM,), *box_, RF_KEEP)
 
 
-rf("RF_DRV", [ANT, (ANT[0], LINE_Y - 1.9)], 0.8)          # a neck as wide as the module's pad, between its two ground pads
-rf("RF_DRV", [(ANT[0], LINE_Y - 1.9), (ANT[0], LINE_Y), (37.5, LINE_Y)], cut=1.35)   # the wide line begins clear of the two ground pads
-for dx in (-1.27, 1.27):                                 # those two pads go into the plane under the module
-    track("GND", ANT[0] + dx, ANT[1], ANT[0] + dx, ANT[1] - 1.85, 0.5)
-    via("GND", ANT[0] + dx, ANT[1] - 1.85)
-rf("RF_PA_IN", [(42.5, LINE_Y), (PIN[0], LINE_Y), (PIN[0], LEAD_Y + 3.0)])
+rf("RF_DRV", [ANT, (ANT[0] + 2.6, LINE_Y)], 0.8)          # a neck as wide as the module's pad, between its two ground pads
+rf("RF_DRV", [(ANT[0] + 2.6, LINE_Y), (37.5, LINE_Y)])    # the wide line begins clear of the two ground pads
+for dy in (-1.27, 1.27):                                 # those two pads go into the plane under the module
+    track("GND", ANT[0], ANT[1] + dy, ANT[0] - 1.85, ANT[1] + dy, 0.5)
+    via("GND", ANT[0] - 1.85, ANT[1] + dy)
+rf("RF_PA_IN", [(42.5, LINE_Y), (PIN[0], LINE_Y)])
 
 
 def ground_by_hand(x0, y0, x1, y1):
@@ -428,6 +431,8 @@ for x, y in ((4, 4), (156, 4), (4, 96), (156, 96)):      # a little more room ar
 for x in (36.0, 44.0):                                   # the two shunt resistors of the attenuator
     ground_by_hand(x, LINE_Y + 2.925, x, LINE_Y + 4.8)
 ground_by_hand(91.65, 73.0, 93.8, 73.0)                  # D1
+for x, y in ((65.5, 13.96), (69.0, 14.65), (71.755, 14.605)):      # C9, D6, Q1: downwards, clear of the lines drawn between their lands
+    ground_by_hand(x, y, x, y + 2.0)
 for y in (13.0, 16.5):                                   # C11, C12
     ground_by_hand(80.74, y, 78.9, y)
 rf("RF_PA_OUT", [(POUT[0], LEAD_Y + 3.0), (POUT[0], LPF_Y), (105.0 - 4.57, LPF_Y)])
@@ -468,7 +473,7 @@ plane_12 = [(TOP, ix, iy) for x0, y0, x1, y1 in ((83.4, 12.0, 89.9, 59.0),) for 
 for x0, y0, x1, y1 in ((0, 0, W, 0), (0, H, W, H), (0, 0, 0, H), (W, 0, W, H)):
     grid.block((TOP, BOTTOM), x0, y0, x1, y1, 0.9)
 grid.block((TOP,), U5_X - 5.6, U5_Y - 2.0, U5_X + 5.6, U5_Y + 19.8)            # no tracks under the converter
-grid.block((TOP,), E22_X - 10, E22_Y - 5.3, E22_X + 10, E22_Y + 5.3)               # nor under the radio module
+grid.block((TOP,), E22_X - 5.3, E22_Y - 10, E22_X + 5.3, E22_Y + 10)               # nor under the radio module
 ISO = [(2, 26), (26, 26), (26, 30), (32, 30), (32, 38), (63, 38), (63, 75), (50, 75), (50, 86), (64.5, 86), (64.5, 98), (2, 98)]
 
 
@@ -598,7 +603,7 @@ def span(pads):
 
 for ref, pad, cells in ends[GROUND]:
     beside_antenna = ref == "U2" and abs(box(pad)[0] + box(pad)[2] - 2 * ANT[0]) < 1 and abs(box(pad)[1] + box(pad)[3] - 2 * ANT[1]) < 3
-    if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and ref not in ("C13", "C14", "C15", "C16", "J2", "U4", "R9", "R11", "D1", "C11", "C12") and not (os.environ.get("HAMBIRD_FREEROUTING") and ref == "U2") and not beside_antenna:
+    if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and ref not in ("C13", "C14", "C15", "C16", "J2", "U4", "R9", "R11", "D1", "C11", "C12", "C9", "D6", "Q1") and not (os.environ.get("HAMBIRD_FREEROUTING") and ref == "U2") and not beside_antenna:
         ground(ref, pad, cells)
 FREEROUTING = os.environ.get("HAMBIRD_FREEROUTING")       # path of freerouting.jar: it then lays the signal tracks
 OWN = WIDE | {"/+12V5"}                                  # these the router here lays when it works alone
@@ -764,7 +769,7 @@ text("HamBird", LOGO_X + LOGO_W + 2.5, LOGO_Y + 4.0, 3.2, bold=True)
 text("CSS transmitter unit 0.9", LOGO_X + LOGO_W + 2.5, LOGO_Y + 8.6, 1.4)
 text("hambird.de", LOGO_X + LOGO_W + 2.5, LOGO_Y + 11.4, 1.4)
 for words, x, y in (("+", 78.5, 99.0), ("GND", 82.8, 99.0), ("12.5-13.8 V", 88.0, 99.0), ("RF out", 153.0, 68.0), ("USB", 20.5, 98.3),
-                    ("ERR", 44.8, 86.5), ("SYNC", 44.8, 84.0), ("TX", 44.8, 81.4), ("BCN", 44.8, 78.9), ("RESET", 35.8, 98.3), ("SETUP", 44.3, 98.3), ("NTC", 4.0, 91.6)):
+                    ("ERR", 44.8, 86.5), ("SYNC", 44.8, 84.0), ("TX", 44.8, 81.4), ("BCN", 44.8, 78.9), ("RESET", 36.8, 88.2), ("SETUP", 44.8, 88.2), ("NTC", 4.0, 91.6)):
     text(words, x, y, 1.0)
 
 
@@ -790,9 +795,9 @@ def freeroute(jar):
     # The bottom takes signal tracks in the digital part only, left of the supply. Freerouting reads a keep-out for
     # tracks as one for vias too, so the two detector lines get their via to the inner layer by hand, below.
     fence(pcbnew.B_Cu, rect(DIGITAL_X, 0, W, H))
-    fence(pcbnew.F_Cu, rect(E22_X - 9.6, E22_Y - 5.6, E22_X + 9.6, E22_Y + 5.6))       # the radio module has a ground land underneath: no track under its body
-    fence(pcbnew.F_Cu, rect(ANT[0] - 2.5, LINE_Y - RF_KEEP, PIN[0] + 2.5, LINE_Y + RF_KEEP))
-    fence(pcbnew.F_Cu, rect(PIN[0] - 2.5, LEAD_Y + 4.6, PIN[0] + 2.5, LINE_Y))   # no track across the drive line or under the attenuator
+    fence(pcbnew.F_Cu, rect(E22_X - 5.6, E22_Y - 9.6, E22_X + 5.6, E22_Y + 9.6))       # the radio module has a ground land underneath: no track under its body
+    fence(pcbnew.F_Cu, rect(ANT[0] + 1.5, 0, PIN[0] + 2.5, LINE_Y + RF_KEEP))   # no track across the drive line or under the attenuator
+    fence(pcbnew.F_Cu, rect(54.8, 35.8, 57.2, 40.2))                               # nor across the point where the two grounds meet (NT1)
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu):             # and 0.6 mm off the board's edge
         for x0, y0, x1, y1 in ((0, 0, W, EDGE), (0, H - EDGE, W, H), (0, 0, EDGE, H), (W - EDGE, 0, W, H)):
             fence(layer, rect(x0, y0, x1, y1))
@@ -811,6 +816,12 @@ def freeroute(jar):
             via(name, *hole, 0.8, 0.4); hand_v.setdefault(name, []).append(hole)
             grid.block((TOP, BOTTOM), hole[0] - 0.4, hole[1] - 0.4, hole[0] + 0.4, hole[1] + 0.4, 0.5, ids[name])
             grid.vias[(round(hole[0] / PITCH), round(hole[1] / PITCH))] = ids[name]
+    # the gate voltage: from the module's land along the row of C9, D6 and Q1, with a branch down to R7. Drawn here,
+    # because the router kept shutting in the small lands of Q1. The inhibit line leaves Q1 between the lands of D6
+    # and ends before C9.
+    by_hand("/VGG", [(VGG[0], 8.5), (VGG[0], 11.1), (72.8, 11.1), (73.63, 11.93), (73.63, 13.655)])
+    by_hand("/VGG", [(60.5, 11.1), (60.5, 17.04)])
+    by_hand("/PA_INHIBIT", [(71.755, 12.705), (67.2, 12.705)])
     for name, y in (("/ADC_FWD", 27.9), ("/ADC_REV", 27.9 + COUPLER_LEN + 2 * TAP)):      # from the detector's output resistor to a via
         by_hand(name, [(116.8, y), (113.5, y)], (113.5, y))
     # the two taps of the coupler, drawn alike: from the end of the coupled line at 45 degrees out to the row of its detector
@@ -827,7 +838,9 @@ def freeroute(jar):
     work = Path(os.environ.get("HAMBIRD_FREEROUTING_DIR", "."))
     dsn, ses = work / "hambird.dsn", work / "hambird.ses"
     ses.unlink(missing_ok=True)
+    nc.SetClearance(mm(0.23))                            # Freerouting rounds the outline of a shaped land: it gets a little more to keep
     assert pcbnew.ExportSpecctraDSN(board, str(dsn)), "no DSN file"
+    nc.SetClearance(mm(0.2))
     # The radio module's pads lie 1.27 mm apart: tracks of 0.8 mm cannot leave seven neighbours of them at an angle,
     # and Freerouting then leaves some open. The lines to the module get a class of their own, 0.5 mm wide.
     text = dsn.read_text()
@@ -840,7 +853,7 @@ def freeroute(jar):
                    + str(int(FINE_W * 1000)) + ")\n        (clearance 200)\n      )\n    )\n    (class kicad_default " + names + "\n      (circuit" + rest)
     # Freerouting's result turns on small things: a setting that leaves a net open is followed by the next one, and
     # only a complete result (or the last one) is drawn.
-    variants = [(via_cost, bottom_cost), ("30", "1.0"), ("80", "1.5"), ("120", "1.0"), ("20", "2.0"), ("200", "1.2")]
+    variants = [(via_cost, bottom_cost), ("30", "1.0"), ("80", "1.5"), ("120", "1.0"), ("20", "2.0"), ("200", "1.2"), ("40", "1.0"), ("60", "1.2"), ("25", "1.5"), ("100", "2.0")]
     turn, dry = 0, True
     while True:
         if dry:
@@ -884,7 +897,7 @@ def freeroute(jar):
           )
         )
         """.replace("VIA_COST", via_cost).replace("BOTTOM_COST", bottom_cost))
-            subprocess.run(["java", "-jar", jar, "-de", str(dsn), "-do", str(ses), "-dr", str(rules), "-mp", os.environ.get("HAMBIRD_FREEROUTING_PASSES", "100"), "-l", "en"],
+            subprocess.run(["java", "-jar", jar, "-de", str(dsn), "-do", str(ses), "-dr", str(rules), "-mp", os.environ.get("HAMBIRD_FREEROUTING_PASSES", "100"), "-l", "en", "-dct", "1"],
                            stdout=open(work / "freerouting.log", "w"), stderr=subprocess.STDOUT, check=False)
             assert ses.exists(), "Freerouting gave no session file"
             for z in fences:

@@ -47,8 +47,9 @@ behind the low-pass, and shows its state on four LEDs. Bill of materials:
 [hambird-transmitter-pico-bom.csv](hambird-transmitter-pico/hambird-transmitter-pico-bom.csv).
 
 - **Packages:** no DIP. D/A converter, operational amplifier and both detectors are SOIC-8, resistors, ceramic
-  capacitors and LEDs 1206, the regulator SOT-223, Q1 SOT-23; wired are only the electrolytic capacitors, L2 and the
-  isolated DC/DC converter (SIP-8). The Pico sits on socket strips. The SX1268
+  capacitors and LEDs 1206, the regulator SOT-223, Q1 SOT-23; the electrolytic capacitors are SMD cans, L2 an SMD power inductor,
+  the buttons SMD. Through-hole are only the isolated DC/DC converter (SIP-8), the fuse holder and the supply
+  terminal. The Pico is soldered flat by its edge lands. The SX1268
   module has castellated pads at 1.27 mm (soldered by hand to an adapter), and the four capacitors of the low-pass are
   porcelain chips, because wire leads are inductors at 434 MHz and the capacitors carry the full RF current.
 - **Supply:** the isolated converter feeds the logic only. PA and logic share the RF ground in any case, so the

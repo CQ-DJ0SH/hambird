@@ -4,8 +4,8 @@
 The transmitter as a unit of its own: a Raspberry Pi Pico 2 W with the SX1268 module, the PA module
 with its gate voltage from a D/A converter, a low-pass, a directional coupler with two detectors for forward and
 reflected power, and four LEDs. The HamBird server controls it over Wi-Fi (see docs/transmitter-api.md).
-The ICs are surface-mount (SOIC-8), as are the LEDs with their resistors and the ferrite in the supply;
-the DC/DC converter (SIP-8) and the other passive parts are through-hole."""
+All parts are surface-mount, the Pico included (soldered flat by its edge lands); through-hole are only the
+DC/DC converter (SIP-8), the fuse holder and the supply terminal."""
 from schgen import *
 
 start("hambird-transmitter-pico", power={"+5V", "+3V3"})
@@ -22,7 +22,7 @@ def ct(ref, value, x, y, a, b="GND", fp=FP_CT, **kw):
 make_box("DCDC_Isolated", "U", "Isolated DC/DC converter 9-18 V to 5 V / 1.2 A, 6 W, SIP-8, Traco TMR 6-1211. Pin 3 (remote) open: on",
          [("2", "+Vin", "power_in"), ("1", "-Vin", "power_in")], [("6", "+Vout", "power_out"), ("7", "-Vout", "power_in")],
          half=10.16)
-make_box("Pico_W", "U", "Raspberry Pi Pico 2 W on two 20-pin socket strips, only the pins used",
+make_box("Pico_W", "U", "Raspberry Pi Pico 2 W, soldered flat by its edge lands, only the pins used",
          [("39", "VSYS", "power_in"), ("36", "3V3 OUT", "power_out"), ("38", "GND", "power_in"), ("33", "AGND", "power_in"), ("30", "RUN", I),
           ("4", "GP2", O), ("5", "GP3", O), ("6", "GP4", O), ("7", "GP5", O), ("9", "GP6", I),
           ("31", "GP26 ADC0", I), ("32", "GP27 ADC1", I), ("34", "GP28 ADC2", I)],
