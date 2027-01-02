@@ -107,9 +107,21 @@ def place(ref, lib, name, x, y, rot=0):
     return finish(fp, ref, x, y, rot)
 
 
-def own(ref, pads, x, y, rot=0, ties=(), outline=None, ref_at=(0, 0)):
-    """A footprint drawn here. pads: (name, x, y, width, height) for a land, with a sixth value for a drilled pad."""
+def own(ref, pads, x, y, rot=0, ties=(), outline=None, ref_at=(0, 0), shapes=()):
+    """A footprint drawn here. pads: (name, x, y, width, height) for a land, with a sixth value for a drilled pad.
+    shapes: (name, x, y, points) for a land of any outline; x, y is a point inside it."""
     fp = pcbnew.FOOTPRINT(board)
+    for name, px, py, points in shapes:
+        pad = pcbnew.PAD(fp)
+        pad.SetNumber(name)
+        pad.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+        pad.SetLayerSet(pad.SMDMask())
+        pad.SetShape(pcbnew.F_Cu, pcbnew.PAD_SHAPE_CUSTOM)
+        pad.SetAnchorPadShape(pcbnew.F_Cu, pcbnew.PAD_SHAPE_RECT)
+        pad.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(mm(0.1), mm(0.1)))
+        pad.AddPrimitivePoly(pcbnew.F_Cu, pcbnew.VECTOR_VECTOR2I([pcbnew.VECTOR2I(mm(qx - px), mm(qy - py)) for qx, qy in points]), 0, True)
+        pad.SetPosition(pcbnew.VECTOR2I(mm(px), mm(py)))
+        fp.Add(pad)
     for name, px, py, w, h, *drill in pads:
         pad = pcbnew.PAD(fp)
         pad.SetNumber(name)
@@ -202,7 +214,7 @@ own("U5", [(n, 0, d, 1.6, 1.6, 0.9) for n, d in (("1", 0), ("2", 2.54), ("3", 5.
     U5_X, U5_Y, 0, outline=(-5.6, -2.0, 5.6, 19.8, pcbnew.F_SilkS), ref_at=(3.5, 8.9))
 # L1, ferrite in the feed (Wuerth 7427931, 17 A): lands as in its data sheet, 11.0 mm over all, 5.0 mm between
 own("L1", [("1", 0, 4.0, 1.47, 3.0), ("2", 0, -4.0, 1.47, 3.0)], 86.65, 62.0, 0, outline=(-1.7, -2.3, 1.7, 2.3, pcbnew.F_SilkS), ref_at=(3.2, 0))
-place("L2", "Inductor_THT", "L_Radial_D8.7mm_P5.00mm_Fastron_07HCP", 70.5, 70.0, LEFT)
+place("L2", "Inductor_THT", "L_Radial_D8.7mm_P5.00mm_Fastron_07HCP", 68.0, 63.0, DOWN)     # upright, clear of C2
 place("C2", "Capacitor_THT", "CP_Radial_D8.0mm_P3.50mm", 66.5, 79.0, RIGHT)
 # Placed by what the routing taught: every part beside the pins it serves, the regulator with room around it in the
 # space above, nothing between the Pico's pins and the parts they drive.
@@ -248,7 +260,11 @@ own("U4", [("IN", 0, -COUPLER_LEN / 4, RF_W, COUPLER_LEN / 2), ("OUT", 0, COUPLE
            ("GND", 5.2, 0, 1.0, 1.0, 0.5)]              # the schematic's ground pin: the plane under the lines
     + [(name, x, y, STEP_W + 0.1, STEP_LEN) for y, pair in ((-(COUPLER_LEN - STEP_LEN) / 2, ("IN", "FWD")), ((COUPLER_LEN - STEP_LEN) / 2, ("OUT", "REV")))
        for name, x in zip(pair, (-RF_W / 2 - STEP_W / 2 + 0.05, SIDE + RF_W / 2 + STEP_W / 2 - 0.05))],
-    CPL_X, CPL_Y, 0, ties=("IN, OUT", "FWD, REV"), ref_at=(5.0, -10.0))
+    CPL_X, CPL_Y, 0, ties=("IN, OUT", "FWD, REV"), ref_at=(5.0, -10.0),
+    # where the narrow gap ends, the step runs out at 45 degrees instead of ending in a square corner
+    shapes=[(name, ex + 0.1 * sx, ey + 0.1 * sy, [(ex - 0.05 * sx, ey - 0.1 * sy), (ex + STEP_W * sx, ey - 0.1 * sy), (ex + STEP_W * sx, ey), (ex - 0.05 * sx, ey + (STEP_W + 0.05) * sy)])
+            for names, sy in ((("IN", "FWD"), 1), (("OUT", "REV"), -1)) for ey in (-sy * (COUPLER_LEN / 2 - STEP_LEN),)
+            for name, ex, sx in zip(names, (-RF_W / 2, SIDE + RF_W / 2), (-1, 1))])
 # Over the last 10 mm at either end the two lines come as close as 0.3 mm: a capacitance printed in copper. The two
 # modes of a pair of microstrip lines travel at different speeds (calculated: 57.4 ohm, er 3.60 and 43.1 ohm,
 # er 3.04), which leaves only 10 dB of directivity; the narrow ends bring it to about 21 dB, the coupling to
